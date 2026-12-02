@@ -7348,39 +7348,10 @@ Produce 4-8 tasks split across relevant sections. Keep task titles short and act
   }
 
   async function sendCMInstructionsEmail(r) {
-    const GHL_KEY = process.env.GHL_API_KEY;
-    const GHL_LOC = process.env.GHL_LOC_ID || process.env.GHL_LOCATION_ID;
-    if (!GHL_KEY || !GHL_LOC) { console.warn('[cm email] GHL creds missing — skipping'); return; }
-
-    const headers = { Authorization: `Bearer ${GHL_KEY}`, Version: '2021-07-28', 'Content-Type': 'application/json' };
+    const RESEND_KEY = process.env.RESEND_API_KEY;
     const https = require('https');
 
-    function ghlPost(path, body) {
-      return new Promise((resolve, reject) => {
-        const data = JSON.stringify(body);
-        const opts = { hostname: 'services.leadconnectorhq.com', path, method: 'POST',
-          headers: { ...headers, 'Content-Length': Buffer.byteLength(data) } };
-        const req = https.request(opts, resp => {
-          let buf = '';
-          resp.on('data', c => buf += c);
-          resp.on('end', () => { try { resolve(JSON.parse(buf)); } catch { resolve(buf); } });
-        });
-        req.on('error', reject);
-        req.write(data);
-        req.end();
-      });
-    }
-
     const firstName = (r.contactName || '').split(' ')[0];
-    const lastName = (r.contactName || '').split(' ').slice(1).join(' ') || '';
-    const contactRes = await ghlPost('/contacts/', { locationId: GHL_LOC, firstName, lastName, email: r.email, phone: r.phone });
-    const contactId = contactRes.contact?.id;
-    if (!contactId) { console.warn('[cm email] Could not upsert contact', contactRes); return; }
-
-    const convRes = await ghlPost('/conversations/', { locationId: GHL_LOC, contactId });
-    const conversationId = convRes.conversation?.id;
-    if (!conversationId) { console.warn('[cm email] Could not upsert conversation', convRes); return; }
-
     const html = `<p>Hi ${firstName},</p>
 <p>Great news — we've added <strong>${r.shopName}</strong> to the <strong>Cult Content Community</strong> campaign in TikTok Partner Center. Here's how to accept and get your products in front of our creator network:</p>
 <ol>
@@ -7396,9 +7367,72 @@ Produce 4-8 tasks split across relevant sections. Keep task titles short and act
 <p>Once you've completed these steps, <strong>reply to this email</strong> to let us know and we'll generate your affiliate link and launch your opportunity to the entire creator community.</p>
 <p>— Tommy<br>Cult Content</p>`;
 
-    await ghlPost('/conversations/messages', { type: 'Email', conversationId, contactId,
-      subject: `You're in — here's how to accept your spot in the Cult Content Community`, html });
-    console.log(`[cm email] Instructions email sent to ${r.email}`);
+    const subject = `You're in — here's how to accept your spot in the Cult Content Community`;
+
+    if (RESEND_KEY) {
+      // Send via Resend — bypasses GHL contact DND/unsubscribe flags
+      const body = JSON.stringify({
+        from: 'Tommy <tommy@cultcontent.cc>',
+        to: [r.email],
+        subject,
+        html,
+      });
+      await new Promise((resolve, reject) => {
+        const opts = {
+          hostname: 'api.resend.com',
+          path: '/emails',
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${RESEND_KEY}`,
+            'Content-Type': 'application/json',
+            'Content-Length': Buffer.byteLength(body),
+          },
+        };
+        const req = https.request(opts, resp => {
+          let buf = '';
+          resp.on('data', c => buf += c);
+          resp.on('end', () => {
+            const parsed = (() => { try { return JSON.parse(buf); } catch { return buf; } })();
+            if (resp.statusCode >= 400) reject(new Error(`Resend ${resp.statusCode}: ${buf}`));
+            else resolve(parsed);
+          });
+        });
+        req.on('error', reject);
+        req.write(body);
+        req.end();
+      });
+      console.log(`[cm email] Instructions email sent via Resend to ${r.email}`);
+    } else {
+      // Fallback: GHL conversation email (note: blocked by GHL contact DND)
+      const GHL_KEY = process.env.GHL_API_KEY;
+      const GHL_LOC = process.env.GHL_LOC_ID || process.env.GHL_LOCATION_ID;
+      if (!GHL_KEY || !GHL_LOC) { console.warn('[cm email] No RESEND_API_KEY and no GHL creds — skipping'); return; }
+      const ghlHeaders = { Authorization: `Bearer ${GHL_KEY}`, Version: '2021-07-28', 'Content-Type': 'application/json' };
+      function ghlPost(path, payload) {
+        return new Promise((resolve, reject) => {
+          const data = JSON.stringify(payload);
+          const opts = { hostname: 'services.leadconnectorhq.com', path, method: 'POST',
+            headers: { ...ghlHeaders, 'Content-Length': Buffer.byteLength(data) } };
+          const req = https.request(opts, resp => {
+            let buf = '';
+            resp.on('data', c => buf += c);
+            resp.on('end', () => { try { resolve(JSON.parse(buf)); } catch { resolve(buf); } });
+          });
+          req.on('error', reject);
+          req.write(data);
+          req.end();
+        });
+      }
+      const lastName = (r.contactName || '').split(' ').slice(1).join(' ') || '';
+      const contactRes = await ghlPost('/contacts/', { locationId: GHL_LOC, firstName, lastName, email: r.email, phone: r.phone });
+      const contactId = contactRes.contact?.id;
+      if (!contactId) { console.warn('[cm email] Could not upsert GHL contact', contactRes); return; }
+      const convRes = await ghlPost('/conversations/', { locationId: GHL_LOC, contactId });
+      const conversationId = convRes.conversation?.id;
+      if (!conversationId) { console.warn('[cm email] Could not upsert GHL conversation', convRes); return; }
+      await ghlPost('/conversations/messages', { type: 'Email', conversationId, contactId, subject, html });
+      console.warn(`[cm email] Instructions email sent via GHL to ${r.email} — WARNING: blocked by DND if contact is unsubscribed`);
+    }
   }
 
   // ---------- ROUTE: POST /api/podcast-applications/:id/send-riverside ----------
