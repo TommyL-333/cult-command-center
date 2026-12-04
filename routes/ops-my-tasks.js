@@ -4419,8 +4419,9 @@ function cmLaunch(id){
   if(!confirm('Send the Discord announcement to the creator community?'))return;
   fetch('/api/creator-matchmaking/'+encodeURIComponent(id)+'/launch',{method:'POST',credentials:'include'})
   .then(function(r){return r.json();}).then(function(d){
-    if(!d.ok)return alert(d.error||'Failed: '+(d.error||''));
+    if(!d.ok)return alert(d.error||'Failed');
     CM_DATA=d.submissions;renderCM();
+    if(d.discordError)alert('Launched ✓ — but Discord announcement failed: '+d.discordError+'\n\nCheck that the bot has permission to post in the matchmaking channel.');
   }).catch(function(){alert('Failed');});
 }
 function cmToggleEdit(id){
@@ -8539,6 +8540,7 @@ Produce 4-8 tasks split across relevant sections. Keep task titles short and act
       // Post Discord message
       const botToken = process.env.DISCORD_BOT_TOKEN;
       const channelId = process.env.DISCORD_MATCHMAKING_CHANNEL_ID || process.env.DISCORD_ANNOUNCE_CHANNEL_ID;
+      let discordError = null;
       if (botToken && channelId) {
         const msg = [
           `🎯 **New Creator Opportunity — ${r.shopName}**`,
@@ -8551,16 +8553,21 @@ Produce 4-8 tasks split across relevant sections. Keep task titles short and act
           `React with ✅ if you want to collab!`,
         ].filter(l => l !== undefined).join('\n').trim();
 
-        await axios.post(`https://discord.com/api/v10/channels/${channelId}/messages`,
-          { content: msg },
-          { headers: { Authorization: `Bot ${botToken}`, 'Content-Type': 'application/json' } }
-        );
+        try {
+          await axios.post(`https://discord.com/api/v10/channels/${channelId}/messages`,
+            { content: msg },
+            { headers: { Authorization: `Bot ${botToken}`, 'Content-Type': 'application/json' } }
+          );
+        } catch (discordErr) {
+          console.error('[cm launch] Discord post failed:', discordErr.message);
+          discordError = discordErr.message;
+        }
       }
 
       rows[idx].status = 'launched';
       rows[idx].launchedAt = new Date().toISOString();
       writeCM(rows);
-      res.json({ ok: true, submissions: rows });
+      res.json({ ok: true, submissions: rows, discordError });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
 
