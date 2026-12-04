@@ -8559,8 +8559,9 @@ Produce 4-8 tasks split across relevant sections. Keep task titles short and act
             { headers: { Authorization: `Bot ${botToken}`, 'Content-Type': 'application/json' } }
           );
         } catch (discordErr) {
-          console.error('[cm launch] Discord post failed:', discordErr.message);
-          discordError = discordErr.message;
+          const body = discordErr.response?.data;
+          console.error('[cm launch] Discord post failed:', discordErr.message, JSON.stringify(body));
+          discordError = body ? `${discordErr.message} — Discord: ${JSON.stringify(body)}` : discordErr.message;
         }
       }
 
