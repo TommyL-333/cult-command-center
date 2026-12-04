@@ -4421,7 +4421,7 @@ function cmLaunch(id){
   .then(function(r){return r.json();}).then(function(d){
     if(!d.ok)return alert(d.error||'Failed');
     CM_DATA=d.submissions;renderCM();
-    if(d.discordError)alert('Launched ✓ — but Discord announcement failed: '+d.discordError+'\n\nCheck that the bot has permission to post in the matchmaking channel.');
+    if(d.discordError)alert('Launched ✓ — but Discord announcement failed: '+d.discordError+'\\n\\nCheck that the bot has permission to post in the matchmaking channel.');
   }).catch(function(){alert('Failed');});
 }
 function cmToggleEdit(id){
