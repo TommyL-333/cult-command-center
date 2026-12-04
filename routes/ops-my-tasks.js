@@ -4342,13 +4342,17 @@ function renderCM(){
       actions='<span style="font-size:11px;color:#00c850">✓ Launched</span>';
       if(r.tapLink)actions+='<button class="cm-btn cm-btn-ghost cm-copy-pill" onclick="cmCopy(\\''+esc(r.tapLink)+'\\',this)" style="margin-left:8px">Copy TAP</button>';
     }
+    var eid=esc(r.id);
     h+='<div class="cm-card">'
       +'<div class="cm-card-header">'
         +'<div>'
           +'<div class="cm-shop-name">'+esc(r.shopName)+'</div>'
           +'<div style="font-size:11px;color:var(--muted);margin-top:2px">'+esc(r.contactName)+' · '+esc(r.email)+'</div>'
         +'</div>'
-        +'<span class="cm-status-badge '+statusClass+'">'+esc(statusLabel[r.status]||r.status)+'</span>'
+        +'<div style="display:flex;align-items:center;gap:8px">'
+          +'<button class="cm-btn cm-btn-ghost" style="padding:2px 8px;font-size:11px" onclick="cmToggleEdit(\\''+eid+'\\')">✏ Edit</button>'
+          +'<span class="cm-status-badge '+statusClass+'">'+esc(statusLabel[r.status]||r.status)+'</span>'
+        +'</div>'
       +'</div>'
       +'<div class="cm-meta">'
         +(submitted?'Submitted '+submitted+'  ':'')
@@ -4357,6 +4361,21 @@ function renderCM(){
       +'</div>'
       +(r.contentBrief?'<div style="margin-bottom:10px"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)">Creator Brief  </span><a href="'+esc(r.contentBrief)+'" target="_blank" style="font-size:12px;color:var(--cyan)">View Brief ↗</a></div>':'')
       +(r.tapLink&&r.status!=='accepted'?'<div style="font-size:11px;color:var(--muted);margin-bottom:10px">TAP: <a href="'+esc(r.tapLink)+'" target="_blank" style="color:var(--cyan)">'+esc(r.tapLink)+'</a></div>':'')
+      +'<div id="cm-edit-row-'+eid+'" style="display:none;background:rgba(255,255,255,.04);border-radius:8px;padding:12px;margin-bottom:10px">'
+        +'<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px">Edit Links</div>'
+        +'<div style="margin-bottom:8px">'
+          +'<label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px">Campaign Link</label>'
+          +'<input id="cm-edit-campaign-'+eid+'" class="cm-tap-input" style="width:100%;box-sizing:border-box" placeholder="https://…" value="'+esc(r.campaignLink||'')+'"/>'
+        +'</div>'
+        +'<div style="margin-bottom:10px">'
+          +'<label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px">Creative Brief Link</label>'
+          +'<input id="cm-edit-brief-'+eid+'" class="cm-tap-input" style="width:100%;box-sizing:border-box" placeholder="https://…" value="'+esc(r.contentBrief||'')+'"/>'
+        +'</div>'
+        +'<div style="display:flex;gap:8px">'
+          +'<button class="cm-btn cm-btn-primary" onclick="cmSaveLinks(\\''+eid+'\\')">Save</button>'
+          +'<button class="cm-btn cm-btn-ghost" onclick="cmToggleEdit(\\''+eid+'\\')">Cancel</button>'
+        +'</div>'
+      +'</div>'
       +'<div class="cm-actions">'+actions+'</div>'
       +'</div>';
   });
@@ -4401,6 +4420,22 @@ function cmLaunch(id){
   fetch('/api/creator-matchmaking/'+encodeURIComponent(id)+'/launch',{method:'POST',credentials:'include'})
   .then(function(r){return r.json();}).then(function(d){
     if(!d.ok)return alert(d.error||'Failed: '+(d.error||''));
+    CM_DATA=d.submissions;renderCM();
+  }).catch(function(){alert('Failed');});
+}
+function cmToggleEdit(id){
+  var row=document.getElementById('cm-edit-row-'+id);
+  if(!row)return;
+  row.style.display=row.style.display==='none'?'block':'none';
+}
+function cmSaveLinks(id){
+  var campaignLink=(document.getElementById('cm-edit-campaign-'+id)||{}).value||'';
+  var contentBrief=(document.getElementById('cm-edit-brief-'+id)||{}).value||'';
+  fetch('/api/creator-matchmaking/'+encodeURIComponent(id),{method:'PATCH',credentials:'include',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({campaignLink:campaignLink.trim(),contentBrief:contentBrief.trim()})})
+  .then(function(r){return r.json();}).then(function(d){
+    if(!d.ok)return alert(d.error||'Failed');
     CM_DATA=d.submissions;renderCM();
   }).catch(function(){alert('Failed');});
 }
@@ -8464,9 +8499,11 @@ Produce 4-8 tasks split across relevant sections. Keep task titles short and act
       const rows = readCM();
       const idx = rows.findIndex(r => r.id === req.params.id);
       if (idx < 0) return res.status(404).json({ error: 'Not found' });
-      const { status, tapLink } = req.body || {};
+      const { status, tapLink, campaignLink, contentBrief } = req.body || {};
       if (status !== undefined) rows[idx].status = status;
       if (tapLink !== undefined) rows[idx].tapLink = tapLink;
+      if (campaignLink !== undefined) rows[idx].campaignLink = campaignLink;
+      if (contentBrief !== undefined) rows[idx].contentBrief = contentBrief;
       rows[idx].updatedAt = new Date().toISOString();
       writeCM(rows);
       res.json({ ok: true, submissions: rows });
