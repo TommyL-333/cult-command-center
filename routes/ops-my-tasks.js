@@ -8538,7 +8538,7 @@ Produce 4-8 tasks split across relevant sections. Keep task titles short and act
       if (!r.tapLink) return res.status(400).json({ error: 'TAP link not set yet' });
 
       // Post Discord message
-      const botToken = process.env.DISCORD_BOT_TOKEN;
+      const botToken = process.env.DISCORD_SUPPORT_BOT_TOKEN || process.env.DISCORD_BOT_TOKEN;
       const channelId = process.env.DISCORD_MATCHMAKING_CHANNEL_ID || process.env.DISCORD_ANNOUNCE_CHANNEL_ID;
       let discordError = null;
       if (botToken && channelId) {
