@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Creative Brief: TikTok Content, Aligned with your Chakras — Cult Content</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06050c;--surface:#0d0b18;--card:#12101f;--border:rgba(255,255,255,.08);
+  --text:#ece9f5;--muted:#8a86a0;--light:#b9b5cc;--gold:#d8b45a;
+  --c:#b07cff;            /* active chakra colour, set by JS */
+  --c2:#7b2fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;font-size:15px;line-height:1.7;overflow-x:hidden}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+.ph{color:var(--gold);border-bottom:1px dashed rgba(216,180,90,.6)} /* template placeholder */
+
+/* ambient glow that follows the active chakra */
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(60vw 60vh at 25% 50%,color-mix(in srgb,var(--c) 18%,transparent),transparent 70%);
+  transition:background 1s ease}
+main,header,footer{position:relative;z-index:1}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(6,5,12,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);padding:12px 40px;display:flex;align-items:center;justify-content:space-between}
+.topbar img{height:26px;opacity:.9}
+.topbar .tag{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+/* HERO */
+.hero{max-width:980px;margin:0 auto;padding:110px 40px 80px;text-align:center}
+.eyebrow{display:inline-block;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;
+  color:var(--gold);border:1px solid rgba(216,180,90,.3);border-radius:30px;padding:6px 16px;margin-bottom:28px}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(2.6rem,6vw,4.6rem);line-height:1.02;letter-spacing:-.01em;margin-bottom:22px}
+.hero h1 em{font-style:italic;background:linear-gradient(90deg,#ff3b4f,#ff8a2b,#ffd23f,#3ddc84,#3fa9ff,#6b5bff,#c86bff);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:1.08rem;color:var(--light);max-width:620px;margin:0 auto 34px}
+.meta{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;font-size:.8rem}
+.meta div span{display:block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.scroll-cue{margin-top:56px;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.scroll-cue i{display:block;width:1px;height:46px;margin:12px auto 0;background:linear-gradient(var(--c),transparent);animation:cue 2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* FRAMEWORK */
+.section{max-width:1100px;margin:0 auto;padding:90px 40px}
+.kicker{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:14px}
+.section h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(2rem,4vw,3rem);line-height:1.08;margin-bottom:18px}
+.lead{color:var(--light);max-width:680px;font-size:1rem}
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px}
+.frame{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.frame img{display:block;width:100%;height:auto}
+.frame .cap{padding:18px 22px;font-size:.85rem;color:var(--light)}
+.frame .cap b{color:var(--text)}
+.frame.light{background:#f7f5f0}
+.frame.light .cap{background:var(--card)}
+
+/* JOURNEY — sticky body + scrolling chakras */
+.journey{display:grid;grid-template-columns:minmax(260px,40%) 1fr;max-width:1200px;margin:0 auto;padding:0 40px}
+.body-col{position:relative}
+.body-sticky{position:sticky;top:60px;height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center}
+.body-sticky svg{height:min(78vh,720px);width:auto;overflow:visible;margin-bottom:30px}
+.now{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.now b{color:var(--c);transition:color .6s}
+
+.silhouette{fill:url(#bodyFill);stroke:url(#bodyStroke);stroke-width:1.4}
+.aura{fill:var(--c);opacity:.16;filter:url(#blur);transition:fill 1s, transform 1s ease}
+.spine-base{stroke:rgba(255,255,255,.07);stroke-width:2}
+.spine-lit{stroke:var(--c);stroke-width:2.4;stroke-linecap:round;filter:url(#glow);transition:stroke .8s}
+.orb{fill:#fff;filter:url(#glow)}
+
+.node .halo{opacity:.0;transition:opacity .6s, r .6s}
+.node .core{transition:r .6s, opacity .6s;opacity:.45}
+.node .fx{opacity:0;transition:opacity .6s}
+.node.passed .core{opacity:.75}
+.node.active .core{opacity:1}
+.node.active .halo{opacity:.55}
+.node.active .fx{opacity:1}
+
+/* per-chakra animation signatures */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.28)}28%{transform:scale(1)}42%{transform:scale(1.18)}70%{transform:scale(1)}}
+@keyframes ripple{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes blink{0%,44%,56%,100%{transform:scaleY(1)}50%{transform:scaleY(.08)}}
+@keyframes sink{0%{transform:translateY(-6px);opacity:0}40%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.fx .rays,.fx .rays2,.fx .lid,.fx .iris,.fx .w,.fx .h,.fx .sun,.fx .orbit,.fx .orbit2,.fx .ch{transform-box:fill-box;transform-origin:center}
+.fx-crown .rays{animation:spin 18s linear infinite}
+.fx-crown .rays2{animation:spinr 26s linear infinite}
+.fx-eye .lid{animation:blink 5s ease-in-out infinite}
+.fx-eye .iris{animation:breathe 3s ease-in-out infinite}
+.fx-throat .w{animation:ripple 2.4s ease-out infinite}
+.fx-throat .w:nth-child(2){animation-delay:.8s}
+.fx-throat .w:nth-child(3){animation-delay:1.6s}
+.fx-heart .h{animation:beat 1.3s ease-in-out infinite}
+.fx-solar .sun{animation:spin 10s linear infinite}
+.fx-sacral .orbit{animation:spin 4s linear infinite}
+.fx-sacral .orbit2{animation:spinr 6s linear infinite}
+.fx-root .ch{animation:sink 2s ease-in infinite}
+.fx-root .ch:nth-child(2){animation-delay:.66s}
+.fx-root .ch:nth-child(3){animation-delay:1.33s}
+.node.active .core{animation:breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+
+/* chakra steps */
+.steps{padding:12vh 0 18vh}
+.step{min-height:92vh;display:flex;flex-direction:column;justify-content:center;padding:40px 0 40px 40px;
+  opacity:.28;transform:translateY(16px);transition:opacity .7s, transform .7s}
+.step.active{opacity:1;transform:none}
+.step .num{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--sc)}
+.step h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(2.6rem,5vw,4rem);line-height:1;margin:10px 0 6px}
+.step .skt{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--muted);font-size:1.15rem;margin-bottom:22px}
+.pair{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.pill{border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:40px;padding:8px 16px;font-size:.82rem;color:var(--light)}
+.pill b{color:var(--text)}
+.pill.block{border-color:color-mix(in srgb,var(--sc) 45%,transparent);background:color-mix(in srgb,var(--sc) 9%,transparent)}
+.brief{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--sc);border-radius:14px;padding:22px 24px;margin-bottom:18px;max-width:560px}
+.brief .lbl{font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--sc);margin-bottom:8px}
+.brief p{color:var(--light);font-size:.95rem}
+.hooks{display:grid;gap:10px;max-width:560px}
+.hook{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-style:italic;line-height:1.35;padding:14px 18px;border-radius:12px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 10%,transparent),transparent);color:var(--text)}
+.hook::before{content:'“';color:var(--sc);margin-right:2px}
+.hook::after{content:'”';color:var(--sc)}
+
+/* example buttons */
+.examples{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ex{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:.78rem;font-weight:700;letter-spacing:.04em;
+  color:var(--text);border:1px solid color-mix(in srgb,var(--sc) 50%,transparent);background:color-mix(in srgb,var(--sc) 12%,transparent);
+  padding:10px 16px;border-radius:40px;transition:background .2s, transform .2s}
+.ex:hover{background:color-mix(in srgb,var(--sc) 24%,transparent);transform:translateY(-1px)}
+.ex svg{width:14px;height:14px;fill:currentColor}
+
+/* payout */
+.payout{max-width:760px;margin:0 auto;text-align:center;padding:110px 40px 40px}
+.amount{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(5rem,14vw,9rem);line-height:1;
+  background:linear-gradient(180deg,#f3dc95,#d8b45a 60%,#a7832f);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0 4px}
+.amount-sub{color:var(--light);font-size:1rem;margin-bottom:40px}
+.terms{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:left;margin-bottom:10px}
+.term{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.term span{display:block;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+.term b{font-size:.95rem}
+
+/* rules + cta */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:40px}
+.rule{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+.rule .n{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--gold);line-height:1}
+.rule h4{font-size:.95rem;margin:8px 0 6px}
+.rule p{font-size:.85rem;color:var(--light)}
+.cta{text-align:center;padding:120px 40px 140px}
+.cta a{display:inline-block;margin-top:28px;background:linear-gradient(90deg,#7b2fff,#c86bff);color:#fff;text-decoration:none;
+  font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;padding:16px 32px;border-radius:40px}
+footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border-top:1px solid var(--border)}
+
+@media (max-width:860px){
+  .topbar{padding:12px 20px}
+  .hero,.section,.cta{padding-left:22px;padding-right:22px}
+  .frames{grid-template-columns:1fr}
+  .terms{grid-template-columns:1fr 1fr}
+  .journey{grid-template-columns:96px 1fr;padding:0 14px 0 6px}
+  .body-sticky{top:56px;height:calc(100vh - 56px)}
+  .body-sticky svg{width:100%;height:auto;max-height:72vh;margin-bottom:0}
+  .now{display:none}
+  .step{padding:30px 0 30px 14px;min-height:88vh}
+  .hook{font-size:1.12rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+
+<header class="topbar">
+  <img src="/proposal-assets/logo.webp" alt="Cult Content">
+  <div class="tag">Creative brief · <span class="ph">[Brand Name]</span></div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="eyebrow">Affiliate creative brief · 7 videos</div>
+  <h1>TikTok Content, Aligned<br>with your <em>Chakras</em></h1>
+  <p>7 videos, each one inspired by one of the 7 energy centers in mainstream spirituality.</p>
+  <div class="meta">
+    <div><span>Brand</span><b class="ph">[Brand Name]</b></div>
+    <div><span>Product</span><b class="ph">[Product]</b></div>
+    <div><span>Videos</span><b>7</b></div>
+    <div><span>Payout</span><b style="color:var(--gold)">$777</b></div>
+  </div>
+  <div class="scroll-cue">Scroll to descend<i></i></div>
+</section>
+
+<section class="section">
+  <div class="kicker">The framework</div>
+  <h2>Every center has something it deals with,<br>and something that blocks it.</h2>
+  <p class="lead">Each video takes one block (fear, guilt, shame, grief, lies, illusion, ego) and tells a real story of moving past it with the product. On the map of consciousness, that's a move from contraction to expansion, and it's the arc viewers feel.</p>
+  <div class="frames">
+    <figure class="frame">
+      <img src="/proposal-assets/chakra-blocks.webp" alt="The seven chakras: what each deals with and what blocks it" loading="lazy">
+      <figcaption class="cap"><b>The seven energy centers.</b> What each one deals with, and what blocks it.</figcaption>
+    </figure>
+    <figure class="frame light">
+      <img src="/proposal-assets/hawkins-map.webp" alt="Dr. David Hawkins, Map of Consciousness" loading="lazy">
+      <figcaption class="cap"><b>The map of consciousness.</b> Shame, guilt, grief and fear sit below the line. Every video ends above it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="journey" id="journey">
+  <div class="body-col">
+    <div class="body-sticky">
+      <svg id="figure" viewBox="0 0 200 520" aria-hidden="true">
+        <defs>
+          <linearGradient id="bodyStroke" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c86bff"/><stop offset=".2" stop-color="#6b5bff"/><stop offset=".35" stop-color="#3fa9ff"/>
+            <stop offset=".5" stop-color="#3ddc84"/><stop offset=".62" stop-color="#ffd23f"/><stop offset=".72" stop-color="#ff8a2b"/><stop offset=".85" stop-color="#ff3b4f"/>
+          </linearGradient>
+          <linearGradient id="bodyFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".015"/>
+          </linearGradient>
+          <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="22"/></filter>
+        </defs>
+
+        <ellipse class="aura" id="aura" cx="100" cy="40" rx="70" ry="70"/>
+
+        <!-- person outline -->
+        <ellipse class="silhouette" cx="100" cy="68" rx="29" ry="35"/>
+        <path class="silhouette" d="M89,101 C89,110 88,116 87,121 C70,126 52,129 44,139 C36,149 34,170 32,200 C30,230 28,260 26,290 C25,300 30,305 34,297 C38,270 42,240 48,210 C50,200 54,190 58,182 C60,210 62,238 66,262 C63,290 62,320 64,350 C66,400 70,450 72,500 L92,500 C94,450 96,400 98,336 L102,336 C104,400 106,450 108,500 L128,500 C130,450 134,400 136,350 C138,320 137,290 134,262 C138,238 140,210 142,182 C146,190 150,200 152,210 C158,240 162,270 166,297 C170,305 175,300 174,290 C172,260 170,230 168,200 C166,170 164,149 156,139 C148,129 130,126 113,121 C112,116 111,110 111,101 Z"/>
+
+        <line class="spine-base" x1="100" y1="22" x2="100" y2="302"/>
+        <line class="spine-lit" id="spineLit" x1="100" y1="22" x2="100" y2="22"/>
+
+        <g id="nodes"></g>
+        <circle class="orb" id="orb" cx="100" cy="22" r="2.6"/>
+      </svg>
+      <div class="now">Now: <b id="nowName">Crown</b></div>
+    </div>
+  </div>
+
+  <div class="steps" id="steps"></div>
+</section>
+
+<section class="section">
+  <div class="kicker">Rules for every video</div>
+  <h2>Seven stories. One standard.</h2>
+  <div class="rules">
+    <div class="rule"><div class="n">i</div><h4>Product in the first 3 seconds</h4><p>It's in frame or in hand before the hook lands.</p></div>
+    <div class="rule"><div class="n">ii</div><h4>Real moments only</h4><p>A true story from the creator or a real customer. No invented testimonials.</p></div>
+    <div class="rule"><div class="n">iii</div><h4>Tradition framing, no claims</h4><p>"In chakra tradition…", never "this heals / opens / balances your chakra." No medical claims.</p></div>
+    <div class="rule"><div class="n">iv</div><h4>One a day, labeled</h4><p>Post daily as a series ("Video 1 of 7") so viewers come back for the next one.</p></div>
+    <div class="rule"><div class="n">v</div><h4>Soft CTA</h4><p>Point to the orange cart / product link. Invite, don't push.</p></div>
+  </div>
+</section>
+
+<section class="payout" id="payout">
+  <div class="kicker">Your payout</div>
+  <div class="amount">$777</div>
+  <div class="amount-sub">for the complete 7-video series, plus your affiliate commission on every sale.</div>
+  <div class="terms">
+    <div class="term"><span>Deliverables</span><b>7 videos, one per chakra</b></div>
+    <div class="term"><span>Schedule</span><b>One a day, 7 days</b></div>
+    <div class="term"><span>Paid when</span><b>All 7 are live</b></div>
+    <div class="term"><span>Product</span><b class="ph">[Product]</b></div>
+  </div>
+</section>
+
+<section class="cta" style="padding-top:40px">
+  <h2 class="serif" style="font-size:clamp(2rem,4vw,3rem);font-weight:600">Ready to create?</h2>
+  <a id="reacherLink" href="#" target="_blank" rel="noopener">Join the campaign</a>
+</section>
+</main>
+
+<footer>Cult Content · cultcontent.cc · Chakra language is used as a storytelling framework from spiritual tradition, not as a health claim.</footer>
+
+<script>
+// ── Per-brand settings: paste links here ─────────────────────────────
+// Each chakra can have its own example video. Empty = falls back to the profile.
+const REACHER_CAMPAIGN_URL = '';            // Reacher campaign invite link
+const EXAMPLES = {
+  theresa: { profile:'https://www.tiktok.com/@theresalynnreid', crown:'', eye:'', throat:'', heart:'', solar:'', sacral:'', root:'' },
+  tommy:   { profile:'https://www.tiktok.com/@tommylynch_',     crown:'', eye:'', throat:'', heart:'', solar:'', sacral:'', root:'' },
+};
+// ─────────────────────────────────────────────────────────────────────
+if (REACHER_CAMPAIGN_URL) document.getElementById('reacherLink').href = REACHER_CAMPAIGN_URL;
+const TT_ICON='<svg viewBox="0 0 24 24"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.69 5.69 0 1 0 15.55 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.28 4.28 0 0 1-3.25-1.48z"/></svg>';
+const exLink=(who,key)=>EXAMPLES[who][key]||EXAMPLES[who].profile;
+
+// Crown → Root. y = position on the figure (viewBox units).
+const CHAKRAS = [
+  {key:'crown',  name:'Crown',        skt:'Sahasrara', n:7, y:26,  color:'#c86bff', deals:'cosmic energy', block:'ego attachment',
+   brief:'Share a time you held onto your identity tightly, and how you benefited by finally letting go.',
+   hooks:["I used to think I'd never be the type of person that does _____","I felt like a different person after I let go of _____ and started _____"]},
+  {key:'eye',    name:'Third Eye',    skt:'Ajna', n:6, y:56,  color:'#6b5bff', deals:'insight', block:'the illusion of separation',
+   brief:'Think of a time you experienced division, and how you were able to experience wholeness using the product.',
+   hooks:["I used to think that ____ would take away from ____","[product] made me feel whole again"]},
+  {key:'throat', name:'Throat',       skt:'Vishuddha', n:5, y:112, color:'#3fa9ff', deals:'truth', block:'lies',
+   brief:'Focus on a time you believed something that deep down you knew was false, and how you were able to accept the truth.',
+   hooks:["I actually thought ______ until _____","You are being lied to if you still believe _____"]},
+  {key:'heart',  name:'Heart',        skt:'Anahata', n:4, y:165, color:'#3ddc84', deals:'love', block:'grief',
+   brief:'Share a loss in your life (it could be a person, pet, or even a part of yourself), then share how you worked through that grief to become more loving.',
+   hooks:["I lost _____ and for a while, it crushed me","I was grieving my best friend and I didn't even realize it until _____"]},
+  {key:'solar',  name:'Solar Plexus', skt:'Manipura', n:3, y:212, color:'#ffd23f', deals:'willpower', block:'shame',
+   brief:'Talk about something that you were ashamed of, and how you were able to power through those feelings.',
+   hooks:["I used to be so ashamed of _____ that I couldn't do _____","______ used to stop me from living the life I knew I was capable of"]},
+  {key:'sacral', name:'Sacral',       skt:'Svadhisthana', n:2, y:258, color:'#ff8a2b', deals:'pleasure', block:'guilt',
+   brief:'Share a time that you felt guilty for wanting something, and how you overcame that guilt by using the product.',
+   hooks:["My life got so much better when I stopped making myself feel guilty for ____","I used to feel guilty for wanting _____"]},
+  {key:'root',   name:'Root',         skt:'Muladhara', n:1, y:300, color:'#ff3b4f', deals:'survival', block:'fear',
+   brief:"Focus on a fear that you/the customer had to overcome before using the product, or a fear that the product helped you to overcome.",
+   hooks:["Don't be scared of [result]","I used to be terrified of ____"]},
+];
+
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+
+// Signature animation per chakra, drawn around (100, y)
+function fx(c,g){
+  const y=c.y, col=c.color, f=el('g',{class:'fx fx-'+c.key},g);
+  if(c.key==='crown'){
+    const r=el('g',{class:'rays'},f), r2=el('g',{class:'rays2'},f);
+    for(let i=0;i<16;i++){const a=i*Math.PI/8;el('line',{x1:100+Math.cos(a)*11,y1:y+Math.sin(a)*11,x2:100+Math.cos(a)*22,y2:y+Math.sin(a)*22,stroke:col,'stroke-width':1.2,'stroke-linecap':'round',opacity:.85},r)}
+    for(let i=0;i<8;i++){const a=i*Math.PI/4+.2;el('ellipse',{cx:100+Math.cos(a)*17,cy:y+Math.sin(a)*17,rx:4,ry:1.6,fill:col,opacity:.55,transform:`rotate(${a*57.3} ${100+Math.cos(a)*17} ${y+Math.sin(a)*17})`},r2)}
+  }
+  if(c.key==='eye'){
+    const lid=el('g',{class:'lid'},f);
+    el('path',{d:`M78,${y} Q100,${y-14} 122,${y} Q100,${y+14} 78,${y} Z`,fill:'none',stroke:col,'stroke-width':1.4},lid);
+    el('circle',{class:'iris',cx:100,cy:y,r:5,fill:col,opacity:.9},lid);
+  }
+  if(c.key==='throat'){for(let i=0;i<3;i++)el('circle',{class:'w',cx:100,cy:y,r:9,fill:'none',stroke:col,'stroke-width':1.2},f)}
+  if(c.key==='heart'){
+    el('path',{class:'h',d:`M100,${y+10} C84,${y} 86,${y-12} 94,${y-12} C98,${y-12} 100,${y-8} 100,${y-6} C100,${y-8} 102,${y-12} 106,${y-12} C114,${y-12} 116,${y} 100,${y+10} Z`,fill:col,opacity:.35,stroke:col,'stroke-width':1.2},f);
+  }
+  if(c.key==='solar'){
+    const s=el('g',{class:'sun'},f);
+    for(let i=0;i<10;i++){const a=i*Math.PI/5;el('path',{d:`M${100+Math.cos(a-.12)*10},${y+Math.sin(a-.12)*10} L${100+Math.cos(a)*21},${y+Math.sin(a)*21} L${100+Math.cos(a+.12)*10},${y+Math.sin(a+.12)*10}`,fill:col,opacity:.8},s)}
+  }
+  if(c.key==='sacral'){
+    const o=el('g',{class:'orbit'},f), o2=el('g',{class:'orbit2'},f);
+    el('circle',{cx:100,cy:y,r:15,fill:'none',stroke:col,'stroke-width':.8,opacity:.5,'stroke-dasharray':'3 4'},o);
+    el('circle',{cx:115,cy:y,r:2.6,fill:col},o); el('circle',{cx:85,cy:y,r:2.6,fill:col},o);
+    el('path',{d:`M86,${y+4} Q93,${y-4} 100,${y+4} T114,${y+4}`,fill:'none',stroke:col,'stroke-width':1.2},o2);
+  }
+  if(c.key==='root'){
+    for(let i=0;i<3;i++)el('path',{class:'ch',d:`M90,${y+8} L100,${y+15} L110,${y+8}`,fill:'none',stroke:col,'stroke-width':1.5,'stroke-linecap':'round'},f);
+    el('line',{x1:72,y1:y+28,x2:128,y2:y+28,stroke:col,'stroke-width':1,opacity:.5},f);
+  }
+}
+
+const nodesG=document.getElementById('nodes'), steps=document.getElementById('steps');
+const nodeEls=CHAKRAS.map(c=>{
+  const g=el('g',{class:'node'},nodesG);
+  el('circle',{class:'halo',cx:100,cy:c.y,r:16,fill:c.color,filter:'url(#blur)'},g);
+  fx(c,g);
+  el('circle',{class:'core',cx:100,cy:c.y,r:6,fill:c.color,filter:'url(#glow)'},g);
+  return g;
+});
+CHAKRAS.forEach(c=>{
+  const s=document.createElement('article');
+  s.className='step'; s.style.setProperty('--sc',c.color);
+  s.innerHTML=`<div class="num">Video ${8-c.n} · Chakra ${c.n} of 7</div>
+    <h3>${c.name}</h3><div class="skt">${c.skt}</div>
+    <div class="pair"><div class="pill">Deals with <b>${c.deals}</b></div><div class="pill block">Blocked by <b>${c.block}</b></div></div>
+    <div class="brief"><div class="lbl">For this video</div><p>${c.brief}</p></div>
+    <div class="hooks">${c.hooks.map(h=>`<div class="hook">${h}</div>`).join('')}</div>
+    <div class="examples">
+      <a class="ex" target="_blank" rel="noopener" href="${exLink('theresa',c.key)}">${TT_ICON}Theresa's Example</a>
+      <a class="ex" target="_blank" rel="noopener" href="${exLink('tommy',c.key)}">${TT_ICON}Tommy's Example</a>
+    </div>`;
+  steps.appendChild(s);
+});
+
+const stepEls=[...steps.children], root=document.documentElement;
+const spine=document.getElementById('spineLit'), orb=document.getElementById('orb'), aura=document.getElementById('aura'), nowName=document.getElementById('nowName');
+let current=-1;
+
+function setActive(i){
+  if(i===current) return; current=i;
+  const c=CHAKRAS[i];
+  root.style.setProperty('--c',c.color);
+  nowName.textContent=c.name;
+  nodeEls.forEach((n,j)=>{n.classList.toggle('active',j===i);n.classList.toggle('passed',j<i)});
+  stepEls.forEach((s,j)=>s.classList.toggle('active',j===i));
+}
+
+// Continuous position: the orb travels down the spine between centers as you scroll.
+function onScroll(){
+  const mid=innerHeight*0.5;
+  let pos=0;
+  for(let i=0;i<stepEls.length;i++){
+    const r=stepEls[i].getBoundingClientRect();
+    const center=r.top+r.height/2;
+    if(center<=mid) pos=i+Math.min(1,(mid-center)/r.height);
+  }
+  pos=Math.max(0,Math.min(CHAKRAS.length-1,pos));
+  const a=Math.floor(pos), b=Math.min(CHAKRAS.length-1,a+1), t=pos-a;
+  const y=CHAKRAS[a].y+(CHAKRAS[b].y-CHAKRAS[a].y)*t;
+  spine.setAttribute('y2',y); orb.setAttribute('cy',y);
+  aura.setAttribute('cy',y);
+  setActive(Math.round(pos));
+}
+addEventListener('scroll',onScroll,{passive:true});
+addEventListener('resize',onScroll);
+onScroll();
+</script>
+</body>
+</html>

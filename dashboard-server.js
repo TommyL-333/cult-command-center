@@ -841,6 +841,13 @@ a{color:#20d5c4;text-decoration:none}</style></head>
 Ask the sender to re-export and share a fresh link.</p></div></body></html>`);
 });
 
+// GET /spiritual-creative-brief-template — public affiliate creative brief (chakra series)
+app.get('/spiritual-creative-brief-template', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.sendFile(path.join(PROPOSALS_DIR, 'spiritual-creative-brief-template.html'));
+});
+
 // GET /onboard — public client onboarding form (v2, offer-aware)
 app.get('/onboard', (req, res) => {
   const host = req.headers['x-forwarded-host'] || req.headers.host || '';
