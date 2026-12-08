@@ -209,7 +209,7 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
 <section class="journey" id="journey">
   <div class="body-col">
     <div class="body-sticky">
-      <svg id="figure" viewBox="0 0 200 520" aria-hidden="true">
+      <svg id="figure" viewBox="0 -78 200 598" aria-hidden="true">
         <defs>
           <linearGradient id="bodyStroke" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#c86bff"/><stop offset=".2" stop-color="#6b5bff"/><stop offset=".35" stop-color="#3fa9ff"/>
@@ -222,17 +222,17 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
           <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="22"/></filter>
         </defs>
 
-        <ellipse class="aura" id="aura" cx="100" cy="40" rx="70" ry="70"/>
+        <ellipse class="aura" id="aura" cx="100" cy="-56" rx="70" ry="70"/>
 
         <!-- person outline -->
         <ellipse class="silhouette" cx="100" cy="68" rx="29" ry="35"/>
         <path class="silhouette" d="M89,101 C89,110 88,116 87,121 C70,126 52,129 44,139 C36,149 34,170 32,200 C30,230 28,260 26,290 C25,300 30,305 34,297 C38,270 42,240 48,210 C50,200 54,190 58,182 C60,210 62,238 66,262 C63,290 62,320 64,350 C66,400 70,450 72,500 L92,500 C94,450 96,400 98,336 L102,336 C104,400 106,450 108,500 L128,500 C130,450 134,400 136,350 C138,320 137,290 134,262 C138,238 140,210 142,182 C146,190 150,200 152,210 C158,240 162,270 166,297 C170,305 175,300 174,290 C172,260 170,230 168,200 C166,170 164,149 156,139 C148,129 130,126 113,121 C112,116 111,110 111,101 Z"/>
 
-        <line class="spine-base" x1="100" y1="22" x2="100" y2="302"/>
-        <line class="spine-lit" id="spineLit" x1="100" y1="22" x2="100" y2="22"/>
+        <line class="spine-base" x1="100" y1="-56" x2="100" y2="302"/>
+        <line class="spine-lit" id="spineLit" x1="100" y1="-56" x2="100" y2="-56"/>
 
         <g id="nodes"></g>
-        <circle class="orb" id="orb" cx="100" cy="22" r="2.6"/>
+        <circle class="orb" id="orb" cx="100" cy="-56" r="2.6"/>
       </svg>
       <div class="now">Now: <b id="nowName">Crown</b></div>
     </div>
@@ -248,8 +248,7 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
     <div class="rule"><div class="n">i</div><h4>Product in the first 3 seconds</h4><p>It's in frame or in hand before the hook lands.</p></div>
     <div class="rule"><div class="n">ii</div><h4>Real moments only</h4><p>A true story from the creator or a real customer. No invented testimonials.</p></div>
     <div class="rule"><div class="n">iii</div><h4>Tradition framing, no claims</h4><p>"In chakra tradition…", never "this heals / opens / balances your chakra." No medical claims.</p></div>
-    <div class="rule"><div class="n">iv</div><h4>One a day, labeled</h4><p>Post daily as a series ("Video 1 of 7") so viewers come back for the next one.</p></div>
-    <div class="rule"><div class="n">v</div><h4>Soft CTA</h4><p>Point to the orange cart / product link. Invite, don't push.</p></div>
+    <div class="rule"><div class="n">iv</div><h4>Soft CTA</h4><p>Point to the orange cart / product link. Invite, don't push.</p></div>
   </div>
 </section>
 
@@ -288,7 +287,7 @@ const exLink=(who,key)=>EXAMPLES[who][key]||EXAMPLES[who].profile;
 
 // Crown → Root. y = position on the figure (viewBox units).
 const CHAKRAS = [
-  {key:'crown',  name:'Crown',        skt:'Sahasrara', n:7, y:26,  color:'#c86bff', deals:'cosmic energy', block:'ego attachment',
+  {key:'crown',  name:'Crown',        skt:'Sahasrara', n:7, y:-56,  color:'#c86bff', deals:'cosmic energy', block:'ego attachment',
    brief:'Share a time you held onto your identity tightly, and how you benefited by finally letting go.',
    hooks:["I used to think I'd never be the type of person that does _____","I felt like a different person after I let go of _____ and started _____"]},
   {key:'eye',    name:'Third Eye',    skt:'Ajna', n:6, y:56,  color:'#6b5bff', deals:'insight', block:'the illusion of separation',
