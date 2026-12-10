@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Joyli — TikTok Shop Audit</title>
+<style>
+:root{
+  --bg:#07070d;--surface:#0e0e18;--card:#141420;--border:#1e1e30;
+  --accent:#20d5c4;--green:#10b981;--yellow:#f59e0b;--red:#ef4444;
+  --blue:#6366f1;--purple:#a855f7;
+  --text:#e2e8f0;--muted:#64748b;--light:#94a3b8;--radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter",sans-serif;font-size:14px;line-height:1.65;}
+
+.topbar{position:sticky;top:0;z-index:100;background:rgba(7,7,13,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:10px 48px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-logo img{height:32px;width:auto;}
+.topbar-links{display:flex;gap:24px;}
+.topbar-links a{color:var(--muted);font-size:.72rem;font-weight:600;text-decoration:none;letter-spacing:.05em;text-transform:uppercase;transition:color .15s;}
+.topbar-links a:hover{color:var(--accent);}
+
+.hero{padding:64px 48px 52px;background:linear-gradient(155deg,rgba(239,68,68,.04) 0%,transparent 55%);border-bottom:1px solid var(--border);max-width:940px;margin:0 auto;}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.22);color:var(--red);font-size:.67rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:5px 12px;border-radius:20px;margin-bottom:18px;}
+h1{font-size:2.7rem;font-weight:900;line-height:1.06;letter-spacing:-.025em;margin-bottom:13px;}
+h1 span{color:var(--red);}
+.hero-sub{font-size:.9rem;color:var(--light);max-width:620px;margin-bottom:32px;line-height:1.72;}
+.hero-meta{display:flex;gap:32px;flex-wrap:wrap;}
+.meta-item{display:flex;flex-direction:column;gap:2px;}
+.meta-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600;}
+.meta-val{font-size:.87rem;font-weight:700;}
+
+.kpi-strip{max-width:940px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border:1px solid var(--border);border-top:none;background:var(--border);}
+.kpi{background:var(--surface);padding:22px 20px;}
+.kpi-val{font-size:1.85rem;font-weight:900;color:var(--accent);line-height:1;}
+.kpi-val.red{color:var(--red);}
+.kpi-val.yellow{color:var(--yellow);}
+.kpi-val.green{color:var(--green);}
+.kpi-label{font-size:.66rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:4px;}
+.kpi-sub{font-size:.65rem;color:var(--muted);margin-top:3px;}
+
+.main{max-width:940px;margin:0 auto;padding:56px 48px;}
+.section{margin-bottom:60px;}
+.sec-label{display:flex;align-items:center;gap:10px;font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.sec-label::after{content:"";flex:1;height:1px;background:var(--border);}
+.sec-title{font-size:1.45rem;font-weight:900;letter-spacing:-.01em;margin-bottom:8px;}
+.sec-sub{font-size:.85rem;color:var(--light);line-height:1.72;margin-bottom:24px;max-width:650px;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.card-title{font-size:.71rem;font-weight:800;color:var(--text);text-transform:uppercase;letter-spacing:.05em;margin-bottom:11px;}
+.card.tl{border-left:3px solid var(--accent);}
+.card.gl{border-left:3px solid var(--green);}
+.card.yl{border-left:3px solid var(--yellow);}
+.card.rl{border-left:3px solid var(--red);}
+
+.cklist{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.cklist li{display:flex;align-items:flex-start;gap:8px;font-size:.8rem;color:var(--light);}
+.cklist li::before{content:"✓";color:var(--accent);font-weight:800;flex-shrink:0;margin-top:1px;}
+.blist{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.blist li{display:flex;align-items:flex-start;gap:8px;font-size:.8rem;color:var(--light);}
+.blist li::before{content:"→";color:var(--accent);font-weight:700;flex-shrink:0;}
+
+.callout{display:flex;align-items:flex-start;gap:12px;background:rgba(32,213,196,.06);border:1px solid rgba(32,213,196,.18);border-radius:10px;padding:15px 17px;margin:14px 0;}
+.callout.warn{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.2);}
+.callout.green{background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.2);}
+.callout.red{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2);}
+.ci{font-size:1.05rem;flex-shrink:0;margin-top:1px;}
+.cb{font-size:.8rem;color:var(--light);line-height:1.65;}
+.cb strong{color:var(--text);}
+
+.kpi-table{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.kpi-table th{background:var(--surface);padding:11px 16px;font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;border-bottom:1px solid var(--border);}
+.kpi-table td{padding:11px 16px;font-size:.8rem;color:var(--light);border-bottom:1px solid rgba(30,30,48,.4);}
+.kpi-table td:first-child{color:var(--text);font-weight:600;}
+.kpi-table tr:last-child td{border-bottom:none;}
+.kpi-table .num{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;}
+
+.opt{background:var(--card);border:1px solid var(--border);}
+.opt-label{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:5px;}
+.opt-title{font-size:1.1rem;font-weight:900;margin-bottom:10px;}
+.opt-price{font-size:1.6rem;font-weight:900;color:var(--accent);line-height:1;}
+
+.footer{border-top:1px solid var(--border);padding:24px 48px;max-width:940px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
+.footer-brand{font-size:.72rem;color:var(--muted);}
+.footer-cta{font-size:.72rem;font-weight:700;color:var(--accent);text-decoration:none;letter-spacing:.04em;}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-logo">
+    <img src="/proposals/cc-logo.png" alt="Cult Content" onerror="this.style.display='none'"/>
+  </div>
+  <div class="topbar-links">
+    <a href="#situation">Situation</a>
+    <a href="#scope">Scope</a>
+    <a href="#deliverables">Deliverables</a>
+    <a href="#investment">Investment</a>
+    <a href="#accept">Accept</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">Diagnostic Engagement · January 2025</div>
+  <h1>Before we spend,<br/><span>we find out why.</span></h1>
+  <p class="hero-sub">Two agencies. Over $100,000 in services. Best month on record: $3,000 gross revenue. Before Cult Content starts creator work on Joyli, we need to know exactly what broke and whether the conditions exist to fix it.</p>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label">Prepared for</span>
+      <span class="meta-val">Mike & Alex</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Brand</span>
+      <span class="meta-val">Joyli Nutrition</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Engagement type</span>
+      <span class="meta-val">One-time audit</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Timeline</span>
+      <span class="meta-val">~2 weeks from start</span>
+    </div>
+  </div>
+</div>
+
+<!-- KPI STRIP -->
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-val red">$100K+</div>
+    <div class="kpi-label">Prior agency spend</div>
+    <div class="kpi-sub">Services only, excl. ads & samples</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val red">$3K</div>
+    <div class="kpi-label">Best month ever</div>
+    <div class="kpi-sub">Gross revenue, TikTok Shop</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val yellow">2</div>
+    <div class="kpi-label">Agencies tried</div>
+    <div class="kpi-sub">None delivered on commitments</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val">6</div>
+    <div class="kpi-label">Audit areas</div>
+    <div class="kpi-sub">Strategy · Account · Product · Creators · Execution · Ops</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SITUATION -->
+  <div class="section" id="situation">
+    <div class="sec-label">01 — Why This Matters</div>
+    <div class="sec-title">The pattern here isn't bad luck.</div>
+    <p class="sec-sub">When one agency fails to deliver, the explanation is usually execution. When two agencies fail to deliver with the same account, the explanation is more likely to be the account, the product, or the strategy they were given. Spending a third time without understanding which one broke the first two isn't a plan — it's a bet.</p>
+
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="card rl">
+        <div class="card-title">What the previous agencies promised</div>
+        <ul class="blist">
+          <li>Vetted creators with relevant audiences</li>
+          <li>Paid creator retainers and recurring content volume</li>
+          <li>AI-generated content alongside real creator posts</li>
+          <li>TikTok algorithmic support and ad amplification</li>
+          <li>Transparent reporting on deliverables and performance</li>
+        </ul>
+      </div>
+      <div class="card rl">
+        <div class="card-title">What actually happened</div>
+        <ul class="blist">
+          <li>Deliverables claimed but not verifiable against actual output</li>
+          <li>ICP and audience diagnosis took months — too slow for the spend rate</li>
+          <li>$3,000 best-ever gross month despite substantial investment</li>
+          <li>No clarity on whether the problem was strategy, execution, product, or account</li>
+          <li>Materials exist — they need to be read against what was actually done</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <span class="ci">⚠️</span>
+      <div class="cb"><strong>The same mistakes compound.</strong> Every new agency inherits the account without understanding what the previous one actually did or why it failed. This audit breaks that chain — we read the deliverables, verify the claims, and start from what's real, not what was promised.</div>
+    </div>
+  </div>
+
+  <!-- SCOPE -->
+  <div class="section" id="scope">
+    <div class="sec-label">02 — What We're Auditing</div>
+    <div class="sec-title">Six areas. Written findings on each.</div>
+    <p class="sec-sub">The audit covers everything that could have broken — from account-level issues TikTok flags to product-market fit to whether the creator work that was claimed actually happened. We go in with Mike's materials, Seller Center access, and no assumptions.</p>
+
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="card tl">
+        <div class="card-title">1 — Prior agency deliverables</div>
+        <ul class="blist">
+          <li>What was promised vs. what was delivered — line by line</li>
+          <li>Creator lists: were these real accounts with real audience fit?</li>
+          <li>Content output: did the volume claimed actually post?</li>
+          <li>Reporting: did the numbers match what Seller Center shows?</li>
+        </ul>
+      </div>
+      <div class="card tl">
+        <div class="card-title">2 — TikTok Shop account health</div>
+        <ul class="blist">
+          <li>Seller Center status: flags, violations, suppressed listings</li>
+          <li>Product listing quality: titles, images, descriptions, pricing</li>
+          <li>Review velocity and rating — conversion killers that agencies ignore</li>
+          <li>Shop score and any trust indicators TikTok surfaces</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="card tl">
+        <div class="card-title">3 — Product & positioning</div>
+        <ul class="blist">
+          <li>Which SKUs were pushed and why — was selection defensible?</li>
+          <li>Price point vs. category benchmarks — is Joyli competitive at checkout?</li>
+          <li>Compliance constraints: what can creators actually say?</li>
+          <li>Hook potential: does this product have a visual or functional demo moment?</li>
+        </ul>
+      </div>
+      <div class="card tl">
+        <div class="card-title">4 — Creator strategy</div>
+        <ul class="blist">
+          <li>ICP definition: was the target creator profile specific enough to brief?</li>
+          <li>Brief quality: did creators have enough to make a converting video?</li>
+          <li>Incentive structure: how were creators compensated — and was it enough?</li>
+          <li>Sample-to-post conversion: what rate did prior agencies achieve?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card tl">
+        <div class="card-title">5 — Channel strategy</div>
+        <ul class="blist">
+          <li>What channel mix was used — organic affiliate, GMV Max, shop ads?</li>
+          <li>Ad spend breakdown and attribution: did paid amplify or prop up bad content?</li>
+          <li>Organic vs. paid GMV split from available Seller Center data</li>
+          <li>Whether algorithm support claims are reflected in traffic data</li>
+        </ul>
+      </div>
+      <div class="card tl">
+        <div class="card-title">6 — Systems & reporting</div>
+        <ul class="blist">
+          <li>What tools were in use — Reacher, proprietary platforms, manual tracking?</li>
+          <li>Data quality: is there a reliable record of what ran and when?</li>
+          <li>Reporting cadence: were Mike and Alex kept informed, or informed after the fact?</li>
+          <li>What usable infrastructure exists vs. what needs to be rebuilt</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELIVERABLES -->
+  <div class="section" id="deliverables">
+    <div class="sec-label">03 — What You Receive</div>
+    <div class="sec-title">One document. Clear verdict.</div>
+    <p class="sec-sub">The audit produces a single written report — not a slide deck, not a summary call. Something you can read, refer back to, and use as a decision document if you bring in another operator after us.</p>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">Audit report contents</div>
+      <table class="kpi-table" style="margin-top:12px;">
+        <thead>
+          <tr>
+            <th>Section</th>
+            <th>What it contains</th>
+            <th>Decision it supports</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Agency deliverable review</td>
+            <td>Claimed vs. verified output from both agencies</td>
+            <td>What to demand from any future partner</td>
+          </tr>
+          <tr>
+            <td>Account health findings</td>
+            <td>Flags, suppressed listings, trust score, compliance status</td>
+            <td>Whether the account is in condition to run creators</td>
+          </tr>
+          <tr>
+            <td>Product & positioning assessment</td>
+            <td>SKU selection rationale, price positioning, brief-ability</td>
+            <td>Which products to lead with and what the creator brief needs</td>
+          </tr>
+          <tr>
+            <td>Creator strategy verdict</td>
+            <td>ICP quality, incentive structure, brief quality, sample conversion</td>
+            <td>What to change before spending on creators again</td>
+          </tr>
+          <tr>
+            <td>Channel attribution</td>
+            <td>Organic vs. paid GMV split, ad spend efficiency</td>
+            <td>Where the channel mix needs to shift</td>
+          </tr>
+          <tr>
+            <td>Go / No-go recommendation</td>
+            <td>Explicit verdict: restart now, fix X first, or don't restart yet</td>
+            <td>Whether to proceed to the full engagement</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout green">
+      <span class="ci">✓</span>
+      <div class="cb"><strong>The last section is the most important one.</strong> If the audit finds that the account has flags that would suppress creators, or that the product isn't brief-able within TikTok's health supplement guidelines, we tell you that — and we tell you what it would take to fix it before spending on creator retainers. The audit's job is to prevent a third failed agency, not to green-light the engagement for our own revenue.</div>
+    </div>
+  </div>
+
+  <!-- INVESTMENT -->
+  <div class="section" id="investment">
+    <div class="sec-label">04 — Investment</div>
+    <div class="sec-title">$2,000 flat. No retainer.</div>
+    <p class="sec-sub">This is a one-time diagnostic. Fixed fee, one invoice, delivered in approximately two weeks from the date we receive access and Mike's agency materials.</p>
+
+    <div class="grid2" style="margin-bottom:20px;">
+      <div class="card gl">
+        <div class="card-title">What's included</div>
+        <ul class="blist">
+          <li>Full review of prior agency documentation and deliverables</li>
+          <li>TikTok Seller Center access audit — account health, listings, flags</li>
+          <li>Product and pricing assessment against category benchmarks</li>
+          <li>Creator brief and ICP evaluation</li>
+          <li>Channel strategy and attribution analysis</li>
+          <li>Written report with go / no-go recommendation</li>
+          <li>30-min debrief call to walk through findings</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">What's not included</div>
+        <ul class="blist">
+          <li>Creator outreach or sample programs — that's the full engagement, contingent on this</li>
+          <li>TikTok Ads account audit — separate scope if needed</li>
+          <li>Competitor analysis beyond what's available in Seller Center and public tools</li>
+          <li>Corrections or remediation — findings are documented, fixes are part of the engagement that follows</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">What we need from you to start</div>
+      <ul class="blist">
+        <li>All available documentation from prior agencies — contracts, deliverable reports, creator lists, ad campaign summaries</li>
+        <li>Read access to Joyli's TikTok Seller Center</li>
+        <li>Any product positioning materials, existing briefs, or brand guidelines</li>
+        <li>A 30-min intake call to hear your read on what went wrong — your context changes what we look for</li>
+      </ul>
+    </div>
+
+    <div class="callout warn">
+      <span class="ci">⏱</span>
+      <div class="cb"><strong>Timeline is contingent on materials.</strong> The two-week estimate assumes we have agency documentation and Seller Center access within a few days of signing. If materials take longer to gather, the timeline shifts accordingly — the report doesn't go out until we've actually read everything.</div>
+    </div>
+  </div>
+
+  <!-- ACCEPTANCE -->
+  <div class="section" id="accept">
+    <div class="sec-label">05 — Next Steps</div>
+    <div class="sec-title">One decision. Clear output.</div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <ul class="cklist">
+        <li>Confirm the audit and sign below — $2,000 invoice sent on signature</li>
+        <li>Share prior agency documentation and Seller Center access</li>
+        <li>30-min intake call: your read on what failed and what matters most</li>
+        <li>Audit delivered as a written report within ~2 weeks of access</li>
+        <li>Debrief call: walk through findings and the go / no-go recommendation</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-top:20px;border-color:rgba(32,213,196,.3);">
+      <div class="card-title" style="margin-bottom:20px;">Acceptance</div>
+      <div style="font-size:.8rem;color:var(--light);margin-bottom:20px;">Fixed fee: $2,000. Payment due on signature. This covers the audit and debrief only — the full TikTok Shop engagement (Option A or B from the main proposal) is a separate agreement, contingent on audit findings.</div>
+      <div class="grid2" style="gap:32px;">
+        <div>
+          <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:6px;">Joyli Nutrition</div>
+          <div style="border-bottom:1px solid var(--border);height:36px;margin-bottom:6px;"></div>
+          <div style="font-size:.72rem;color:var(--muted);">Mike & Alex · Date</div>
+        </div>
+        <div>
+          <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:6px;">Cult Content</div>
+          <div style="border-bottom:1px solid var(--border);height:36px;margin-bottom:6px;"></div>
+          <div style="font-size:.72rem;color:var(--muted);">Tommy Lynch · Date</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;display:flex;gap:24px;align-items:flex-start;border-color:rgba(32,213,196,.2);">
+      <img src="/proposals/tommy-lynch.webp" alt="Tommy Lynch" style="width:100px;height:100px;border-radius:50%;object-fit:cover;object-position:top;flex-shrink:0;border:2px solid rgba(32,213,196,.3);"/>
+      <div>
+        <div style="font-size:.95rem;font-weight:900;color:var(--text);margin-bottom:3px;">Tommy Lynch</div>
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:10px;">Founder, Cult Content · TikTok Shop Partners Certified</div>
+        <div style="font-size:.8rem;color:var(--light);line-height:1.7;">I run TikTok Shop operations for brands. The same process and tools we use for our own operations — creator sourcing, brief frameworks, Seller Center diagnostics — are what this audit runs on. I've seen what good and bad TikTok Shop management looks like from the inside. The audit tells you which one you've been dealing with.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="footer-brand">Prepared by <strong>Tommy Lynch</strong> · Cult Content · December 2026</div>
+  <a class="footer-cta" href="mailto:tommy@cultcontent.cc">tommy@cultcontent.cc →</a>
+</div>
+
+</body>
+</html>
