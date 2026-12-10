@@ -639,6 +639,13 @@ app.get('/segments.html', requireAuth, (req, res) => {
   res.sendFile(path.join(__dirname, 'dashboard', 'segments.html'));
 });
 
+// Social commerce economics — TikTok Shop financial projector (staff only).
+// Lives in views/ so the pre-auth dashboard/ static mount can't serve it.
+app.get(['/social-commerce', '/social-commerce-economics', '/tiktok-shop-projector'], requireAuth, (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'views', 'social-commerce.html'));
+});
+
 // Serve dashboard static assets (CSS/JS) before auth wall so portal.cultcontent.cc can load them
 app.use(express.static(path.join(__dirname, 'dashboard')));
 

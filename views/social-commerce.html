@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Social Commerce Economics · TikTok Shop Projector</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#12101a;--card:#1c1828;--card2:#221d31;--border:#2e2846;
+  --text:#ece8f4;--muted:#8b85a3;--faint:#5c5675;
+  --teal:#00f2ea;--pink:#ff0050;--gold:#c9a84c;--green:#00d27a;--red:#ff3b30;
+  --pos:#2fd6c9;--neg:#ff5a7a;
+}
+body{background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;min-height:100vh}
+a{color:var(--teal)}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+header h1{font-size:16px;font-weight:800;letter-spacing:.01em}
+header h1 span{color:var(--muted);font-weight:500}
+.back{color:var(--muted);text-decoration:none;font-size:13px}
+.spacer{flex:1}
+.btn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:linear-gradient(90deg,#00b8b0,#d4004a);border:none;font-weight:700}
+select,input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 8px}
+select:focus,input:focus{outline:none;border-color:var(--teal)}
+nav.tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--border);background:var(--card)}
+nav.tabs button{background:none;border:none;color:var(--muted);font:inherit;font-weight:600;padding:12px 14px;cursor:pointer;border-bottom:2px solid transparent}
+nav.tabs button.on{color:var(--text);border-bottom-color:var(--teal)}
+main{padding:22px 24px 60px;max-width:1400px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media(max-width:1000px){.g2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.card h2 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.note{color:var(--muted);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.kpi .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.kpi .v{font-size:24px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.neg{color:var(--neg)}.pos{color:var(--pos)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--muted);font-weight:600;font-size:12px}
+tr.sec td{color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.1em;padding-top:14px;border-bottom:none}
+tr.total td{font-weight:800;border-top:1px solid var(--muted)}
+td input{width:84px;text-align:right;padding:4px 6px}
+td input.name{width:150px;text-align:left;font-weight:700}
+.offers-wrap{overflow-x:auto}
+.unit{color:var(--faint);font-size:11px;margin-left:3px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.fields label input,.fields label select{width:100%}
+/* waterfall */
+.wf-row{display:grid;grid-template-columns:150px 1fr 120px;align-items:center;gap:10px;height:28px;position:relative}
+.wf-row .lab{font-size:12.5px;color:var(--muted)}
+.wf-track{position:relative;height:16px}
+.wf-bar{position:absolute;top:0;height:16px;border-radius:4px;background:#6b5f8f}
+.wf-bar.cost{background:#8a4766}.wf-bar.total{background:#5e5a78}.wf-bar.profit{background:var(--pos)}.wf-bar.loss{background:var(--neg)}
+.wf-row .val{text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+.wf-row .val span{color:var(--faint);margin-left:6px}
+.wf-row:hover{background:rgba(255,255,255,.03)}
+/* chart */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#0b0a10;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* heat */
+.heat td{text-align:center;font-size:12px;border:2px solid var(--card);border-radius:4px;min-width:64px;cursor:default}
+.heat th{text-align:center;font-size:12px;color:var(--muted);font-weight:600;border:none}
+.heat td.cur{outline:2px solid var(--text);outline-offset:-2px}
+.lib h3{font-size:14px;margin:14px 0 4px}
+.lib p,.lib li{color:#c9c4d8;font-size:13px}
+.lib ul{padding-left:18px}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted);margin-left:6px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--teal);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="/">← Command Center</a>
+  <h1>Social Commerce Economics <span>· TikTok Shop Projector</span></h1>
+  <div class="spacer"></div>
+  <select id="scenarioSel" title="Saved scenarios"></select>
+  <button class="btn" id="saveBtn">Save scenario</button>
+  <button class="btn" id="delBtn">Delete</button>
+  <button class="btn" id="shareBtn">Copy share link</button>
+  <button class="btn" id="csvBtn">Export CSV</button>
+</header>
+<nav class="tabs">
+  <button data-tab="unit" class="on">Unit economics</button>
+  <button data-tab="program">Program P&amp;L &amp; projection</button>
+  <button data-tab="sens">Sensitivity</button>
+  <button data-tab="lib">Expense library</button>
+</nav>
+<main>
+
+<!-- UNIT ECONOMICS -->
+<section class="tab on" id="tab-unit">
+  <div class="kpis" id="unitKpis"></div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>Offer line-up <span class="r"><button class="btn" id="addOffer">+ Add offer</button></span></h2>
+      <div class="offers-wrap"><table id="offerTable"></table></div>
+      <p class="note" style="margin-top:10px">Percentages for commission, ads and referral fee are charged on the price the buyer pays (after seller-funded promos). Refunds give back the referral fee and commission but not COGS, shipping or ad spend. Sales mix sets how orders are split across offers in the program P&amp;L.</p>
+    </div>
+    <div class="card">
+      <h2>Where every dollar goes <span class="r"><select id="wfOffer"></select></span></h2>
+      <div id="waterfall"></div>
+      <div id="wfNotes" class="note" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAM -->
+<section class="tab" id="tab-program">
+  <div class="kpis" id="progKpis"></div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>Monthly projection</h2>
+      <div class="chart" id="projChart"></div>
+      <div class="legend"><span><i style="background:var(--pos)"></i>Net profit (month)</span><span><i style="background:var(--neg)"></i>Net loss (month)</span><span><i style="background:var(--gold);height:2px;width:14px"></i>Cumulative net profit</span></div>
+      <div class="offers-wrap" style="margin-top:14px"><table id="projTable"></table></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <h2>Volume &amp; timeline</h2>
+        <div class="fields">
+          <label>Contract length (months)<input type="number" min="1" max="36" data-p="months"></label>
+          <label>Total orders goal (whole contract)<input type="number" min="0" data-p="unitsGoal"></label>
+          <label>Volume curve<select data-p="ramp"><option value="flat">Flat — same every month</option><option value="linear">Linear ramp</option><option value="growth">Compounding growth</option></select></label>
+          <label>Month-over-month growth %<input type="number" step="1" data-p="growth"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Fixed &amp; program costs (per month)</h2>
+        <div class="fields">
+          <label>Free samples sent / month<input type="number" min="0" data-p="samples"></label>
+          <label>Cost per sample ($, blank = COGS + shipping of offer 1)<input type="number" step="0.01" data-p="sampleCost" placeholder="auto"></label>
+          <label>Agency revenue share (% of GMV)<input type="number" step="0.1" data-p="revShare"></label>
+          <label>Agency service fee ($/mo)<input type="number" data-p="serviceFee"></label>
+          <label>Creator flat fees / retainers ($/mo)<input type="number" data-p="creatorFlat"></label>
+          <label>Software &amp; tools — Reacher etc. ($/mo)<input type="number" data-p="tools"></label>
+          <label>Content production ($/mo)<input type="number" data-p="content"></label>
+          <label>Other fixed ($/mo)<input type="number" data-p="other"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Program P&amp;L (whole contract)</h2>
+        <table id="plTable"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SENSITIVITY -->
+<section class="tab" id="tab-sens">
+  <div class="card">
+    <h2>What-if grid
+      <span class="r" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        Offer <select id="sOffer"></select>
+        Rows <select id="sY"></select>
+        Columns <select id="sX"></select>
+        Show <select id="sM"><option value="profit">Profit per order ($)</option><option value="margin">Margin (% of paid price)</option><option value="net">Program net profit ($)</option></select>
+      </span>
+    </h2>
+    <div class="offers-wrap"><table class="heat" id="heat"></table></div>
+    <p class="note" style="margin-top:10px">Outlined cell = today's inputs. Teal is profit, pink is loss; deeper colour = bigger number. "Program net profit" runs the whole P&amp;L with this offer as 100% of the mix.</p>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Break-even limits (per offer)</h2><div class="offers-wrap"><table id="beTable"></table></div>
+      <p class="note" style="margin-top:10px">Each column holds every other input fixed and asks how far one lever can go before the order stops making money.</p></div>
+    <div class="card"><h2>How to read this</h2>
+      <p class="note">Profit per order is the contribution each sale leaves after TikTok, creators, ads, shipping and product. The program P&amp;L then has to cover fixed costs (samples, agency, tools) out of that contribution, so <b>break-even orders = fixed costs ÷ (profit per order − agency rev share per order)</b>. Use the grid to find the discount/commission combination that still clears the program's fixed costs at your realistic volume.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LIBRARY -->
+<section class="tab" id="tab-lib">
+  <div class="card lib">
+    <h2>TikTok Shop expense library</h2>
+    <p>Every cost a seller faces on TikTok Shop, and where it lives in this model. Rates differ by category, region and over time — set them from your Seller Center rather than trusting a default.</p>
+    <h3>Per-order costs <span class="pill">Unit economics tab</span></h3>
+    <ul>
+      <li><b>Referral fee</b> — TikTok's cut of each order, a percentage of the price the buyer pays. Varies by category; check your shop's fee schedule.</li>
+      <li><b>Affiliate commission</b> — paid to the creator whose video or LIVE drove the sale. Open collaboration rates apply to any creator; targeted collaborations set a higher rate for chosen creators.</li>
+      <li><b>Ad spend</b> — Shop ads / GMV Max, modelled as a share of GMV. 15% ad spend = 6.7× ROAS. The break-even table shows the lowest ROAS you can survive.</li>
+      <li><b>Seller-funded promotions</b> — flash sales, product discounts, coupons, buy-more-save-more. Enter the combined discount off list price. Platform-funded vouchers don't cost you, so leave them out.</li>
+      <li><b>Gift with purchase</b> — the landed cost of the free gift, per order.</li>
+      <li><b>Shipping</b> — what you pay per order (your own label, TikTok shipping, or fulfilment by a 3PL/FBT including pick &amp; pack).</li>
+      <li><b>COGS</b> — landed cost per unit × units in the bundle.</li>
+      <li><b>Refunds &amp; returns</b> — share of orders refunded. You lose the sale, keep the product and shipping cost, and the referral fee and commission come back.</li>
+    </ul>
+    <h3>Program costs <span class="pill">Program P&amp;L tab</span></h3>
+    <ul>
+      <li><b>Free samples</b> — product + shipping sent to creators. The biggest hidden cost of affiliate programs.</li>
+      <li><b>Agency fees</b> — a revenue share on GMV and/or a monthly retainer.</li>
+      <li><b>Creator flat fees</b> — paid posts or retainers on top of commission.</li>
+      <li><b>Software</b> — Reacher, FastMoss, and other outreach and analytics tools.</li>
+      <li><b>Content production</b> — UGC, editing, AI video.</li>
+    </ul>
+    <h3>Coming next</h3>
+    <ul>
+      <li>Pull actuals from Reacher per shop (GMV, orders, creators, sample-to-post rates) to calibrate against the projection.</li>
+      <li>Category benchmarks from FastMoss (typical prices, commission rates, top-seller volumes).</li>
+      <li>Sample funnel: samples → posts → GMV per post, so sample budget is tied to the volume it buys.</li>
+      <li>Cash-flow timing: TikTok settlement delays vs. inventory and ad spend paid up front.</li>
+      <li>Other channels: Amazon, Shopify, Instagram, YouTube Shopping.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Model defaults: the "TikTok Seller Profitability Cal" sheet ─────────────
+const OFFER_FIELDS = [
+  {k:'price',   l:'List price',                 u:'$', step:0.01, sec:'Price'},
+  {k:'discount',l:'Seller-funded promo',        u:'%', step:1},
+  {k:'units',   l:'Units per order (bundle)',   u:'×', step:1},
+  {k:'cogs',    l:'COGS per unit (landed)',     u:'$', step:0.01, sec:'Costs per order'},
+  {k:'ship',    l:'Shipping / fulfilment',      u:'$', step:0.01},
+  {k:'gwp',     l:'Gift with purchase cost',    u:'$', step:0.01},
+  {k:'comm',    l:'Affiliate commission',       u:'%', step:0.5},
+  {k:'ads',     l:'Ad spend (% of GMV)',        u:'%', step:0.5},
+  {k:'fee',     l:'TikTok referral fee',        u:'%', step:0.5},
+  {k:'refund',  l:'Refund / return rate',       u:'%', step:0.5},
+  {k:'mix',     l:'Sales mix',                  u:'%', step:1, sec:'Program'},
+];
+const PRESETS = {
+  'Seller calculator (sheet 1)': {
+    offers:[{name:'Hero SKU',price:59.99,discount:40,units:1,cogs:3,ship:4.8,gwp:0,comm:30,ads:15,fee:6,refund:0,mix:100}],
+    program:{months:1,unitsGoal:3500,ramp:'flat',growth:20,samples:500,sampleCost:'',revShare:3,serviceFee:2000,creatorFlat:0,tools:0,content:0,other:0}
+  },
+  'NAD+ bundle line-up (sheet 2)': {
+    offers:[
+      {name:'NAD+ Powder ×1',price:58, discount:20,units:1,cogs:12.35,ship:7.5,gwp:0,comm:22,ads:0,fee:6,refund:0,mix:60},
+      {name:'NAD+ Powder ×2',price:116,discount:5, units:2,cogs:12.35,ship:5.2,gwp:0,comm:22,ads:0,fee:6,refund:0,mix:25},
+      {name:'NAD+ Powder ×3',price:174,discount:25,units:3,cogs:12.35,ship:4.8,gwp:0,comm:22,ads:0,fee:6,refund:0,mix:15},
+    ],
+    program:{months:3,unitsGoal:6000,ramp:'growth',growth:25,samples:300,sampleCost:'',revShare:3,serviceFee:2000,creatorFlat:0,tools:0,content:0,other:0}
+  }
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = clone(PRESETS['Seller calculator (sheet 1)']);
+let wfIdx = 0;
+
+// ─── Formatting ─────────────────────────────────────────────────────────────
+const $ = s => document.querySelector(s);
+const fm = (n,d=2) => (n<0?'−$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fk = n => { const a=Math.abs(n), s=n<0?'−$':'$'; return a>=1e6? s+(a/1e6).toFixed(2)+'M' : a>=1e4? s+(a/1e3).toFixed(1)+'k' : s+Math.round(a).toLocaleString(); };
+const fp = (n,d=1) => (isFinite(n)? n.toFixed(d)+'%' : '—');
+const fn = n => Math.round(n).toLocaleString();
+const cls = n => n<0?'neg':'pos';
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = v => { const n=parseFloat(v); return isFinite(n)?n:0; };
+
+// ─── Core math ──────────────────────────────────────────────────────────────
+function unitEcon(o){
+  const list=num(o.price), promo=list*num(o.discount)/100, paid=list-promo, r=num(o.refund)/100;
+  const fee=paid*num(o.fee)/100, comm=paid*num(o.comm)/100, ads=paid*num(o.ads)/100;
+  const cogs=num(o.cogs)*Math.max(1,num(o.units)), ship=num(o.ship), gwp=num(o.gwp);
+  const refundLost=paid*r, keptFee=fee*(1-r), keptComm=comm*(1-r);
+  const netRev=paid*(1-r);
+  const costs=keptFee+keptComm+ads+ship+cogs+gwp;
+  const profit=netRev-costs;
+  // break-even levers (others held fixed)
+  const varPct=(num(o.fee)+num(o.comm))/100*(1-r);
+  const beAds = paid>0 ? (netRev - keptFee - keptComm - ship - cogs - gwp)/paid : 0;
+  const beComm = paid>0 && (1-r)>0 ? (netRev - keptFee - ads - ship - cogs - gwp)/(paid*(1-r)) : 0;
+  // discount d where profit=0: paid*(1-r - varPct - adsPct) = ship+cogs+gwp
+  const k = (1-r) - varPct - num(o.ads)/100;
+  const beDisc = list>0 && k>0 ? 1 - (ship+cogs+gwp)/(k*list) : NaN;
+  const beCogs = (profit + cogs)/Math.max(1,num(o.units));
+  return {list,promo,paid,refundLost,fee:keptFee,comm:keptComm,ads,ship,cogs,gwp,netRev,costs,profit,
+    margin: paid? profit/paid*100 : 0, roas: num(o.ads)>0? 100/num(o.ads): Infinity,
+    beAds, beComm, beDisc, beCogs};
+}
+function mixWeights(offers){
+  const tot=offers.reduce((a,o)=>a+Math.max(0,num(o.mix)),0);
+  return offers.map(o=> tot>0 ? Math.max(0,num(o.mix))/tot : 1/offers.length);
+}
+function blended(offers){
+  const w=mixWeights(offers), us=offers.map(unitEcon), b={};
+  for(const key of ['list','promo','paid','refundLost','fee','comm','ads','ship','cogs','gwp','netRev','costs','profit'])
+    b[key]=us.reduce((a,u,i)=>a+u[key]*w[i],0);
+  b.margin=b.paid? b.profit/b.paid*100:0;
+  return b;
+}
+function monthlyOrders(p){
+  const n=Math.max(1,Math.round(num(p.months))), g=num(p.growth)/100;
+  const w=[...Array(n)].map((_,i)=> p.ramp==='linear'? i+1 : p.ramp==='growth'? Math.pow(1+g,i) : 1);
+  const t=w.reduce((a,b)=>a+b,0);
+  return w.map(x=> num(p.unitsGoal)*x/t);
+}
+function sampleCost(st){
+  if(st.program.sampleCost!=='' && st.program.sampleCost!=null) return num(st.program.sampleCost);
+  const o=st.offers[0]; return num(o.cogs)+num(o.ship);
+}
+function program(st){
+  const p=st.program, b=blended(st.offers), sc=sampleCost(st);
+  const fixedMo = num(p.samples)*sc + num(p.serviceFee) + num(p.creatorFlat) + num(p.tools) + num(p.content) + num(p.other);
+  const months = monthlyOrders(p).map((orders,i)=>{
+    const gmv=orders*b.paid, contrib=orders*b.profit, rev=gmv*num(p.revShare)/100;
+    const samples=num(p.samples)*sc;
+    const fixed=samples+num(p.serviceFee)+num(p.creatorFlat)+num(p.tools)+num(p.content)+num(p.other);
+    return {m:i+1,orders,gmv,contrib,rev,samples,fixed,net:contrib-rev-fixed};
+  });
+  let cum=0; months.forEach(m=>{cum+=m.net;m.cum=cum;});
+  const T=k=>months.reduce((a,m)=>a+m[k],0);
+  const tot={orders:T('orders'),gmv:T('gmv'),contrib:T('contrib'),rev:T('rev'),samples:T('samples'),fixed:T('fixed'),net:T('net')};
+  const n=months.length;
+  const perOrderAfterRev = b.profit - b.paid*num(p.revShare)/100;
+  const beOrdersMo = perOrderAfterRev>0 ? fixedMo/perOrderAfterRev : Infinity;
+  const agencyCost = tot.rev + num(p.serviceFee)*n;
+  return {b,sc,fixedMo,months,tot,n,beOrdersMo,agencyCost,perOrderAfterRev};
+}
+
+// ─── Render: offers table ───────────────────────────────────────────────────
+function renderOffers(){
+  const us=S.offers.map(unitEcon);
+  let h='<thead><tr><th></th>'+S.offers.map((o,i)=>`<th><input class="name" data-o="${i}" data-k="name" value="${esc(o.name)}">${S.offers.length>1?` <button class="btn" data-del="${i}" title="Remove offer" style="padding:2px 7px">×</button>`:''}</th>`).join('')+'</tr></thead><tbody>';
+  for(const f of OFFER_FIELDS){
+    if(f.sec) h+=`<tr class="sec"><td colspan="${S.offers.length+1}">${f.sec}</td></tr>`;
+    h+=`<tr><td>${f.l}<span class="unit">${f.u}</span></td>`+S.offers.map((o,i)=>`<td><input type="number" step="${f.step}" data-o="${i}" data-k="${f.k}" value="${o[f.k]}"></td>`).join('')+'</tr>';
+  }
+  h+=`<tr class="sec"><td colspan="${S.offers.length+1}">Result per order</td></tr>`;
+  const rows=[['Buyer pays',u=>fm(u.paid)],['Total costs',u=>fm(u.costs+u.refundLost)],['Profit per order',u=>`<b class="${cls(u.profit)}">${fm(u.profit)}</b>`],['Margin (of paid price)',u=>`<span class="${cls(u.margin)}">${fp(u.margin)}</span>`],['Implied ROAS',u=>isFinite(u.roas)?u.roas.toFixed(1)+'×':'no ads']];
+  for(const [l,fnr] of rows) h+=`<tr><td>${l}</td>`+us.map(u=>`<td>${fnr(u)}</td>`).join('')+'</tr>';
+  $('#offerTable').innerHTML=h+'</tbody>';
+  const opts=S.offers.map((o,i)=>`<option value="${i}">${esc(o.name)}</option>`).join('');
+  if(wfIdx>=S.offers.length) wfIdx=0;
+  $('#wfOffer').innerHTML=opts; $('#wfOffer').value=wfIdx;
+  const sv=$('#sOffer').value; $('#sOffer').innerHTML=opts; $('#sOffer').value= sv && sv<S.offers.length ? sv : 0;
+}
+function renderUnitKpis(){
+  const b=blended(S.offers), P=program(S);
+  $('#unitKpis').innerHTML = [
+    ['Blended buyer price', fm(b.paid), `list ${fm(b.list)}`],
+    ['Profit per order', `<span class="${cls(b.profit)}">${fm(b.profit)}</span>`, 'blended across sales mix'],
+    ['Contribution margin', `<span class="${cls(b.margin)}">${fp(b.margin)}</span>`, 'of what the buyer pays'],
+    ['Break-even orders / mo', isFinite(P.beOrdersMo)? fn(P.beOrdersMo) : '<span class="neg">never</span>', `to cover ${fk(P.fixedMo)}/mo fixed`],
+  ].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+}
+function renderWaterfall(){
+  const o=S.offers[wfIdx], u=unitEcon(o), L=u.list||1;
+  const steps=[
+    ['List price',u.list,'total'],['Seller promo',-u.promo],['Refunds',-u.refundLost],['TikTok referral fee',-u.fee],
+    ['Affiliate commission',-u.comm],['Ad spend',-u.ads],['Shipping',-u.ship],['COGS',-u.cogs],['Gift with purchase',-u.gwp],
+  ].filter(s=>s[2]||Math.abs(s[1])>0.0001);
+  let run=0, h='';
+  const scale=v=>Math.max(0,Math.min(100,v/L*100));
+  for(const [lab,v,type] of steps){
+    let left,w;
+    if(type){ left=0; w=scale(v); run=v; }
+    else { const nr=run+v; left=scale(Math.min(run,nr)); w=Math.abs(v)/L*100; run=nr; }
+    h+=`<div class="wf-row" title="${esc(lab)}: ${fm(v)} (${fp(Math.abs(v)/L*100)} of list)"><div class="lab">${lab}</div><div class="wf-track"><div class="wf-bar ${type||'cost'}" style="left:${left}%;width:${Math.max(.4,w)}%"></div></div><div class="val">${fm(v)}<span>${fp(Math.abs(v)/L*100,0)}</span></div></div>`;
+  }
+  const pl=u.profit;
+  const left = pl>=0 ? 0 : scale(Math.max(0,pl));
+  h+=`<div class="wf-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px"><div class="lab" style="color:var(--text);font-weight:700">Profit per order</div><div class="wf-track"><div class="wf-bar ${pl>=0?'profit':'loss'}" style="left:0;width:${Math.max(.4,Math.min(100,Math.abs(pl)/L*100))}%"></div></div><div class="val"><b class="${cls(pl)}">${fm(pl)}</b><span>${fp(pl/L*100,0)}</span></div></div>`;
+  $('#waterfall').innerHTML=h;
+  $('#wfNotes').innerHTML = `Break-even: ad spend can rise to <b>${fp(u.beAds*100)}</b> of GMV (${u.beAds>0?(1/u.beAds).toFixed(1)+'× ROAS':'n/a'}), commission to <b>${fp(u.beComm*100)}</b>, or the promo to <b>${isFinite(u.beDisc)?fp(u.beDisc*100):'—'}</b> off list before this order loses money.`;
+}
+
+// ─── Render: program ────────────────────────────────────────────────────────
+function renderProgram(){
+  document.querySelectorAll('[data-p]').forEach(el=>{ if(document.activeElement!==el) el.value=S.program[el.dataset.p]; });
+  $('[data-p="growth"]').disabled = S.program.ramp!=='growth';
+  const P=program(S), t=P.tot;
+  const roi = P.agencyCost>0 ? (t.net/P.agencyCost) : NaN;
+  $('#progKpis').innerHTML = [
+    ['GMV', fk(t.gmv), `${fn(t.orders)} orders over ${P.n} mo`],
+    ['Net profit to brand', `<span class="${cls(t.net)}">${fk(t.net)}</span>`, `${fp(t.gmv? t.net/t.gmv*100:0)} of GMV`],
+    ['Agency cost', fk(P.agencyCost), isFinite(roi)? `${roi.toFixed(1)}× net profit per agency $`:'—'],
+    ['Sample spend', fk(t.samples), `${fm(P.sc)} per sample`],
+    ['Break-even orders / mo', isFinite(P.beOrdersMo)? fn(P.beOrdersMo):'<span class="neg">never</span>', `${fn(P.beOrdersMo/30)} / day`],
+    ['Orders needed / day', fn(t.orders/(P.n*30)), 'average across contract'],
+  ].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  const b=P.b, O=t.orders, p=S.program, n=P.n;
+  const L=[
+    ['sec','Revenue'],
+    ['GMV at list price',O*b.list],['Seller-funded promos',-O*b.promo],['GMV (buyer paid)',O*b.paid,'total'],['Refunds',-O*b.refundLost],
+    ['sec','Per-order costs'],
+    ['TikTok referral fees',-O*b.fee],['Affiliate commissions',-O*b.comm],['Ad spend',-O*b.ads],['Shipping & fulfilment',-O*b.ship],['COGS',-O*b.cogs],['Gifts with purchase',-O*b.gwp],
+    ['Contribution',t.contrib,'total'],
+    ['sec','Program costs'],
+    ['Agency revenue share',-t.rev],['Agency service fee',-num(p.serviceFee)*n],['Free samples',-t.samples],['Creator flat fees',-num(p.creatorFlat)*n],['Software & tools',-num(p.tools)*n],['Content production',-num(p.content)*n],['Other fixed',-num(p.other)*n],
+    ['Net profit',t.net,'total'],
+  ];
+  $('#plTable').innerHTML='<thead><tr><th></th><th>$</th><th>% of GMV</th></tr></thead><tbody>'+L.filter(r=>r[0]==='sec'||r[2]||Math.abs(r[1])>0.005).map(r=> r[0]==='sec'
+    ? `<tr class="sec"><td colspan="3">${r[1]}</td></tr>`
+    : `<tr class="${r[2]?'total':''}"><td>${r[0]}</td><td class="${r[2]?cls(r[1]):''}">${fm(r[1],0)}</td><td>${fp(t.gmv?r[1]/t.gmv*100:0)}</td></tr>`).join('')+'</tbody>';
+
+  $('#projTable').innerHTML='<thead><tr><th>Month</th><th>Orders</th><th>Orders/day</th><th>GMV</th><th>Contribution</th><th>Agency + fixed</th><th>Net</th><th>Cumulative</th></tr></thead><tbody>'+
+    P.months.map(m=>`<tr><td>M${m.m}</td><td>${fn(m.orders)}</td><td>${fn(m.orders/30)}</td><td>${fk(m.gmv)}</td><td>${fk(m.contrib)}</td><td>${fk(-(m.rev+m.fixed))}</td><td class="${cls(m.net)}">${fk(m.net)}</td><td class="${cls(m.cum)}">${fk(m.cum)}</td></tr>`).join('')+'</tbody>';
+  drawProj(P.months);
+}
+function niceMax(v){ if(v<=0) return 1; const e=Math.pow(10,Math.floor(Math.log10(v))), f=v/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }
+function drawProj(ms){
+  const W=640,H=260,pl=56,pr=10,pt=10,pb=26, iw=W-pl-pr, ih=H-pt-pb;
+  const vals=ms.flatMap(m=>[m.net,m.cum]);
+  let hi=niceMax(Math.max(0,...vals)), lo=-niceMax(Math.max(0,...vals.map(v=>-v))); if(lo===-1&&Math.min(...vals)>=0) lo=0;
+  const y=v=>pt+(hi-v)/(hi-lo)*ih, bw=iw/ms.length, x=i=>pl+i*bw;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly net profit and cumulative net profit">`;
+  for(let k=0;k<=4;k++){ const v=lo+(hi-lo)*k/4; s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v)<1e-9?'#5c5675':'#2a2540'}" stroke-width="1"/><text x="${pl-8}" y="${y(v)+4}" fill="#8b85a3" font-size="11" text-anchor="end">${fk(v)}</text>`; }
+  const barW=Math.min(48,bw*0.6);
+  ms.forEach((m,i)=>{
+    const cx=x(i)+bw/2, top=y(Math.max(0,m.net)), bot=y(Math.min(0,m.net)), hgt=Math.max(1,bot-top), pos=m.net>=0;
+    const r=Math.min(4,hgt/2);
+    // rounded data-end, square at baseline
+    const xl=cx-barW/2, xr=cx+barW/2;
+    const d= pos ? `M${xl},${bot}V${top+r}Q${xl},${top} ${xl+r},${top}H${xr-r}Q${xr},${top} ${xr},${top+r}V${bot}Z`
+                 : `M${xl},${top}V${bot-r}Q${xl},${bot} ${xl+r},${bot}H${xr-r}Q${xr},${bot} ${xr},${bot-r}V${top}Z`;
+    s+=`<path d="${d}" fill="${pos?'#2fd6c9':'#ff5a7a'}"/>`;
+    if(ms.length<=12) s+=`<text x="${cx}" y="${H-8}" fill="#8b85a3" font-size="11" text-anchor="middle">M${m.m}</text>`;
+    else if(i%Math.ceil(ms.length/12)===0) s+=`<text x="${cx}" y="${H-8}" fill="#8b85a3" font-size="11" text-anchor="middle">M${m.m}</text>`;
+  });
+  if(ms.length>1){
+    s+=`<polyline fill="none" stroke="#c9a84c" stroke-width="2" points="${ms.map((m,i)=>`${x(i)+bw/2},${y(m.cum)}`).join(' ')}"/>`;
+    ms.forEach((m,i)=> s+=`<circle cx="${x(i)+bw/2}" cy="${y(m.cum)}" r="4" fill="#c9a84c" stroke="#1c1828" stroke-width="2"/>`);
+  }
+  ms.forEach((m,i)=> s+=`<rect class="hit" data-i="${i}" x="${x(i)}" y="${pt}" width="${bw}" height="${ih}" fill="transparent"/>`);
+  s+='</svg><div class="tip" id="projTip"></div>';
+  const el=$('#projChart'); el.innerHTML=s;
+  const tip=$('#projTip');
+  el.querySelectorAll('.hit').forEach(r=>{
+    r.addEventListener('mousemove',e=>{
+      const m=ms[+r.dataset.i], box=el.getBoundingClientRect();
+      tip.innerHTML=`<b>Month ${m.m}</b><br>${fn(m.orders)} orders · ${fk(m.gmv)} GMV<br>Contribution ${fk(m.contrib)}<br>Agency + fixed ${fk(-(m.rev+m.fixed))}<br>Net <b class="${cls(m.net)}">${fk(m.net)}</b> · cumulative <b class="${cls(m.cum)}">${fk(m.cum)}</b>`;
+      tip.style.opacity=1;
+      let lx=e.clientX-box.left+14; if(lx>box.width-200) lx=e.clientX-box.left-200;
+      tip.style.left=lx+'px'; tip.style.top=(e.clientY-box.top-10)+'px';
+    });
+    r.addEventListener('mouseleave',()=>tip.style.opacity=0);
+  });
+}
+
+// ─── Render: sensitivity ────────────────────────────────────────────────────
+const SVARS = {
+  discount:{l:'Promo % off list', fmt:v=>v+'%', range:c=>[0,10,20,30,40,50,60]},
+  comm:{l:'Affiliate commission %', fmt:v=>v+'%', range:c=>[5,10,15,20,25,30,35,40]},
+  ads:{l:'Ad spend % of GMV', fmt:v=>v+'%', range:c=>[0,5,10,15,20,25,30]},
+  fee:{l:'Referral fee %', fmt:v=>v+'%', range:c=>[2,4,6,8,10]},
+  refund:{l:'Refund rate %', fmt:v=>v+'%', range:c=>[0,2,5,8,10,15]},
+  price:{l:'List price $', fmt:v=>'$'+v, range:c=>[.6,.75,.9,1,1.1,1.25,1.5].map(f=>Math.round(c*f*100)/100)},
+  cogs:{l:'COGS per unit $', fmt:v=>'$'+v, range:c=>[.5,.75,1,1.25,1.5,2].map(f=>Math.round(c*f*100)/100)},
+  ship:{l:'Shipping $', fmt:v=>'$'+v, range:c=>[.5,.75,1,1.25,1.5].map(f=>Math.round(c*f*100)/100)},
+};
+function withCurrent(arr,cur){ cur=num(cur); return arr.includes(cur)? arr : [...arr,cur].sort((a,b)=>a-b); }
+function renderSens(){
+  const oi=+$('#sOffer').value||0, xk=$('#sX').value, yk=$('#sY').value, metric=$('#sM').value, o=S.offers[oi];
+  const xs=withCurrent(SVARS[xk].range(num(o[xk])),o[xk]), ys=withCurrent(SVARS[yk].range(num(o[yk])),o[yk]);
+  const val=(xv,yv)=>{ const t={...o,[xk]:xv,[yk]:yv};
+    if(metric==='net'){ const st={offers:[{...t,mix:100}],program:S.program}; return program(st).tot.net; }
+    const u=unitEcon(t); return metric==='margin'? u.margin : u.profit; };
+  const grid=ys.map(yv=>xs.map(xv=>val(xv,yv)));
+  const mx=Math.max(1e-9,...grid.flat().map(Math.abs));
+  const f = metric==='margin'? v=>fp(v,0) : metric==='net'? fk : v=>fm(v);
+  let h=`<thead><tr><th style="text-align:left">${SVARS[yk].l} ↓ · ${SVARS[xk].l} →</th>${xs.map(v=>`<th>${SVARS[xk].fmt(v)}</th>`).join('')}</tr></thead><tbody>`;
+  ys.forEach((yv,r)=>{
+    h+=`<tr><th style="text-align:left">${SVARS[yk].fmt(yv)}</th>`;
+    xs.forEach((xv,c)=>{
+      const v=grid[r][c], a=Math.min(1,Math.abs(v)/mx), base=v>=0?[47,214,201]:[255,90,122];
+      const bg=`rgba(${base.join(',')},${(0.12+0.78*a).toFixed(2)})`;
+      const cur = xv==num(o[xk]) && yv==num(o[yk]);
+      h+=`<td class="${cur?'cur':''}" style="background:${bg};color:${a>0.55?'#0b0a10':'#ece8f4'}" title="${SVARS[yk].l} ${SVARS[yk].fmt(yv)}, ${SVARS[xk].l} ${SVARS[xk].fmt(xv)}: ${f(v)}">${f(v)}</td>`;
+    });
+    h+='</tr>';
+  });
+  $('#heat').innerHTML=h+'</tbody>';
+  // break-even table
+  const us=S.offers.map(unitEcon);
+  $('#beTable').innerHTML='<thead><tr><th></th>'+S.offers.map(o=>`<th>${esc(o.name)}</th>`).join('')+'</tr></thead><tbody>'+
+    [['Max ad spend (% GMV)',u=>fp(u.beAds*100)],['Lowest survivable ROAS',u=>u.beAds>0?(1/u.beAds).toFixed(2)+'×':'—'],['Max affiliate commission',u=>fp(u.beComm*100)],['Max promo off list',u=>isFinite(u.beDisc)?fp(u.beDisc*100):'—'],['Max COGS per unit',u=>fm(u.beCogs)]]
+    .map(([l,fnr])=>`<tr><td>${l}</td>${us.map(u=>`<td>${fnr(u)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+
+// ─── State plumbing ─────────────────────────────────────────────────────────
+function renderAll(full){
+  if(full) renderOffers(); else {
+    // refresh only computed rows without stealing focus
+    const a=document.activeElement, sel=a&&a.dataset&&a.dataset.k? `[data-o="${a.dataset.o}"][data-k="${a.dataset.k}"]`:null, pos=a&&a.selectionStart;
+    renderOffers(); if(sel){ const n=$(sel); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } }
+  }
+  renderUnitKpis(); renderWaterfall(); renderProgram(); renderSens(); persist();
+}
+function persist(){ localStorage.setItem('scx.current', JSON.stringify(S)); }
+function loadScenarios(){ try{ return JSON.parse(localStorage.getItem('scx.scenarios')||'{}'); }catch(e){ return {}; } }
+function fillScenarioSel(sel){
+  const saved=loadScenarios();
+  $('#scenarioSel').innerHTML = '<option value="">Load scenario…</option><optgroup label="From your spreadsheet">'+Object.keys(PRESETS).map(k=>`<option value="p:${esc(k)}">${esc(k)}</option>`).join('')+'</optgroup>'+
+    (Object.keys(saved).length? '<optgroup label="Saved">'+Object.keys(saved).map(k=>`<option value="s:${esc(k)}">${esc(k)}</option>`).join('')+'</optgroup>':'');
+  $('#scenarioSel').value = sel||'';
+}
+function toast(m){ const t=$('#toast'); t.textContent=m; t.style.opacity=1; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.opacity=0,1800); }
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.o!==undefined){ const o=S.offers[+t.dataset.o]; o[t.dataset.k]= t.dataset.k==='name'? t.value : t.value; renderAll(); }
+  else if(t.dataset.p){ S.program[t.dataset.p]=t.value; renderAll(); }
+});
+document.addEventListener('change',e=>{ if(e.target.dataset.p==='ramp'){ S.program.ramp=e.target.value; renderAll(); } });
+document.addEventListener('click',e=>{
+  const d=e.target.dataset;
+  if(d.del!==undefined){ S.offers.splice(+d.del,1); renderAll(true); }
+  if(d.tab){ document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b===e.target)); document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+d.tab)); }
+});
+$('#addOffer').onclick=()=>{ const last=S.offers[S.offers.length-1]; S.offers.push({...clone(last),name:'Offer '+(S.offers.length+1)}); renderAll(true); };
+$('#wfOffer').onchange=e=>{ wfIdx=+e.target.value; renderWaterfall(); };
+['#sOffer','#sX','#sY','#sM'].forEach(s=>$(s).addEventListener('change',renderSens));
+$('#scenarioSel').onchange=e=>{
+  const v=e.target.value; if(!v) return;
+  S = clone(v.startsWith('p:')? PRESETS[v.slice(2)] : loadScenarios()[v.slice(2)]);
+  wfIdx=0; renderAll(true); toast('Loaded '+v.slice(2));
+};
+$('#saveBtn').onclick=()=>{ const name=prompt('Name this scenario (e.g. "Brand X — Q1 launch")'); if(!name) return; const s=loadScenarios(); s[name]=clone(S); localStorage.setItem('scx.scenarios',JSON.stringify(s)); fillScenarioSel('s:'+name); toast('Saved'); };
+$('#delBtn').onclick=()=>{ const v=$('#scenarioSel').value; if(!v.startsWith('s:')) return toast('Pick a saved scenario to delete'); if(!confirm('Delete "'+v.slice(2)+'"?')) return; const s=loadScenarios(); delete s[v.slice(2)]; localStorage.setItem('scx.scenarios',JSON.stringify(s)); fillScenarioSel(); toast('Deleted'); };
+$('#shareBtn').onclick=()=>{ const url=location.origin+location.pathname+'#s='+btoa(unescape(encodeURIComponent(JSON.stringify(S)))); navigator.clipboard.writeText(url).then(()=>toast('Share link copied')); };
+$('#csvBtn').onclick=()=>{
+  const P=program(S), rows=[['Section','Item',...S.offers.map(o=>o.name)]];
+  OFFER_FIELDS.forEach(f=>rows.push(['Inputs',f.l+' ('+f.u+')',...S.offers.map(o=>o[f.k])]));
+  const us=S.offers.map(unitEcon);
+  [['Buyer pays','paid'],['Referral fee','fee'],['Commission','comm'],['Ad spend','ads'],['Shipping','ship'],['COGS','cogs'],['GWP','gwp'],['Refunds','refundLost'],['Profit per order','profit'],['Margin %','margin']].forEach(([l,k])=>rows.push(['Per order',l,...us.map(u=>u[k].toFixed(2))]));
+  Object.entries(S.program).forEach(([k,v])=>rows.push(['Program input',k,v]));
+  rows.push([]); rows.push(['Month','Orders','GMV','Contribution','Agency rev share','Fixed','Net','Cumulative']);
+  P.months.forEach(m=>rows.push(['M'+m.m,m.orders.toFixed(0),m.gmv.toFixed(2),m.contrib.toFixed(2),m.rev.toFixed(2),m.fixed.toFixed(2),m.net.toFixed(2),m.cum.toFixed(2)]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='tiktok-shop-projection.csv'; a.click();
+};
+
+// sensitivity selectors
+const svOpts=Object.entries(SVARS).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
+$('#sX').innerHTML=svOpts; $('#sY').innerHTML=svOpts; $('#sX').value='comm'; $('#sY').value='discount';
+
+// boot: share link > last session > preset
+(function boot(){
+  const m=location.hash.match(/#s=(.+)/);
+  try{
+    if(m){ S=JSON.parse(decodeURIComponent(escape(atob(m[1])))); history.replaceState(null,'',location.pathname); }
+    else { const c=localStorage.getItem('scx.current'); if(c) S=JSON.parse(c); }
+  }catch(e){ S=clone(PRESETS['Seller calculator (sheet 1)']); }
+  fillScenarioSel(); renderAll(true);
+})();
+</script>
+</body>
+</html>
