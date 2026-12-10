@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Natural Cure Labs × Tommy Lynch — TikTok Shop Transformation</title>
+<style>
+:root{
+  --bg:#07070d;--surface:#0e0e18;--card:#141420;--border:#1e1e30;
+  --accent:#20d5c4;--green:#10b981;--yellow:#f59e0b;--red:#ef4444;
+  --blue:#6366f1;--purple:#a855f7;
+  --text:#e2e8f0;--muted:#64748b;--light:#94a3b8;--radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter",sans-serif;font-size:14px;line-height:1.65;}
+
+.topbar{position:sticky;top:0;z-index:100;background:rgba(7,7,13,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:10px 48px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-logo img{height:32px;width:auto;}
+.topbar-links{display:flex;gap:24px;}
+.topbar-links a{color:var(--muted);font-size:.72rem;font-weight:600;text-decoration:none;letter-spacing:.05em;text-transform:uppercase;transition:color .15s;}
+.topbar-links a:hover{color:var(--accent);}
+
+.hero{padding:64px 48px 52px;background:linear-gradient(155deg,rgba(32,213,196,.05) 0%,transparent 55%);border-bottom:1px solid var(--border);max-width:940px;margin:0 auto;}
+.hero-brand-name{font-size:1.1rem;font-weight:900;letter-spacing:.04em;color:var(--text);text-transform:uppercase;margin-bottom:28px;}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(32,213,196,.1);border:1px solid rgba(32,213,196,.22);color:var(--accent);font-size:.67rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:5px 12px;border-radius:20px;}
+.dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-size:2.7rem;font-weight:900;line-height:1.06;letter-spacing:-.025em;margin:18px 0 13px;}
+h1 span{color:var(--accent);}
+.hero-sub{font-size:.9rem;color:var(--light);max-width:600px;margin-bottom:32px;line-height:1.72;}
+.hero-meta{display:flex;gap:32px;flex-wrap:wrap;}
+.meta-item{display:flex;flex-direction:column;gap:2px;}
+.meta-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600;}
+.meta-val{font-size:.87rem;font-weight:700;}
+
+.kpi-strip{max-width:940px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border:1px solid var(--border);border-top:none;background:var(--border);}
+.kpi{background:var(--surface);padding:22px 20px;}
+.kpi-val{font-size:1.85rem;font-weight:900;color:var(--accent);line-height:1;}
+.kpi-val.red{color:var(--red);}
+.kpi-val.yellow{color:var(--yellow);}
+.kpi-label{font-size:.66rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:4px;}
+.kpi-sub{font-size:.65rem;color:var(--muted);margin-top:3px;}
+
+.main{max-width:940px;margin:0 auto;padding:56px 48px;}
+.section{margin-bottom:60px;}
+.sec-label{display:flex;align-items:center;gap:10px;font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.sec-label::after{content:"";flex:1;height:1px;background:var(--border);}
+.sec-title{font-size:1.45rem;font-weight:900;letter-spacing:-.01em;margin-bottom:8px;}
+.sec-sub{font-size:.85rem;color:var(--light);line-height:1.72;margin-bottom:24px;max-width:650px;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.card-title{font-size:.71rem;font-weight:800;color:var(--text);text-transform:uppercase;letter-spacing:.05em;margin-bottom:11px;}
+.card.tl{border-left:3px solid var(--accent);}
+.card.gl{border-left:3px solid var(--green);}
+.card.yl{border-left:3px solid var(--yellow);}
+.card.rl{border-left:3px solid var(--red);}
+
+.cklist{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.cklist li{display:flex;align-items:flex-start;gap:8px;font-size:.8rem;color:var(--light);}
+.cklist li::before{content:"✓";color:var(--accent);font-weight:800;flex-shrink:0;margin-top:1px;}
+.blist{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.blist li{display:flex;align-items:flex-start;gap:8px;font-size:.8rem;color:var(--light);}
+.blist li::before{content:"→";color:var(--accent);font-weight:700;flex-shrink:0;}
+
+.callout{display:flex;align-items:flex-start;gap:12px;background:rgba(32,213,196,.06);border:1px solid rgba(32,213,196,.18);border-radius:10px;padding:15px 17px;margin:14px 0;}
+.callout.warn{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.2);}
+.callout.green{background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.2);}
+.callout.red{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2);}
+.ci{font-size:1.05rem;flex-shrink:0;margin-top:1px;}
+.cb{font-size:.8rem;color:var(--light);line-height:1.65;}
+.cb strong{color:var(--text);}
+
+/* Phase roadmap */
+.phase-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:32px;}
+.phase-tab{background:var(--surface);padding:18px 20px;}
+.pt-num{font-size:.6rem;font-weight:900;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.pt-title{font-size:.9rem;font-weight:900;color:var(--text);margin-bottom:3px;}
+.pt-dates{font-size:.72rem;color:var(--muted);}
+.pt-hours{font-size:.72rem;color:var(--accent);margin-top:2px;font-weight:700;}
+
+/* Week timeline */
+.week-list{display:flex;flex-direction:column;gap:0;}
+.week-row{display:grid;grid-template-columns:100px 1fr;position:relative;}
+.week-row:not(:last-child)::before{content:"";position:absolute;left:46px;top:48px;bottom:-8px;width:1px;background:linear-gradient(to bottom,rgba(32,213,196,.3),transparent);}
+.week-label{padding:16px 12px 16px 0;display:flex;align-items:flex-start;justify-content:flex-end;}
+.wk-tag{background:var(--accent);color:#000;font-size:.6rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:20px;white-space:nowrap;}
+.wk-tag.vac{background:rgba(100,116,139,.2);color:var(--muted);border:1px solid var(--border);}
+.week-body{padding:14px 0 14px 22px;border-left:1px solid var(--border);}
+.week-title{font-size:.85rem;font-weight:800;color:var(--text);margin-bottom:6px;}
+.week-hrs{font-size:.68rem;color:var(--muted);font-weight:600;margin-bottom:8px;}
+
+/* Investment */
+.invest-card{background:var(--card);border:1px solid rgba(32,213,196,.25);border-radius:var(--radius);overflow:hidden;}
+.invest-head{padding:20px 22px 16px;background:rgba(32,213,196,.04);border-bottom:1px solid var(--border);}
+.invest-title{font-size:1rem;font-weight:900;margin-bottom:4px;}
+.invest-sub{font-size:.78rem;color:var(--muted);}
+.invest-rows{padding:0;}
+.ir{display:flex;justify-content:space-between;align-items:center;padding:10px 22px;border-bottom:1px solid rgba(30,30,48,.5);font-size:.8rem;}
+.ir:last-child{border-bottom:none;}
+.ir.ir-total{background:rgba(32,213,196,.05);border-top:1px solid rgba(32,213,196,.2);padding:13px 22px;}
+.ir-label{color:var(--light);}
+.ir-val{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;}
+.ir.ir-total .ir-label{color:var(--text);font-weight:800;font-size:.83rem;}
+.ir.ir-total .ir-val{color:var(--accent);font-size:.93rem;}
+.ir-stack{display:flex;flex-direction:column;}
+.ir-note{font-size:.66rem;color:var(--muted);margin-top:2px;}
+
+/* AI diff */
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+.ai-col{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.ai-col.hl{border-color:rgba(32,213,196,.3);}
+.ai-col-label{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px;}
+.ai-col.hl .ai-col-label{color:var(--accent);}
+.ai-item{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-bottom:1px solid rgba(30,30,48,.4);}
+.ai-item:last-child{border-bottom:none;}
+.ai-icon{font-size:.9rem;flex-shrink:0;margin-top:1px;}
+.ai-text{font-size:.78rem;color:var(--light);}
+.ai-text strong{color:var(--text);}
+
+/* Deliverables */
+.deliv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.dcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.dcard.hl{border-color:rgba(32,213,196,.25);}
+.dcard-num{font-size:1.5rem;font-weight:900;color:rgba(32,213,196,.2);line-height:1;margin-bottom:8px;}
+.dcard-title{font-size:.8rem;font-weight:800;color:var(--text);margin-bottom:10px;}
+.ditems{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.ditems li{font-size:.77rem;color:var(--light);padding-left:12px;position:relative;}
+.ditems li::before{content:"·";position:absolute;left:0;color:var(--accent);}
+
+/* Footer */
+.footer{max-width:940px;margin:0 auto;padding:32px 48px 48px;border-top:1px solid var(--border);}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;}
+.footer-brand{font-size:.8rem;color:var(--muted);}
+.footer-brand strong{color:var(--light);}
+.footer-cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-size:.78rem;font-weight:800;padding:10px 20px;border-radius:8px;text-decoration:none;letter-spacing:.02em;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <img src="https://cdn.cultcontent.cc/brand/cult-content-logo-white.png" onerror="this.style.display='none'"/>
+  </div>
+  <nav class="topbar-links">
+    <a href="#situation">Situation</a>
+    <a href="#approach">Approach</a>
+    <a href="#phase1">Phase 1</a>
+    <a href="#phase2">Phase 2</a>
+    <a href="#phase3">Phase 3</a>
+    <a href="#ai">The AI Edge</a>
+    <a href="#investment">Investment</a>
+  </nav>
+</div>
+
+<div class="hero">
+  <div class="hero-brand-name">Natural Cure Labs</div>
+  <div class="eyebrow"><span class="dot"></span>TikTok Shop Transformation · December 2026</div>
+  <h1>Audit. Fix. <span>Hand Off<br/>a Steady Ship.</span></h1>
+  <p class="hero-sub">A 90-day fractional engagement to audit Natural Cure Labs' TikTok Shop strategy, identify where execution is breaking down, build the systems to fix it, and hand the team a playbook they can run without you on the phone every hour.</p>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label">Prepared for</span>
+      <span class="meta-val">Damon Sununtnasuk</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Brand</span>
+      <span class="meta-val">Natural Cure Labs</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Engagement</span>
+      <span class="meta-val">3-Phase Fractional</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Audit Deadline</span>
+      <span class="meta-val">Mid-January 2027</span>
+    </div>
+  </div>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-val red">3×</div>
+    <div class="kpi-label">Ad spend increase YoY</div>
+    <div class="kpi-sub">Sales stayed relatively flat</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val red">3</div>
+    <div class="kpi-label">Top creators banned</div>
+    <div class="kpi-sub">$20K–$50K GMV each, gone</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val yellow">9</div>
+    <div class="kpi-label">People on payroll</div>
+    <div class="kpi-sub">3 of them on TikTok Shop</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-val">90</div>
+    <div class="kpi-label">Days to handoff</div>
+    <div class="kpi-sub">Audit → Fix → Coach</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SITUATION -->
+  <div class="section" id="situation">
+    <div class="sec-label">01 — Situation</div>
+    <div class="sec-title">What's actually happening</div>
+    <p class="sec-sub">TikTok Shop looked like a profit center. It's become a demand-generation cost center — and not by design. The economics shifted, the compliance risks piled up, and your team is executing hard without a clear north star.</p>
+
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="card rl">
+        <div class="card-title">The Economics Problem</div>
+        <ul class="blist">
+          <li>Ad spend tripled year-over-year</li>
+          <li>TikTok sales stayed relatively flat</li>
+          <li>Creator fees and retainers climbing — virality less predictable</li>
+          <li>GMV Max gives creators freedom, reduces your brand control</li>
+          <li>TikTok now functions as a marketing cost for Amazon, not a channel in its own right</li>
+        </ul>
+      </div>
+      <div class="card rl">
+        <div class="card-title">The Compliance Problem</div>
+        <ul class="blist">
+          <li>3 top creators permanently banned for medical claims</li>
+          <li>Each was generating $20K–$50K/month in GMV</li>
+          <li>Your best-performing content is often your least compliant</li>
+          <li>Porting TikTok videos to Meta exposes the brand — the Ads Library is public</li>
+          <li>No sustainable path if the model depends on creators making health claims</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card yl">
+        <div class="card-title">The Team Problem</div>
+        <ul class="blist">
+          <li>3 TikTok-dedicated staff managing recruitment, retention, education, and ops</li>
+          <li>Existing infrastructure: Klaviyo flows, WhatsApp community, weekly contests</li>
+          <li>Systems exist — but are they producing results?</li>
+          <li>Damon's calendar: 14 weekly 1:1s, 7am–7pm days</li>
+          <li>No bandwidth for strategic coaching or fresh perspective</li>
+        </ul>
+      </div>
+      <div class="card tl">
+        <div class="card-title">The Opportunity</div>
+        <ul class="blist">
+          <li>AI infrastructure already built — 100 tools running on Claude Code</li>
+          <li>Video compliance feedback tool already exists</li>
+          <li>ICP is clear: women 25–55 with stigmatized health conditions</li>
+          <li>HSV/cold sore/EBV positioning has emerged organically</li>
+          <li>Amazon provides stable revenue foundation to work from</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPROACH -->
+  <div class="section" id="approach">
+    <div class="sec-label">02 — Approach</div>
+    <div class="sec-title">Three phases. One fixed outcome.</div>
+    <p class="sec-sub">Not a retainer with vague deliverables. A structured 90-day engagement with a clear handoff: by the end, your team runs TikTok Shop without needing me on the phone.</p>
+
+    <div class="phase-tabs">
+      <div class="phase-tab">
+        <div class="pt-num">Phase 01</div>
+        <div class="pt-title">Audit</div>
+        <div class="pt-dates">Days 1–30 · Jan 2027</div>
+        <div class="pt-hours">~10 hrs/week</div>
+      </div>
+      <div class="phase-tab">
+        <div class="pt-num">Phase 02</div>
+        <div class="pt-title">Implementation</div>
+        <div class="pt-dates">Days 31–60 · Feb 2027</div>
+        <div class="pt-hours">~10 hrs/week</div>
+      </div>
+      <div class="phase-tab">
+        <div class="pt-num">Phase 03</div>
+        <div class="pt-title">Coaching & Handoff</div>
+        <div class="pt-dates">Days 61–90 · Mar 2027</div>
+        <div class="pt-hours">~5 hrs/week</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="ci">🎙️</span>
+      <div class="cb"><strong>Every call is recorded, transcribed, and shared.</strong> Every session produces a written summary and action items. Nothing is lost to memory. This creates a living document of exactly what was decided and why.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="section" id="phase1">
+    <div class="sec-label">03 — Phase One</div>
+    <div class="sec-title">The Audit</div>
+    <p class="sec-sub">30 days. Approximately 10 hours per week. The goal is a clear picture of what's working, what's broken, and what to do about it — ready to inform January planning.</p>
+
+    <div class="week-list">
+      <div class="week-row">
+        <div class="week-label"><span class="wk-tag">Week 1</span></div>
+        <div class="week-body">
+          <div class="week-title">Leadership & Org Foundations</div>
+          <div class="week-hrs">~8 hours · 4 hrs with Damon, 4 hrs solo review</div>
+          <ul class="blist">
+            <li>Damon's leadership style and bandwidth constraints</li>
+            <li>Relationship map: Damon ↔ each team member</li>
+            <li>Org chart review — who reports to what, where accountability breaks down</li>
+            <li>Team KPIs: what's tracked, what's not, and whether the tracked things matter</li>
+            <li>All existing documentation, SOPs, and training materials</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row">
+        <div class="week-label"><span class="wk-tag vac">Week 2</span></div>
+        <div class="week-body">
+          <div class="week-title">Christmas Break</div>
+          <div class="week-hrs">0 hrs · both parties off</div>
+          <ul class="blist">
+            <li>Use the break — Damon recovers capacity before we start digging in</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row">
+        <div class="week-label"><span class="wk-tag">Week 3</span></div>
+        <div class="week-body">
+          <div class="week-title">Brand, ICP & Product Positioning</div>
+          <div class="week-hrs">~12 hours · 6 hrs with Damon, 6 hrs solo research</div>
+          <ul class="blist">
+            <li>Ideal Customer Profile deep-dive: HSV, EBV, cold sores — who's actually buying and why</li>
+            <li>USP audit: what makes NCL different vs. the supplement noise</li>
+            <li>Product portfolio review: which products belong on TikTok Shop vs. which don't</li>
+            <li>Compliance risk mapping: which claims are acceptable vs. which are ban-bait</li>
+            <li>Answer the question: <em>what can you say that's both true and compliant?</em></li>
+            <li>Creator-economics benchmarking: sample volume, fees, retainers, commissions vs. market norms</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row">
+        <div class="week-label"><span class="wk-tag">Week 4</span></div>
+        <div class="week-body">
+          <div class="week-title">Systems, Team Execution & Creator Pipeline</div>
+          <div class="week-hrs">~12 hours · 3 hrs 1:1s with team, 9 hrs solo audit</div>
+          <ul class="blist">
+            <li>1:1s with each TikTok Shop team member: what do they say their job is, how do they know what to do and when</li>
+            <li>Creator recruitment audit: outreach copy, targeting, response rates, conversion from approach to first post</li>
+            <li>Onboarding flow review: Klaviyo sequence, WhatsApp community, education materials</li>
+            <li>Retention and incentive structure: what keeps a good creator active vs. what loses them</li>
+            <li>Content feedback loop: how does the compliance tool get used, by whom, and does the team act on it</li>
+            <li>GMV Max settings, attribution review, ad spend vs. organic breakdown</li>
+            <li>AI tool audit: which of the 100 tools are actively used, which are dead weight</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:20px;">
+      <span class="ci">📋</span>
+      <div class="cb"><strong>Audit deliverable:</strong> A written report covering what's working, what's broken, ranked by impact, with specific recommended changes — ready before January planning begins.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="section" id="phase2">
+    <div class="sec-label">04 — Phase Two</div>
+    <div class="sec-title">Implementation</div>
+    <p class="sec-sub">Days 31–60. Approximately 10 hours per week. We act on the audit findings. The focus shifts from diagnosis to building the systems, templates, and tools the team will actually use.</p>
+
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="card tl">
+        <div class="card-title">Creator Operations</div>
+        <ul class="blist">
+          <li>Rewrite outreach templates — personalization levels, keyword expectations</li>
+          <li>Build a creator tier system (A/B/C tier with different treatment per tier)</li>
+          <li>Fix the sampling process — volume benchmarks, follow-up sequences</li>
+          <li>Revamp the WhatsApp community structure and engagement cadence</li>
+          <li>Build a compliant content brief template creators can actually follow</li>
+        </ul>
+      </div>
+      <div class="card tl">
+        <div class="card-title">Systems & Dashboards</div>
+        <ul class="blist">
+          <li>Creator performance dashboard — GMV, video count, compliance rate per creator</li>
+          <li>Recruitment pipeline tracker — outreach → sample → first post → retention</li>
+          <li>Incentive structure redesign — tie bonuses to compliant, performing content</li>
+          <li>Omnichannel expansion playbook — YouTube, Instagram, what transfers and what doesn't</li>
+          <li>AI tool pruning — shut down what isn't used, improve what is</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <span class="ci">⚙️</span>
+      <div class="cb"><strong>Approximately 2 hrs solo / 8 hrs with Damon and team per week.</strong> More hands-on than Phase 1 — we're building together, not just reviewing.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="section" id="phase3">
+    <div class="sec-label">05 — Phase Three</div>
+    <div class="sec-title">Coaching & Handoff</div>
+    <p class="sec-sub">Days 61–90. Approximately 5 hours per week. The team runs the new systems. I coach and troubleshoot. By day 90, the ship is steady and they don't need me on the phone.</p>
+
+    <div class="grid3">
+      <div class="card">
+        <div class="card-title">Weekly Coaching Calls</div>
+        <ul class="cklist">
+          <li>1 hr/week with Damon and/or team leads</li>
+          <li>Review what's working in the new systems</li>
+          <li>Troubleshoot blockers before they become problems</li>
+          <li>Adjust anything that isn't landing as expected</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">SOP Documentation</div>
+        <ul class="cklist">
+          <li>Everything we built, written down clearly</li>
+          <li>Creator recruitment SOP</li>
+          <li>Onboarding and retention SOP</li>
+          <li>Content compliance checklist</li>
+          <li>Dashboard and reporting cadence</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">The Handoff</div>
+        <ul class="cklist">
+          <li>Final debrief call with Damon</li>
+          <li>All SOPs, templates, dashboards transferred</li>
+          <li>30-day monitoring plan for the team to self-manage</li>
+          <li>Option to continue at reduced cadence if needed</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI EDGE -->
+  <div class="section" id="ai">
+    <div class="sec-label">06 — The AI Edge</div>
+    <div class="sec-title">I built what you're running.</div>
+    <p class="sec-sub">Most consultants would have to learn your stack from scratch. You mentioned 100 AI tools built on Claude Code, running on a Mac Mini with scheduled routines. That's not foreign to me — it's exactly how Cult Content operates.</p>
+
+    <div class="ai-grid">
+      <div class="ai-col">
+        <div class="ai-col-label">What most consultants bring</div>
+        <div class="ai-item"><span class="ai-icon">🤷</span><div class="ai-text">Generic TikTok Shop advice from decks</div></div>
+        <div class="ai-item"><span class="ai-icon">🤷</span><div class="ai-text">Months to understand your systems</div></div>
+        <div class="ai-item"><span class="ai-icon">🤷</span><div class="ai-text">Recommendations that don't account for what's already built</div></div>
+        <div class="ai-item"><span class="ai-icon">🤷</span><div class="ai-text">Can't audit or improve AI tooling they've never seen</div></div>
+        <div class="ai-item"><span class="ai-icon">🤷</span><div class="ai-text">No skin in the creator economics they're advising on</div></div>
+      </div>
+      <div class="ai-col hl">
+        <div class="ai-col-label">What I bring</div>
+        <div class="ai-item"><span class="ai-icon">✅</span><div class="ai-text"><strong>Built the same infrastructure</strong> — Claude Code, Mac Mini, scheduled routines, reusable artifacts</div></div>
+        <div class="ai-item"><span class="ai-icon">✅</span><div class="ai-text"><strong>Can audit your 100 tools</strong> — identify what's actually used vs. what's dead weight</div></div>
+        <div class="ai-item"><span class="ai-icon">✅</span><div class="ai-text"><strong>Active on TikTok Shop</strong> — real creator relationships, real economics, not theoretical</div></div>
+        <div class="ai-item"><span class="ai-icon">✅</span><div class="ai-text"><strong>Compliance-aware</strong> — built content review workflows specifically for supplement brands</div></div>
+        <div class="ai-item"><span class="ai-icon">✅</span><div class="ai-text"><strong>Attending SOCOM Miami</strong> — can get you benchmarks from other operators in real time</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELIVERABLES -->
+  <div class="section">
+    <div class="sec-label">07 — Deliverables</div>
+    <div class="sec-title">What you'll have at the end</div>
+    <p class="sec-sub">Not a slide deck that gathers dust. Operational artifacts the team can use the next day.</p>
+
+    <div class="deliv-grid">
+      <div class="dcard hl">
+        <div class="dcard-num">01</div>
+        <div class="dcard-title">TikTok Shop Audit Report</div>
+        <ul class="ditems">
+          <li>What's working and why</li>
+          <li>What's broken and the root cause</li>
+          <li>Ranked priority list for January planning</li>
+          <li>Creator economics benchmark vs. market norms</li>
+        </ul>
+      </div>
+      <div class="dcard hl">
+        <div class="dcard-num">02</div>
+        <div class="dcard-title">Creator Playbook</div>
+        <ul class="ditems">
+          <li>Outreach templates (tiered by creator size)</li>
+          <li>Onboarding flow redesign</li>
+          <li>Retention and incentive framework</li>
+          <li>A/B/C tier management guide</li>
+        </ul>
+      </div>
+      <div class="dcard">
+        <div class="dcard-num">03</div>
+        <div class="dcard-title">Compliance Content Guide</div>
+        <ul class="ditems">
+          <li>What Natural Cure Labs can and cannot say</li>
+          <li>Compliant brief template for creators</li>
+          <li>Hook and CTA frameworks that convert without medical claims</li>
+          <li>Improvement plan for existing compliance review tool</li>
+        </ul>
+      </div>
+      <div class="dcard">
+        <div class="dcard-num">04</div>
+        <div class="dcard-title">Operational Infrastructure</div>
+        <ul class="ditems">
+          <li>Creator performance dashboard</li>
+          <li>Recruitment pipeline tracker</li>
+          <li>AI tool audit + pruning recommendations</li>
+          <li>Full SOP library for the TikTok team</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVESTMENT -->
+  <div class="section" id="investment">
+    <div class="sec-label">08 — Investment</div>
+    <div class="sec-title">The numbers</div>
+    <p class="sec-sub">Billed at $75/hour. Hours are tracked and reported weekly — you see exactly where the time goes.</p>
+
+    <div class="invest-card">
+      <div class="invest-head">
+        <div class="invest-title">90-Day Engagement</div>
+        <div class="invest-sub">3 phases · all calls recorded and transcribed · weekly hour reports</div>
+      </div>
+      <div class="invest-rows">
+        <div class="ir">
+          <div class="ir-stack">
+            <span class="ir-label">Phase 1 — Audit (Days 1–30)</span>
+            <span class="ir-note">~10 hrs/week · 3 active weeks (Week 2 = Christmas)</span>
+          </div>
+          <span class="ir-val">~$2,250</span>
+        </div>
+        <div class="ir">
+          <div class="ir-stack">
+            <span class="ir-label">Phase 2 — Implementation (Days 31–60)</span>
+            <span class="ir-note">~10 hrs/week · 4 weeks</span>
+          </div>
+          <span class="ir-val">~$3,000</span>
+        </div>
+        <div class="ir">
+          <div class="ir-stack">
+            <span class="ir-label">Phase 3 — Coaching & Handoff (Days 61–90)</span>
+            <span class="ir-note">~5 hrs/week · 4 weeks</span>
+          </div>
+          <span class="ir-val">~$1,500</span>
+        </div>
+        <div class="ir ir-total">
+          <div class="ir-stack">
+            <span class="ir-label">Estimated Total</span>
+            <span class="ir-note">Exact hours reported and invoiced weekly · no surprise overages</span>
+          </div>
+          <span class="ir-val">~$6,750</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:16px;">
+      <span class="ci">📅</span>
+      <div class="cb"><strong>Audit findings delivered before mid-January</strong> — in time for annual planning. We start Week 1 as soon as this is signed off.</div>
+    </div>
+  </div>
+
+  <!-- NEXT STEPS -->
+  <div class="section" id="next">
+    <div class="sec-label">09 — Next Steps</div>
+    <div class="sec-title">How to get started</div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <ul class="cklist">
+        <li>Reply to confirm scope and start date</li>
+        <li>Week 1 kicks off with a 2-hr session: Damon walks Tommy through the business, the team, and the current state</li>
+        <li>Both parties attend SOCOM Miami in February — real-time benchmarking from other operators</li>
+        <li>Audit findings delivered before January planning window closes</li>
+      </ul>
+    </div>
+
+    <div class="callout green">
+      <span class="ci">🤝</span>
+      <div class="cb"><strong>Tommy Lynch, Cult Content.</strong> We build AI-powered operating systems for social commerce brands. This engagement is fractional — Damon gets the same thinking that runs Cult Content's own TikTok operations, applied directly to Natural Cure Labs.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">Prepared by <strong>Tommy Lynch</strong> · Cult Content · December 2026</div>
+    <a class="footer-cta" href="mailto:tommy@cultcontent.cc">tommy@cultcontent.cc →</a>
+  </div>
+</div>
+
+</body>
+</html>
