@@ -95,6 +95,7 @@ td input.name{width:150px;text-align:left;font-weight:700}
 <nav class="tabs">
   <button data-tab="unit" class="on">Unit economics</button>
   <button data-tab="program">Program P&amp;L &amp; projection</button>
+  <button data-tab="actuals">Reacher actuals</button>
   <button data-tab="sens">Sensitivity</button>
   <button data-tab="lib">Expense library</button>
 </nav>
@@ -153,6 +154,54 @@ td input.name{width:150px;text-align:left;font-weight:700}
       <div class="card">
         <h2>Program P&amp;L (whole contract)</h2>
         <table id="plTable"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REACHER ACTUALS -->
+<section class="tab" id="tab-actuals">
+  <div class="card" style="margin-bottom:16px">
+    <h2>Live shop data from Reacher
+      <span class="r" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        Shop <select id="rShop"><option value="">Loading…</option></select>
+        Period <select id="rRange">
+          <option value="lastmonth">Last full month</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="mtd">Month to date</option>
+        </select>
+        <button class="btn" id="rLoad">Refresh</button>
+      </span>
+    </h2>
+    <div id="rStatus" class="note">Pick a shop to load its actuals.</div>
+  </div>
+  <div id="rBody" style="display:none">
+    <div class="kpis" id="rKpis"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>Plan vs. actual <span class="r note" id="rPeriodNote"></span></h2>
+        <table id="rCompare"></table>
+        <div id="rGap" class="note" style="margin-top:12px"></div>
+        <h2 style="margin-top:20px">Calibrate the model</h2>
+        <div class="fields" id="rApply">
+          <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="apOrders" checked style="width:auto"> Use actual order run-rate</label>
+          <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="apSamples" checked style="width:auto"> Use actual samples / month</label>
+          <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="apAov" style="width:auto"> Match buyer price to actual AOV</label>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center"><button class="btn primary" id="rApplyBtn">Apply actuals to model</button><span class="note">Overwrites the program inputs you ticked. Save your scenario first if you want to keep it.</span></div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h2>GMV by month <span class="r note">last 6 full months + this month</span></h2>
+          <div class="chart" id="rTrend"></div>
+          <div class="offers-wrap" style="margin-top:10px"><table id="rTrendTable"></table></div>
+        </div>
+        <div class="card">
+          <h2>Sample &amp; content efficiency</h2>
+          <table id="rFunnel"></table>
+          <div id="rSampleNote" class="note" style="margin-top:12px"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -490,7 +539,7 @@ function renderAll(full){
     const a=document.activeElement, sel=a&&a.dataset&&a.dataset.k? `[data-o="${a.dataset.o}"][data-k="${a.dataset.k}"]`:null, pos=a&&a.selectionStart;
     renderOffers(); if(sel){ const n=$(sel); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } }
   }
-  renderUnitKpis(); renderWaterfall(); renderProgram(); renderSens(); persist();
+  renderUnitKpis(); renderWaterfall(); renderProgram(); renderSens(); renderActuals(); persist();
 }
 function persist(){ localStorage.setItem('scx.current', JSON.stringify(S)); }
 function loadScenarios(){ try{ return JSON.parse(localStorage.getItem('scx.scenarios')||'{}'); }catch(e){ return {}; } }
@@ -536,6 +585,153 @@ $('#csvBtn').onclick=()=>{
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='tiktok-shop-projection.csv'; a.click();
 };
 
+// ─── Reacher actuals ────────────────────────────────────────────────────────
+const R = { shops:[], stats:null, trend:null, range:null };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function rRange(kind){
+  const t=new Date(); t.setHours(0,0,0,0); let s,e;
+  if(kind==='lastmonth'){ s=new Date(t.getFullYear(),t.getMonth()-1,1); e=new Date(t.getFullYear(),t.getMonth(),0); }
+  else if(kind==='mtd'){ s=new Date(t.getFullYear(),t.getMonth(),1); e=t; }
+  else { e=new Date(t); e.setDate(e.getDate()-1); s=new Date(e); s.setDate(s.getDate()-(+kind)+1); }
+  return {start:iso(s), end:iso(e), days:Math.round((e-s)/864e5)+1};
+}
+async function getJSON(url, opts){
+  const r=await fetch(url, {credentials:'same-origin', ...opts});
+  if(!r.ok) throw new Error(`${url.split('?')[0]} → ${r.status}`);
+  return r.json();
+}
+async function rInit(){
+  try{
+    const d=await getJSON('/api/reacher/shops');
+    R.shops=(d.data||d.shops||[]);
+    const last=localStorage.getItem('scx.reacherShop');
+    $('#rShop').innerHTML='<option value="">— Select a shop —</option>'+R.shops.map(s=>`<option value="${s.shop_id}">${esc(s.shop_name)}${s.primary_category?' · '+esc(s.primary_category):''}</option>`).join('');
+    if(last && R.shops.some(s=>String(s.shop_id)===last)){ $('#rShop').value=last; }
+    $('#rStatus').textContent = R.shops.length? `${R.shops.length} shop${R.shops.length>1?'s':''} connected in Reacher.` : 'No shops found in Reacher.';
+  }catch(e){ $('#rStatus').innerHTML=`<span class="neg">Couldn't reach Reacher (${esc(e.message)}).</span>`; }
+}
+let rLoaded=false;
+async function rLoad(){
+  const id=$('#rShop').value; if(!id){ $('#rBody').style.display='none'; return; }
+  localStorage.setItem('scx.reacherShop', id);
+  const rg=rRange($('#rRange').value); R.range=rg;
+  $('#rStatus').textContent='Loading actuals from Reacher…';
+  const t=new Date(), ts=new Date(t.getFullYear(),t.getMonth()-6,1);
+  try{
+    const [stats, trend]=await Promise.all([
+      getJSON(`/api/reacher/stats?start_date=${rg.start}&end_date=${rg.end}`),
+      getJSON('/api/reacher/timeseries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start_date:iso(ts),end_date:iso(t),granularity:'month'})}).catch(()=>null),
+    ]);
+    const shop=(stats.shops||[]).find(s=>String(s.shop_id)===id);
+    if(!shop) throw new Error('shop not in stats response');
+    R.stats=shop;
+    const ps=trend && (trend.per_shop||[]).find(s=>String(s.shop_id)===id);
+    R.trend = ps && ps.data && ps.data.data && ps.data.data.gmv ? ps.data.data : null;
+    $('#rStatus').innerHTML=`Showing <b>${esc(shop.shop_name)}</b>, ${rg.start} → ${rg.end} (${rg.days} days). Monthly figures below are scaled to a 30-day run-rate.`;
+    $('#rBody').style.display='block'; rLoaded=true;
+    renderActuals();
+  }catch(e){ $('#rStatus').innerHTML=`<span class="neg">Couldn't load actuals (${esc(e.message)}).</span>`; }
+}
+function rDerived(){
+  const m=R.stats.metrics||{}, k=30/R.range.days;
+  const gmv=num(m.total_gmv||m.gmv), orders=num(m.orders), samples=num(m.samples_approved);
+  return { m, k, gmv, orders, samples,
+    gmvMo:gmv*k, ordersMo:orders*k, samplesMo:samples*k, videosMo:num(m.videos_posted)*k,
+    aov: orders? gmv/orders : num(m.aov),
+    unitsPerOrder: orders? num(m.units_sold)/orders : 0,
+    affShare: gmv? num(m.gmv)/gmv : 0,
+    ordersPerSample: samples? orders/samples : 0,
+    gmvPerSample: samples? gmv/samples : 0,
+    gmvPerVideo: num(m.videos_posted)? gmv/num(m.videos_posted) : 0 };
+}
+function renderActuals(){
+  if(!rLoaded) return;
+  const A=rDerived(), m=A.m, P=program(S), b=P.b, p=S.program;
+  $('#rKpis').innerHTML=[
+    ['GMV (period)', fk(A.gmv), `${fk(A.gmvMo)} / 30 days`],
+    ['Orders', fn(A.orders), `${A.unitsPerOrder? A.unitsPerOrder.toFixed(2):'—'} units / order`],
+    ['AOV', A.orders? fm(A.aov):'—', `model buyer price ${fm(b.paid)}`],
+    ['Affiliate share of GMV', fp(A.affShare*100,0), `${fk(num(m.gmv))} from creators`],
+    ['Samples approved', fn(A.samples), `${fn(num(m.sample_requests))} requested`],
+    ['Videos posted', fn(num(m.videos_posted)), `${fn(num(m.gmv_driving_videos))} drove GMV`],
+  ].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  // plan vs actual (per month)
+  const planOrders=num(p.unitsGoal)/P.n, planGmv=planOrders*b.paid;
+  const rows=[
+    ['Orders / month', fn(planOrders), fn(A.ordersMo), A.ordersMo/planOrders],
+    ['GMV / month', fk(planGmv), fk(A.gmvMo), A.gmvMo/planGmv],
+    ['Buyer price (AOV)', fm(b.paid), A.orders?fm(A.aov):'—', A.orders? A.aov/b.paid : NaN],
+    ['Samples / month', fn(num(p.samples)), fn(A.samplesMo), A.samplesMo/num(p.samples)],
+    ['Orders per sample', num(p.samples)? (planOrders/num(p.samples)).toFixed(2):'—', A.samples? A.ordersPerSample.toFixed(2):'—', num(p.samples)&&A.samples? A.ordersPerSample/(planOrders/num(p.samples)) : NaN],
+  ];
+  $('#rCompare').innerHTML='<thead><tr><th></th><th>Model</th><th>Actual</th><th>Actual vs. model</th></tr></thead><tbody>'+
+    rows.map(([l,a,c,r])=>`<tr><td>${l}</td><td>${a}</td><td>${c}</td><td class="${isFinite(r)?(r>=1?'pos':'neg'):''}">${isFinite(r)? (r>=1? r.toFixed(1)+'×' : (r*100<1? (r*100).toFixed(1) : Math.round(r*100))+'%') : '—'}</td></tr>`).join('')+'</tbody>';
+  $('#rPeriodNote').textContent='per 30 days';
+
+  // what today's run-rate earns under the model's cost structure
+  const live = clone(S); live.program.unitsGoal=A.ordersMo*P.n; live.program.samples=Math.round(A.samplesMo);
+  const LP=program(live);
+  const need = isFinite(P.beOrdersMo)? P.beOrdersMo : null;
+  $('#rGap').innerHTML = `At the current run-rate and this model's costs, the program would net <b class="${cls(LP.tot.net)}">${fk(LP.tot.net/P.n)}/month</b> (vs. <b class="${cls(P.tot.net)}">${fk(P.tot.net/P.n)}</b> planned). `+
+    (need? (A.ordersMo>=need? `It is above break-even (${fn(need)} orders/mo).` : `Break-even is ${fn(need)} orders/mo, <b>${(need/Math.max(A.ordersMo,0.01)).toFixed(1)}×</b> today's volume.`) : 'This model never breaks even at any volume — fix unit economics first.');
+
+  // sample efficiency
+  const sc=sampleCost(S), contribPerSample=A.ordersPerSample*b.profit;
+  $('#rFunnel').innerHTML='<thead><tr><th></th><th>Count</th><th>Rate</th></tr></thead><tbody>'+[
+    ['Sample requests', num(m.sample_requests), ''],
+    ['Samples approved', A.samples, num(m.sample_requests)? fp(A.samples/num(m.sample_requests)*100,0)+' of requests':''],
+    ['Videos posted', num(m.videos_posted), A.samples? (num(m.videos_posted)/A.samples).toFixed(2)+' per sample':''],
+    ['Videos that drove GMV', num(m.gmv_driving_videos), num(m.videos_posted)? fp(num(m.gmv_driving_videos)/num(m.videos_posted)*100,1)+' of videos':''],
+    ['Orders', A.orders, A.samples? A.ordersPerSample.toFixed(2)+' per sample':''],
+    ['GMV per video', '', fm(A.gmvPerVideo)],
+    ['GMV per sample', '', fm(A.gmvPerSample)],
+    ['Product page conversion', '', m.conversion_rate!=null? fp(num(m.conversion_rate)):'—'],
+  ].map(([l,c,r])=>`<tr><td>${l}</td><td>${c===''?'':fn(c)}</td><td>${r}</td></tr>`).join('')+'</tbody>';
+  $('#rSampleNote').innerHTML = !A.samples ? 'No samples approved in this period.'
+    : b.profit<=0 ? `Each sample costs <b>${fm(sc)}</b>, but under this model every order loses <b class="neg">${fm(-b.profit)}</b>, so no number of orders pays a sample back. Fix price, promo or commission on the Unit economics tab first.`
+    : `Each sample costs <b>${fm(sc)}</b> and, at today's ${A.ordersPerSample.toFixed(2)} orders per sample and the model's ${fm(b.profit)} profit per order, earns back <b class="${cls(contribPerSample-sc)}">${fm(contribPerSample)}</b> in contribution — ${contribPerSample>=sc? `a <b>${(contribPerSample/sc).toFixed(1)}×</b> payback.` : `<b>${fp(contribPerSample/sc*100,0)}</b> of its cost. Samples need ${(sc/Math.max(b.profit,0.01)).toFixed(2)} orders each to pay back.`} Orders in this window can come from samples sent earlier, so read it as a trend, not an exact match.`;
+
+  // trend
+  if(R.trend){
+    const pts=R.trend.gmv.map(x=>({label:x.date, value:num(x.value), t:new Date('1 '+x.date)})).sort((a,b)=>a.t-b.t);
+    const vids=Object.fromEntries((R.trend.videos_posted||[]).map(x=>[x.date,num(x.value)]));
+    const smp=Object.fromEntries((R.trend.sample_requests||[]).map(x=>[x.date,num(x.value)]));
+    drawBars($('#rTrend'), pts, v=>fk(v), pt=>`<b>${pt.label}</b><br>GMV ${fm(pt.value,0)}<br>${fn(vids[pt.label]||0)} videos · ${fn(smp[pt.label]||0)} sample requests`);
+    $('#rTrendTable').innerHTML='<thead><tr><th>Month</th><th>GMV</th><th>Videos</th><th>Sample requests</th></tr></thead><tbody>'+pts.map(pt=>`<tr><td>${pt.label}</td><td>${fm(pt.value,0)}</td><td>${fn(vids[pt.label]||0)}</td><td>${fn(smp[pt.label]||0)}</td></tr>`).join('')+'</tbody>';
+  } else { $('#rTrend').innerHTML='<p class="note">Monthly trend unavailable.</p>'; $('#rTrendTable').innerHTML=''; }
+}
+function drawBars(el, pts, fmtY, tipHtml){
+  const W=640,H=220,pl=56,pr=10,pt=10,pb=26, iw=W-pl-pr, ih=H-pt-pb;
+  const hi=niceMax(Math.max(0,...pts.map(p=>p.value)));
+  const y=v=>pt+(hi-v)/hi*ih, bw=iw/Math.max(1,pts.length), barW=Math.min(44,bw*0.6);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="GMV by month">`;
+  for(let k=0;k<=4;k++){ const v=hi*k/4; s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${k===0?'#5c5675':'#2a2540'}"/><text x="${pl-8}" y="${y(v)+4}" fill="#8b85a3" font-size="11" text-anchor="end">${fmtY(v)}</text>`; }
+  pts.forEach((p,i)=>{
+    const cx=pl+i*bw+bw/2, top=y(p.value), bot=y(0), h=bot-top, r=Math.min(4,h/2), xl=cx-barW/2, xr=cx+barW/2;
+    if(h>0.5) s+=`<path d="M${xl},${bot}V${top+r}Q${xl},${top} ${xl+r},${top}H${xr-r}Q${xr},${top} ${xr},${top+r}V${bot}Z" fill="#2fd6c9"/>`;
+    s+=`<text x="${cx}" y="${H-8}" fill="#8b85a3" font-size="11" text-anchor="middle">${esc(p.label.split(' ')[0])}</text>`;
+    s+=`<rect class="hit" data-i="${i}" x="${pl+i*bw}" y="${pt}" width="${bw}" height="${ih}" fill="transparent"/>`;
+  });
+  el.innerHTML=s+'</svg><div class="tip"></div>';
+  const tip=el.querySelector('.tip');
+  el.querySelectorAll('.hit').forEach(r=>{
+    r.addEventListener('mousemove',e=>{ const box=el.getBoundingClientRect(); tip.innerHTML=tipHtml(pts[+r.dataset.i]); tip.style.opacity=1;
+      let lx=e.clientX-box.left+14; if(lx>box.width-200) lx=e.clientX-box.left-200; tip.style.left=lx+'px'; tip.style.top=(e.clientY-box.top-10)+'px'; });
+    r.addEventListener('mouseleave',()=>tip.style.opacity=0);
+  });
+}
+$('#rShop').onchange=rLoad; $('#rRange').onchange=rLoad; $('#rLoad').onclick=rLoad;
+$('#rApplyBtn').onclick=()=>{
+  if(!rLoaded) return;
+  const A=rDerived(), n=Math.max(1,Math.round(num(S.program.months)));
+  const changed=[];
+  if($('#apOrders').checked){ S.program.unitsGoal=Math.round(A.ordersMo*n); changed.push('orders'); }
+  if($('#apSamples').checked){ S.program.samples=Math.round(A.samplesMo); changed.push('samples'); }
+  if($('#apAov').checked && A.orders){ const f=A.aov/blended(S.offers).paid; S.offers.forEach(o=>o.price=Math.round(num(o.price)*f*100)/100); changed.push('prices'); }
+  renderAll(true); toast(changed.length? 'Applied actual '+changed.join(', ') : 'Nothing ticked');
+};
+
 // sensitivity selectors
 const svOpts=Object.entries(SVARS).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
 $('#sX').innerHTML=svOpts; $('#sY').innerHTML=svOpts; $('#sX').value='comm'; $('#sY').value='discount';
@@ -548,6 +744,7 @@ $('#sX').innerHTML=svOpts; $('#sY').innerHTML=svOpts; $('#sX').value='comm'; $('
     else { const c=localStorage.getItem('scx.current'); if(c) S=JSON.parse(c); }
   }catch(e){ S=clone(PRESETS['Seller calculator (sheet 1)']); }
   fillScenarioSel(); renderAll(true);
+  rInit().then(()=>{ if($('#rShop').value) rLoad(); });
 })();
 </script>
 </body>
