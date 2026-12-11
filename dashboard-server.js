@@ -834,6 +834,51 @@ app.get('/proposals/:slug', (req, res) => {
   res.sendFile(filePath);
 });
 
+// Proposal signing — stores name + timestamp to proposals/signatures.json
+const SIGNATURES_FILE = path.join(PROPOSALS_DIR, 'signatures.json');
+function readSignatures() {
+  try { return JSON.parse(fs.readFileSync(SIGNATURES_FILE, 'utf8')); } catch { return {}; }
+}
+app.post('/api/proposals/:slug/sign', express.json(), (req, res) => {
+  const { slug } = req.params;
+  if (!SLUG_RE.test(slug)) return res.status(400).json({ error: 'Bad request' });
+  const { name } = req.body;
+  if (!name || typeof name !== 'string' || name.trim().length < 2)
+    return res.status(400).json({ error: 'Name required' });
+  const sigs = readSignatures();
+  sigs[slug] = { name: name.trim(), signedAt: new Date().toISOString(), ip: req.ip };
+  fs.writeFileSync(SIGNATURES_FILE, JSON.stringify(sigs, null, 2));
+  console.log(`[proposals] signed: ${slug} by "${name.trim()}"`);
+  res.json({ ok: true, signedAt: sigs[slug].signedAt });
+});
+
+// Proposal checkout — creates a Stripe Checkout Session for $750
+app.post('/api/proposals/:slug/checkout', express.json(), async (req, res) => {
+  const { slug } = req.params;
+  if (!SLUG_RE.test(slug)) return res.status(400).json({ error: 'Bad request' });
+  if (!stripe) return res.status(503).json({ error: 'Payments not configured' });
+  const { amountCents = 75000, description = 'TikTok Shop Audit' } = req.body;
+  const origin = `${req.protocol}://${req.get('host')}`;
+  try {
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [{ price_data: {
+        currency: 'usd',
+        product_data: { name: description },
+        unit_amount: amountCents,
+      }, quantity: 1 }],
+      mode: 'payment',
+      success_url: `${origin}/proposals/${slug}?paid=1`,
+      cancel_url: `${origin}/proposals/${slug}`,
+      metadata: { proposal_slug: slug },
+    });
+    res.json({ url: session.url });
+  } catch (err) {
+    console.error('[proposals] stripe checkout error:', err.message);
+    res.status(500).json({ error: 'Could not create checkout session' });
+  }
+});
+
 // Catch missing /uploads/* files BEFORE the auth wall — prevents the 401 "sign in" page
 // showing for files that no longer exist on the volume (e.g. after a Railway redeploy).
 app.get('/uploads/*', (req, res) => {
@@ -7513,6 +7558,28 @@ const CFG = {
   railwayUrl: process.env.RAILWAY_URL  || 'https://cultcontent-server-production.up.railway.app',
   port:       process.env.PORT || process.env.DASHBOARD_PORT || 3457,
 };
+
+// ─── cultcontent-server /affiliate auth ───────────────────────────────────────
+// cultcontent-server requires x-internal-key on /affiliate/* (Reacher proxy).
+// Attach it to every default-axios call aimed at ${CFG.railwayUrl}/affiliate/...
+// Only that origin gets the key, so it never goes to a third party.
+{
+  const key = process.env.AFFILIATE_INTERNAL_KEY || '';
+  let railwayOrigin = '';
+  try { railwayOrigin = new URL(CFG.railwayUrl).origin; } catch (_) {}
+  if (!key) console.warn('[affiliate-auth] AFFILIATE_INTERNAL_KEY not set: Reacher calls to cultcontent-server will fail once it enforces');
+  axios.interceptors.request.use(config => {
+    if (!key || !railwayOrigin || !config.url) return config;
+    let u;
+    try { u = new URL(config.url, config.baseURL || undefined); } catch (_) { return config; }
+    if (u.origin === railwayOrigin && u.pathname.startsWith('/affiliate/')) {
+      config.headers = config.headers || {};
+      if (typeof config.headers.set === 'function') config.headers.set('x-internal-key', key);
+      else config.headers['x-internal-key'] = key;
+    }
+    return config;
+  });
+}
 
 const ghl = axios.create({
   baseURL: 'https://services.leadconnectorhq.com',
