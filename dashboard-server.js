@@ -902,7 +902,7 @@ app.get('/spiritual-creative-brief-template', (req, res) => {
 
 // GET /creator-rate?handle=x — public FastMoss rate lookup for the creative brief.
 // Costs FastMoss credits, so it's cached on disk, capped per day, and rate-limited per IP.
-const creatorRate = require('./creator-rate').createCreatorRate({ dataDir: DATA_DIR, apiKey: process.env.FASTMOSS_API_KEY });
+const creatorRate = require('./creator-rate').createCreatorRate({ dataDir: DATA_DIR, apiKey: process.env.FASTMOSS_API_KEY || process.env.fastmoss_api_key });
 const creatorRateLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 8, standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many lookups. Try again in a few minutes.' } });
 app.get('/creator-rate', creatorRateLimiter, async (req, res) => {
