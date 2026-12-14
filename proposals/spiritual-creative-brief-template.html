@@ -133,8 +133,9 @@ main,header,footer{position:relative;z-index:1}
 .ex svg{width:14px;height:14px;fill:currentColor}
 
 /* product: light band in the brand's own palette (kraft, forest green, cream) */
-.pband{background:#f3eee4;color:#1f2a22;position:relative;z-index:1;border-top:1px solid #e2d8c6;border-bottom:1px solid #e2d8c6}
-.pband .section{padding-top:96px;padding-bottom:96px}
+.pband{color:#1f2a22;position:relative;z-index:1;max-width:1180px;margin:30px auto 60px;padding:0 40px}
+.pband .section{background:#f3eee4;border-radius:28px;padding:64px 64px 56px;max-width:none;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08),0 0 80px -20px color-mix(in srgb,var(--c) 35%,transparent)}
 .pband .kicker{color:#2f4a3a}
 .pband h2{color:#1f2a22}
 .pband .lead,.pband p{color:#4a5048}
@@ -150,6 +151,27 @@ main,header,footer{position:relative;z-index:1}
   letter-spacing:.06em;text-transform:uppercase;padding:15px 26px;border-radius:40px;margin:8px 0 26px;transition:transform .2s,background .2s}
 .pbtn:hover{background:#2f4a3a;transform:translateY(-1px)}
 .pbtn svg{width:16px;height:16px;fill:currentColor}
+.pbtns{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 26px}
+.pbtns .pbtn{margin:0}
+.pbtn.alt{background:transparent;color:#1f2a22;box-shadow:inset 0 0 0 2px #1f2a22}
+.pbtn.alt:hover{background:#1f2a22;color:#f3eee4}
+
+/* rate lookup */
+.lookup{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px;text-align:left;margin:0 0 14px}
+.lookup label{display:block;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--gold);margin-bottom:10px}
+.lookup form{display:flex;gap:10px}
+.lookup .in{flex:1;display:flex;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:40px;padding:0 16px}
+.lookup .in span{color:var(--muted);font-weight:700}
+.lookup input{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:.95rem;padding:13px 4px}
+.lookup button{background:linear-gradient(90deg,#b8923d,#d8b45a);color:#1a1405;border:0;border-radius:40px;padding:0 22px;font-weight:800;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.lookup button:disabled{opacity:.6;cursor:wait}
+.lookup .msg{font-size:.85rem;color:var(--light);margin-top:12px}
+.lookup .msg:empty{display:none}
+.who{display:inline-flex;align-items:center;gap:10px;justify-content:center}
+.who img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.cta .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.cta .btns a{margin-top:0}
+.cta a.ghost{background:transparent;box-shadow:inset 0 0 0 2px #c86bff}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stat{background:#fff;border:1px solid #e2d8c6;border-radius:14px;padding:14px}
 .stat b{display:block;font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:600;line-height:1;color:#2f4a3a}
@@ -202,6 +224,10 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
   .frames{grid-template-columns:1fr}
   .terms{grid-template-columns:1fr 1fr}
   .phero,.fsplit{grid-template-columns:1fr;gap:32px}
+  .pband{padding:0 12px}
+  .pband .section{padding:34px 22px;border-radius:22px}
+  .lookup form{flex-direction:column}
+  .lookup button{padding:13px}
   .stats{grid-template-columns:1fr 1fr}
   .forks{gap:8px}
   .journey{grid-template-columns:96px 1fr;padding:0 14px 0 6px}
@@ -261,7 +287,10 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
       <h2 id="prodName"></h2>
       <div class="pprice"><b id="prodPrice"></b><span>on TikTok Shop</span></div>
       <p class="lead" id="prodLead"></p>
-      <a class="pbtn" id="prodLink" target="_blank" rel="noopener"></a>
+      <div class="pbtns">
+        <a class="pbtn" id="sampleLink" target="_blank" rel="noopener">Get your sample</a>
+        <a class="pbtn alt" id="prodLink" target="_blank" rel="noopener"></a>
+      </div>
       <div class="stats" id="stats"></div>
       <p class="source" id="statSource"></p>
     </div>
@@ -326,6 +355,14 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
   <div class="kicker" id="payKicker">Your payout</div>
   <div class="amount" id="payAmount"></div>
   <div class="amount-sub">for the complete 7-video series, plus your affiliate commission on every sale.</div>
+  <div class="lookup">
+    <label for="rateHandle">See your rate</label>
+    <form id="rateForm" autocomplete="off">
+      <div class="in"><span>@</span><input id="rateHandle" placeholder="your TikTok handle" spellcheck="false" autocapitalize="off"></div>
+      <button type="submit" id="rateBtn">Check my rate</button>
+    </form>
+    <div class="msg" id="rateMsg"></div>
+  </div>
   <div class="calc" id="payCalc"></div>
   <div class="terms">
     <div class="term"><span>Deliverables</span><b>7 videos, one per chakra</b></div>
@@ -337,7 +374,10 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
 
 <section class="cta" style="padding-top:40px">
   <h2 class="serif" style="font-size:clamp(2rem,4vw,3rem);font-weight:600">Ready to create?</h2>
-  <a id="reacherLink" href="#" target="_blank" rel="noopener">Join the campaign</a>
+  <div class="btns">
+    <a id="sampleLink2" class="ghost" target="_blank" rel="noopener">Get your sample</a>
+    <a id="reacherLink" href="#" target="_blank" rel="noopener">Join the campaign</a>
+  </div>
 </section>
 </main>
 
@@ -346,6 +386,7 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
 <script>
 // ── Per-brand settings: paste links here ─────────────────────────────
 // Each chakra can have its own example video. Empty = falls back to the profile.
+const SAMPLE_URL = '';                      // TikTok Shop TAP (target collaboration) campaign link for the free sample
 const REACHER_CAMPAIGN_URL = '';            // Reacher campaign invite link
 const EXAMPLES = {
   theresa: { profile:'https://www.tiktok.com/@theresalynnreid', crown:'', eye:'', throat:'', heart:'', solar:'', sacral:'', root:'' },
@@ -388,6 +429,8 @@ const PER_VIEW     = 0.01;   // exposure value: $10 CPM = 1 cent per view
 const VIDEOS       = 7;
 // ─────────────────────────────────────────────────────────────────────
 if (REACHER_CAMPAIGN_URL) document.getElementById('reacherLink').href = REACHER_CAMPAIGN_URL;
+['sampleLink','sampleLink2'].forEach(id=>{const a=document.getElementById(id); a.href=SAMPLE_URL||'#payout';
+  if(!SAMPLE_URL){a.removeAttribute('target');}});
 const TT_ICON='<svg viewBox="0 0 24 24"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.69 5.69 0 1 0 15.55 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.28 4.28 0 0 1-3.25-1.48z"/></svg>';
 const exLink=(who,key)=>EXAMPLES[who][key]||EXAMPLES[who].profile;
 
@@ -406,26 +449,49 @@ $('statSource').innerHTML=`${PRODUCT.statSource} <a href="${PRODUCT.fastmoss}" t
 
 // payout render
 const q=new URLSearchParams(location.search), money=n=>'$'+Math.round(n).toLocaleString('en-US');
-const cname=(q.get('name')||'').replace(/[<>&"]/g,'').slice(0,40);
-const gmv=parseFloat(q.get('gmv')), views=parseFloat(q.get('views')), fixed=parseFloat(q.get('rate'));
-if (cname) $('payKicker').textContent=cname+"'s payout";
-if (isFinite(fixed) && fixed>0){
-  $('payAmount').textContent=money(fixed); $('metaPayout').textContent=money(fixed);
-  $('payCalc').innerHTML=`<div class="row"><span>Your rate for this series</span><b>${money(fixed)}</b></div>`;
-} else if (isFinite(gmv) && isFinite(views)){
-  const earn=COMMISSION*gmv, expo=PER_VIEW*views, total=VIDEOS*(earn+expo);
-  $('payAmount').textContent=money(total); $('metaPayout').textContent=money(total);
-  $('payCalc').innerHTML=`
-    <div class="row"><span>Earnings value<small>${COMMISSION*100}% of your average sales per product video (${money(gmv)})</small></span><b>${'$'+earn.toFixed(2)} / video</b></div>
-    <div class="row"><span>Exposure value<small>1¢ per view on your average of ${Math.round(views).toLocaleString('en-US')} views</small></span><b>${'$'+expo.toFixed(2)} / video</b></div>
-    <div class="row"><span>× ${VIDEOS} videos</span><b>${money(total)}</b></div>`;
-} else {
+const esc=t=>String(t).replace(/[<>&"]/g,'');
+function showBlank(){
+  $('payKicker').textContent='Your payout';
   $('payAmount').textContent='Your rate'; $('metaPayout').textContent='Personal rate';
   $('payAmount').style.fontSize='clamp(3rem,9vw,5.5rem)';
   $('payCalc').innerHTML=`<div class="row"><span>Earnings value<small>${COMMISSION*100}% of what one of your product videos usually sells</small></span><b>per video</b></div>
     <div class="row"><span>Exposure value<small>1¢ per view on your average views</small></span><b>per video</b></div>
     <div class="row"><span>× ${VIDEOS} videos</span><b>= your payout</b></div>`;
 }
+function showRate({name, avatar, gmv, views, total, fixed}){
+  $('payKicker').innerHTML = name ? `<span class="who">${avatar?`<img src="${esc(avatar)}" alt="" referrerpolicy="no-referrer">`:''}${esc(name)}'s payout</span>` : 'Your payout';
+  $('payAmount').style.fontSize=''; $('payAmount').textContent=money(total); $('metaPayout').textContent=money(total);
+  if (fixed){ $('payCalc').innerHTML=`<div class="row"><span>Your rate for this series</span><b>${money(total)}</b></div>`; return; }
+  const earn=COMMISSION*gmv, expo=PER_VIEW*views;
+  $('payCalc').innerHTML=`
+    <div class="row"><span>Earnings value<small>${COMMISSION*100}% of your average sales per product video (${money(gmv)})</small></span><b>${'$'+earn.toFixed(2)} / video</b></div>
+    <div class="row"><span>Exposure value<small>1¢ per view on your average of ${Math.round(views).toLocaleString('en-US')} views</small></span><b>${'$'+expo.toFixed(2)} / video</b></div>
+    <div class="row"><span>× ${VIDEOS} videos</span><b>${money(total)}</b></div>`;
+}
+async function lookupRate(handle){
+  const btn=$('rateBtn'), msg=$('rateMsg');
+  btn.disabled=true; btn.textContent='Checking…'; msg.textContent='Pulling your TikTok Shop numbers…';
+  try{
+    const r=await fetch('/creator-rate?handle='+encodeURIComponent(handle)); const d=await r.json();
+    if(!r.ok){ msg.textContent=d.error||'Something went wrong. Try again.'; return; }
+    if(!d.found){ showBlank(); msg.textContent=`We couldn't find @${esc(d.handle)} in TikTok Shop data yet. That's normal for newer sellers. Join the campaign and we'll set your rate with you.`; return; }
+    showRate({name:d.name, avatar:d.avatar, gmv:d.gmvPerVideo, views:d.avgViews, total:d.total});
+    msg.textContent = (d.lowData
+      ? `Based on ${d.productVideos} product videos. That's a small sample, so we'll confirm this rate with you before you start.`
+      : `Based on ${d.productVideos.toLocaleString('en-US')} product videos on TikTok Shop.`) + ` Data as of ${d.asOf}.`;
+    history.replaceState(null,'','?handle='+encodeURIComponent(d.handle)+'#payout');
+  }catch(e){ msg.textContent='Couldn’t reach TikTok Shop data right now. Try again in a minute.'; }
+  finally{ btn.disabled=false; btn.textContent='Check my rate'; }
+}
+$('rateHandle').addEventListener('input',e=>{const v=e.target.value; if(v.startsWith('@')) e.target.value=v.replace(/^@+/,'');});
+$('rateForm').addEventListener('submit',e=>{e.preventDefault(); const h=$('rateHandle').value.trim(); if(h) lookupRate(h);});
+
+const cname=esc(q.get('name')||'').slice(0,40);
+const gmv=parseFloat(q.get('gmv')), views=parseFloat(q.get('views')), fixed=parseFloat(q.get('rate'));
+if (isFinite(fixed) && fixed>0) showRate({name:cname, total:fixed, fixed:true});
+else if (isFinite(gmv) && isFinite(views)) showRate({name:cname, gmv, views, total:VIDEOS*(COMMISSION*gmv+PER_VIEW*views)});
+else showBlank();
+if (q.get('handle')){ $('rateHandle').value=q.get('handle').replace(/^@/,''); lookupRate(q.get('handle')); }
 
 // Crown → Root. y = position on the figure (viewBox units).
 const CHAKRAS = [

@@ -900,6 +900,17 @@ app.get('/spiritual-creative-brief-template', (req, res) => {
   res.sendFile(path.join(PROPOSALS_DIR, 'spiritual-creative-brief-template.html'));
 });
 
+// GET /creator-rate?handle=x — public FastMoss rate lookup for the creative brief.
+// Costs FastMoss credits, so it's cached on disk, capped per day, and rate-limited per IP.
+const creatorRate = require('./creator-rate').createCreatorRate({ dataDir: DATA_DIR, apiKey: process.env.FASTMOSS_API_KEY });
+const creatorRateLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 8, standardHeaders: true, legacyHeaders: false,
+  message: { error: 'Too many lookups. Try again in a few minutes.' } });
+app.get('/creator-rate', creatorRateLimiter, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const { status, body } = await creatorRate.lookup(req.query.handle);
+  res.status(status).json(body);
+});
+
 // GET /onboard — public client onboarding form (v2, offer-aware)
 app.get('/onboard', (req, res) => {
   const host = req.headers['x-forwarded-host'] || req.headers.host || '';
