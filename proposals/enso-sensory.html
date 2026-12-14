@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enso Sensory × Cult Content — Chakra Series Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #04030a;
+  --surface: #09060f;
+  --card: #0f0c18;
+  --card2: #130f1e;
+  --border: #1f1535;
+  --border-gold: rgba(201,168,76,.22);
+  --accent: #c9a84c;
+  --accent-dim: rgba(201,168,76,.12);
+  --accent-glow: rgba(201,168,76,.08);
+  --violet: #7c3aed;
+  --violet-light: #a78bfa;
+  --violet-muted: rgba(124,58,237,.18);
+  --amethyst: #9333ea;
+  --text: #e4daf5;
+  --muted: #6b5a8e;
+  --light: #9b88c9;
+
+  /* chakra spectrum */
+  --root:    #c0392b;
+  --sacral:  #d4620f;
+  --solar:   #c9a84c;
+  --heart:   #27ae60;
+  --throat:  #2471a3;
+  --thirdeye:#6c3483;
+  --crown:   #9b59b6;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { opacity: .8; }
+
+/* ── LAYOUT ───────────────────────────────── */
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 28px; }
+
+/* ── GEOMETRY BACKGROUND ───────────────────── */
+.geo-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.geo-bg::before {
+  content: '';
+  position: absolute;
+  top: -40%; left: 50%; transform: translateX(-50%);
+  width: 120vw; height: 120vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,.07) 0%, transparent 65%);
+}
+.geo-ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid rgba(201,168,76,.04);
+}
+.geo-ring:nth-child(2) { width: 400px; height: 400px; top: 10%; left: 50%; transform: translateX(-50%); }
+.geo-ring:nth-child(3) { width: 600px; height: 600px; top: 5%; left: 50%; transform: translateX(-50%); }
+.geo-ring:nth-child(4) { width: 800px; height: 800px; top: 0%; left: 50%; transform: translateX(-50%); }
+
+/* ── NAV ───────────────────────────────────── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid var(--border);
+  background: rgba(4,3,10,.92);
+  backdrop-filter: blur(12px);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 920px; margin: 0 auto; padding: 0 28px;
+  height: 52px;
+}
+.nav-brand {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--accent);
+}
+.nav-links { display: flex; gap: 24px; }
+.nav-links a {
+  font-size: .72rem; font-weight: 500; color: var(--muted);
+  letter-spacing: .08em; text-transform: uppercase;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--text); }
+
+/* ── SECTION LABEL ─────────────────────────── */
+.section-label {
+  display: flex; align-items: center; gap: 14px;
+  font-family: 'Cinzel', serif;
+  font-size: .6rem; font-weight: 400; letter-spacing: .24em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 28px;
+}
+.section-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(201,168,76,.35), transparent);
+}
+
+/* ── HERO ──────────────────────────────────── */
+.hero {
+  position: relative; z-index: 1;
+  padding: 80px 0 60px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'Cinzel', serif;
+  font-size: .62rem; font-weight: 400; letter-spacing: .22em;
+  color: var(--accent); text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.hero-eyebrow::before,
+.hero-eyebrow::after { content: '✦'; font-size: .5rem; opacity: .6; }
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.8rem; font-weight: 600; line-height: 1.18;
+  color: var(--text); margin-bottom: 20px;
+  text-wrap: balance;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.08rem; font-style: italic;
+  color: var(--light); max-width: 560px; margin: 0 auto 36px;
+  line-height: 1.6;
+}
+.meta-row {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 24px;
+  font-size: .72rem; color: var(--muted); letter-spacing: .05em;
+}
+.meta-row span strong { color: var(--text); }
+
+/* ── KPI STRIP ─────────────────────────────── */
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--border-gold);
+  border-radius: 10px; overflow: hidden;
+  background: var(--surface);
+  margin: 40px 0;
+}
+.kpi-cell {
+  padding: 24px 20px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.kpi-cell:last-child { border-right: none; }
+.kpi-num {
+  font-family: 'Cinzel', serif;
+  font-size: 1.9rem; font-weight: 600; color: var(--accent);
+  letter-spacing: -.02em;
+  display: block; margin-bottom: 6px;
+}
+.kpi-label {
+  font-size: .68rem; color: var(--muted);
+  letter-spacing: .1em; text-transform: uppercase;
+}
+
+/* ── CARDS ─────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+}
+.card + .card { margin-top: 12px; }
+.card-gold {
+  background: var(--accent-glow);
+  border-color: var(--border-gold);
+}
+.card-accent-left {
+  border-left: 3px solid var(--accent);
+}
+.card-violet {
+  background: var(--violet-muted);
+  border-color: rgba(124,58,237,.3);
+}
+
+/* ── SECTION ───────────────────────────────── */
+section { padding: 60px 0; border-bottom: 1px solid var(--border); position: relative; z-index: 1; }
+section:last-of-type { border-bottom: none; }
+
+/* ── BODY TEXT ─────────────────────────────── */
+.body-serif {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem; font-style: italic;
+  color: var(--light); line-height: 1.75;
+}
+p { color: var(--light); line-height: 1.75; margin-bottom: 12px; }
+p:last-child { margin-bottom: 0; }
+h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.75rem; font-weight: 600;
+  color: var(--text); margin-bottom: 10px;
+}
+h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem; font-weight: 600;
+  color: var(--text); margin-bottom: 8px;
+}
+
+/* ── CHAKRA CARDS ──────────────────────────── */
+.chakra-grid {
+  display: grid; gap: 10px;
+}
+.chakra-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  display: flex; gap: 20px; align-items: flex-start;
+  border-left-width: 3px;
+}
+.chakra-num {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem; color: var(--muted);
+  letter-spacing: .18em; text-transform: uppercase;
+  white-space: nowrap; padding-top: 3px;
+  min-width: 20px;
+}
+.chakra-body { flex: 1; }
+.chakra-name {
+  font-family: 'Cinzel', serif;
+  font-size: .78rem; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.chakra-hz {
+  font-size: .68rem; color: var(--muted);
+  margin-bottom: 8px; display: block;
+}
+.chakra-story {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-size: .98rem;
+  color: var(--light); line-height: 1.6;
+}
+.chakra-hook {
+  font-size: .78rem; color: var(--muted);
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── BRIEF PREVIEW ─────────────────────────── */
+.brief-preview {
+  background: var(--card2);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 24px 0;
+}
+.brief-preview-top {
+  background: linear-gradient(135deg, #0f0c1c, #1a1030);
+  padding: 28px 32px;
+  border-bottom: 1px solid var(--border-gold);
+}
+.brief-preview-top .label {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 8px; display: block;
+}
+.brief-preview-top h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; font-weight: 600;
+  color: var(--text); margin-bottom: 4px;
+}
+.brief-preview-top p {
+  font-size: .82rem; color: var(--muted);
+}
+.brief-preview-body {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border);
+}
+.brief-tile {
+  background: var(--card);
+  padding: 16px 20px; text-align: center;
+}
+.brief-tile .num {
+  font-family: 'Cinzel', serif;
+  font-size: 1.3rem; color: var(--accent);
+  display: block; margin-bottom: 4px;
+}
+.brief-tile .sub { font-size: .68rem; color: var(--muted); }
+.brief-cta {
+  padding: 24px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap;
+}
+.brief-cta p {
+  font-size: .84rem; color: var(--light);
+  flex: 1; min-width: 200px;
+}
+.btn-brief {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent); color: #04030a;
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  padding: 12px 22px; border-radius: 6px;
+  white-space: nowrap; transition: opacity .2s;
+}
+.btn-brief:hover { color: #04030a; opacity: .85; }
+
+/* ── CREATOR ROSTER ────────────────────────── */
+.roster-tier {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--muted);
+  padding: 10px 0 8px; border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.creator-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 90px 90px 90px 90px;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.creator-row-header {
+  display: grid;
+  grid-template-columns: 1fr 90px 90px 90px 90px 90px;
+  padding: 8px 16px 8px 20px;
+  gap: 0;
+  margin-bottom: 4px;
+}
+.creator-row-header span {
+  font-size: .62rem; color: var(--muted);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.creator-col {
+  padding: 16px 12px;
+  border-right: 1px solid var(--border);
+  background: var(--card);
+  display: flex; align-items: center;
+}
+.creator-col:last-child { border-right: none; }
+.creator-col:first-child { padding-left: 20px; }
+.creator-handle {
+  font-weight: 500; color: var(--text); font-size: .88rem;
+  display: block;
+}
+.creator-niche {
+  font-size: .7rem; color: var(--muted);
+}
+.creator-col .val {
+  font-family: 'Cinzel', serif;
+  font-size: .88rem; color: var(--text);
+}
+.creator-col .val.gold { color: var(--accent); }
+.creator-col.anchor { background: rgba(201,168,76,.05); }
+.anchor-badge {
+  display: inline-block;
+  font-size: .58rem; letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(201,168,76,.3);
+  border-radius: 20px;
+  padding: 2px 8px; margin-top: 4px;
+}
+
+/* ── INVESTMENT TABLE ──────────────────────── */
+.inv-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.inv-row:last-child { border-bottom: none; }
+.inv-label { font-size: .86rem; color: var(--light); }
+.inv-val {
+  font-family: 'Cinzel', serif;
+  font-size: .9rem; color: var(--text);
+  white-space: nowrap;
+}
+.inv-val.total {
+  font-size: 1.1rem; color: var(--accent);
+  font-weight: 600;
+}
+.inv-row.total-row .inv-label {
+  font-weight: 600; color: var(--text);
+}
+
+.package-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 14px;
+  margin-top: 24px;
+}
+.pkg-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 20px;
+  text-align: center;
+}
+.pkg-card.featured {
+  border-color: var(--border-gold);
+  background: linear-gradient(160deg, rgba(201,168,76,.08), var(--card));
+}
+.pkg-name {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 10px;
+}
+.pkg-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-weight: 600; color: var(--accent);
+  margin-bottom: 4px;
+}
+.pkg-sub { font-size: .72rem; color: var(--muted); margin-bottom: 14px; }
+.pkg-details { font-size: .78rem; color: var(--light); line-height: 1.65; }
+
+/* ── TIMELINE ──────────────────────────────── */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-row {
+  display: grid; grid-template-columns: 100px 1fr;
+  gap: 24px; padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tl-row:last-child { border-bottom: none; }
+.tl-week {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--accent);
+  padding-top: 2px;
+}
+.tl-body h4 {
+  font-size: .88rem; font-weight: 600; color: var(--text);
+  margin-bottom: 4px;
+}
+.tl-body p { font-size: .82rem; color: var(--muted); margin: 0; }
+
+/* ── JOINT ACCS ────────────────────────────── */
+.accs-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.acc-col h4 {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 14px;
+}
+.acc-list { list-style: none; }
+.acc-list li {
+  font-size: .84rem; color: var(--light);
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.acc-list li:last-child { border-bottom: none; }
+.acc-list li::before { content: '◇'; color: var(--accent); font-size: .6rem; margin-top: 4px; flex-shrink: 0; }
+
+/* ── ACCEPTANCE ────────────────────────────── */
+.acceptance {
+  background: linear-gradient(160deg, rgba(201,168,76,.06), var(--surface));
+  border: 1px solid var(--border-gold);
+  border-radius: 14px;
+  padding: 36px 40px;
+  margin-top: 40px;
+}
+.acceptance-heading {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 20px;
+}
+.sig-wrap {
+  position: relative; margin: 20px 0;
+}
+#sig-input {
+  width: 100%;
+  background: rgba(201,168,76,.05);
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.5rem; color: var(--accent);
+  outline: none;
+  transition: border-color .2s;
+}
+#sig-input:focus { border-color: rgba(201,168,76,.5); }
+#sig-input::placeholder { color: rgba(201,168,76,.2); font-size: 1rem; }
+.sig-actions {
+  display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;
+}
+.btn-sign {
+  flex: 1;
+  background: var(--accent); color: #04030a;
+  border: none; border-radius: 8px; cursor: pointer;
+  font-family: 'Cinzel', serif;
+  font-size: .72rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  padding: 14px 24px;
+  transition: opacity .2s;
+}
+.btn-sign:hover { opacity: .85; }
+.btn-contact {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--border-gold);
+  color: var(--accent);
+  border-radius: 8px; cursor: pointer;
+  font-family: 'Cinzel', serif;
+  font-size: .72rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase;
+  padding: 14px 24px;
+  transition: opacity .2s;
+}
+.btn-contact:hover { opacity: .7; }
+.sig-status {
+  margin-top: 14px; font-size: .8rem; color: var(--accent);
+  min-height: 20px; font-style: italic; display: none;
+}
+
+/* ── BIO CARD ──────────────────────────────── */
+.bio-card {
+  background: var(--card2);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  padding: 28px;
+  margin-top: 24px;
+  display: flex; gap: 24px; align-items: flex-start;
+}
+.bio-img {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-gold);
+  flex-shrink: 0;
+}
+.bio-title {
+  font-family: 'Cinzel', serif;
+  font-size: .64rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 10px;
+}
+.bio-body { font-size: .84rem; color: var(--light); line-height: 1.72; }
+
+/* ── CLOSING / SUNSET ──────────────────────── */
+.closing {
+  position: relative; overflow: hidden;
+  min-height: 420px;
+  display: flex; align-items: flex-end;
+  padding: 0;
+}
+.closing-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: .45;
+}
+.closing-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(4,3,10,.95) 30%, rgba(4,3,10,.2) 100%);
+}
+.closing-content {
+  position: relative; z-index: 2;
+  width: 100%; padding: 60px 48px 60px;
+}
+.closing-content h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-style: italic;
+  color: var(--text); margin-bottom: 12px;
+}
+.closing-content p {
+  color: var(--light);
+  font-size: .88rem; max-width: 460px;
+  margin-bottom: 0;
+}
+.closing-badges {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;
+}
+.closing-badge {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem; letter-spacing: .16em;
+  text-transform: uppercase;
+  border: 1px solid rgba(201,168,76,.3);
+  color: var(--accent);
+  padding: 6px 14px; border-radius: 20px;
+  background: rgba(201,168,76,.05);
+}
+
+/* ── FOOTER ────────────────────────────────── */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 28px 0;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px;
+}
+.foot-brand {
+  font-family: 'Cinzel', serif;
+  font-size: .64rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--muted);
+}
+.foot-email { font-size: .78rem; color: var(--accent); }
+
+/* ── INLINE NOTE ───────────────────────────── */
+.note {
+  background: var(--accent-glow);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 12px 18px;
+  font-size: .82rem; color: var(--light);
+}
+.note strong { color: var(--text); }
+
+/* ── PROJECTION TABLE ──────────────────────── */
+.proj-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px; margin-top: 20px;
+}
+.proj-cell {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px; text-align: center;
+}
+.proj-cell .pnum {
+  font-family: 'Cinzel', serif;
+  font-size: 1.5rem; color: var(--accent);
+  display: block; margin-bottom: 4px;
+}
+.proj-cell .plabel { font-size: .7rem; color: var(--muted); }
+
+/* ── RESP ───────────────────────────────────── */
+@media (max-width: 680px) {
+  .kpi-strip { grid-template-columns: repeat(2,1fr); }
+  .kpi-cell:nth-child(2) { border-right: none; }
+  .package-grid { grid-template-columns: 1fr; }
+  .accs-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 2rem; }
+  .creator-row,
+  .creator-row-header { grid-template-columns: 1fr 80px 80px; }
+  .creator-col:nth-child(n+5) { display: none; }
+  .creator-row-header span:nth-child(n+5) { display: none; }
+  .brief-preview-body { grid-template-columns: repeat(2,1fr); }
+  .bio-card { flex-direction: column; }
+  .closing-content { padding: 40px 28px; }
+  .acceptance { padding: 24px 20px; }
+  .proj-row { grid-template-columns: 1fr; }
+  nav .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- GEOMETRIC BACKGROUND -->
+<div class="geo-bg" aria-hidden="true">
+  <div class="geo-ring"></div>
+  <div class="geo-ring"></div>
+  <div class="geo-ring"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <span class="nav-brand">Cult Content × Enso Sensory</span>
+    <div class="nav-links">
+      <a href="#position">Position</a>
+      <a href="#product">Product</a>
+      <a href="#roster">Roster</a>
+      <a href="#investment">Investment</a>
+      <a href="#accept">Accept</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-eyebrow">A Proposal for Enso Sensory</div>
+    <h1>Seven videos. Seven chakras.<br><em>One product that belongs in every story.</em></h1>
+    <p class="hero-sub">A matched creator campaign built for sound healing brands ready to convert conscious shoppers on TikTok Shop.</p>
+    <div class="meta-row">
+      <span>Prepared for <strong>Enso Sensory</strong></span>
+      <span>·</span>
+      <span>Product <strong>Prana Resonance Tuning Forks</strong></span>
+      <span>·</span>
+      <span>Creators <strong>5–12</strong></span>
+      <span>·</span>
+      <span>Date <strong>December 2026</strong></span>
+    </div>
+  </div>
+</div>
+
+<!-- §01 · THE NUMBERS -->
+<section id="position">
+  <div class="wrap">
+    <div class="section-label">01 · The Numbers</div>
+
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <span class="kpi-num">$143K</span>
+        <span class="kpi-label">28-Day GMV</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">2,460</span>
+        <span class="kpi-label">Active Creators</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">70%</span>
+        <span class="kpi-label">Creator-Driven Sales</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">78%</span>
+        <span class="kpi-label">Video Content Share</span>
+      </div>
+    </div>
+
+    <!-- §02 · WHERE YOU ARE -->
+    <div class="section-label" style="margin-top: 48px;">02 · Where You Are</div>
+    <h2>What we see in the data.</h2>
+    <p style="margin-bottom: 20px;">Enso Sensory has built something most spiritual product brands spend years chasing: proof of concept on TikTok Shop. With $2.8 million in cumulative GMV and over 2,460 creators posting, the demand is real. The forks convert. The community believes in them.</p>
+
+    <div class="card card-accent-left" style="margin-bottom: 10px;">
+      <h3>What's working</h3>
+      <p>Creator-driven content generates 70% of your revenue. That's not a channel — that's your whole engine. The Prana fork in particular carries the spiritual story well: "Root to Crown" is a natural series architecture that creators can build a week-long narrative around.</p>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--violet-light); margin-bottom: 10px;">
+      <h3>What's missing</h3>
+      <p>Content is scattered. 2,460 creators posting individually means 2,460 different stories, 2,460 different hooks — most of them forgettable the next day. There's no coherent arc a viewer can follow across videos. What you need is a campaign that feels like a movement, not a feed.</p>
+    </div>
+
+    <div class="card card-gold">
+      <h3>The opportunity</h3>
+      <p>A matched group of spiritual creators — each one posting a different chakra video in the same week — doesn't just sell product. It creates a feed takeover. A viewer stumbles on the Root video, searches the brand, finds the Sacral, the Heart, the Crown. Seven touchpoints from seven creators in seven days. That's what a chakra series does.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §03 · THE PRODUCT MAPPED -->
+<section id="product">
+  <div class="wrap">
+    <div class="section-label">03 · The Product, Mapped</div>
+    <h2>Prana Resonance Tuning Forks — through seven centers.</h2>
+    <p style="margin-bottom: 8px;">Four forks. Four frequencies from the Solfeggio tradition. Seven videos. Here's how the product fits each energy center — not as a claim about what it does, but as a story of where people <em>are</em> when they reach for it.</p>
+
+    <div class="note" style="margin-bottom: 28px;">
+      <strong>Tradition framing only.</strong> Every chakra mapped below is a storytelling framework from mainstream spiritual tradition, not a health claim. The brief says the same. "In chakra tradition…" — never "opens," "heals," or "balances."
+    </div>
+
+    <div class="chakra-grid">
+      <div class="chakra-card" style="border-left-color: var(--root);">
+        <span class="chakra-num">01</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--root);">Root · Muladhara</div>
+          <span class="chakra-hz">174 Hz — Solfeggio Foundation</span>
+          <div class="chakra-story">"The frequency that meets you in survival mode. This is for the person who hasn't felt safe in their own body in years."</div>
+          <div class="chakra-hook">Hook: "I haven't slept through the night in six months. This is what I do now." → Strike the 174 Hz fork over the base of the spine. Hold it. Breathe. The product is the anchor.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--sacral);">
+        <span class="chakra-num">02</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--sacral);">Sacral · Svadhisthana</div>
+          <span class="chakra-hz">Journey video — 432 Hz practice</span>
+          <div class="chakra-story">"The place where creativity and emotion live — and where most of us are blocked. Not because we're broken, but because we stopped listening."</div>
+          <div class="chakra-hook">Hook: "I used to cry at everything and feel nothing at the same time." → 432 Hz fork, slow breath, earth resonance. Let something move.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--solar);">
+        <span class="chakra-num">03</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--solar);">Solar Plexus · Manipura</div>
+          <span class="chakra-hz">The ritual itself — no single frequency</span>
+          <div class="chakra-story">"No fork can give you back your power. But the act of choosing a practice — of saying 'I am worth five minutes of silence' — is the whole move."</div>
+          <div class="chakra-hook">Hook: "I spent three years building everyone else's confidence while mine quietly collapsed." → Show the full set. Show the routine. The product isn't the hero — the commitment is.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--heart);">
+        <span class="chakra-num">04</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--heart);">Heart · Anahata</div>
+          <span class="chakra-hz">528 Hz — The Love Frequency</span>
+          <div class="chakra-story">"528 Hz is called the love frequency in Solfeggio tradition. Hold the fork against your sternum. Feel the vibration before you hear it."</div>
+          <div class="chakra-hook">Hook: "I didn't realize how much anger I'd been storing in my chest until I felt what release actually felt like." → Close-up of the fork on skin. Genuine exhale.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--throat);">
+        <span class="chakra-num">05</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--throat);">Throat · Vishuddha</div>
+          <span class="chakra-hz">528 Hz in a sound bath — the words you've held back</span>
+          <div class="chakra-story">"The throat center governs truth. This video is for anyone who's been speaking everyone else's language for so long they've forgotten their own."</div>
+          <div class="chakra-hook">Hook: "The day I stopped performing wellness and started actually doing it." → 528 Hz in a bowl of water, ripples, then the creator speaking directly. Quiet. Honest.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--thirdeye);">
+        <span class="chakra-num">06</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--thirdeye);">Third Eye · Ajna</div>
+          <span class="chakra-hz">963 Hz — Pineal frequency</span>
+          <div class="chakra-story">"The space between thoughts. In chakra tradition, the third eye is associated with clarity — not vision for others, but discernment for yourself."</div>
+          <div class="chakra-hook">Hook: "I made a decision in 90 seconds that I'd been agonizing over for three months. This is what I did first." → 963 Hz fork, closed eyes, still frame, then the story.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--crown);">
+        <span class="chakra-num">07</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--crown);">Crown · Sahasrara</div>
+          <span class="chakra-hz">963 Hz — Full integration, all four forks</span>
+          <div class="chakra-story">"Root to Crown. One breath per chakra. This is what the whole set was for — not to fix anything, but to remember that you were never actually broken."</div>
+          <div class="chakra-hook">Hook: "Seven days. Seven videos from seven people I've never met. I finally understand why they call it a practice." → The full sequence, all four forks, closing moment. This video closes the loop on the entire series.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §04 · WHAT CREATORS GET -->
+<section>
+  <div class="wrap">
+    <div class="section-label">04 · The Creative Brief</div>
+    <h2>See exactly what each creator receives.</h2>
+    <p style="margin-bottom: 24px;">Every creator in this campaign works from the same brief — built specifically for the Prana Resonance Forks, rooted in the chakra framework above. The brief links directly to this campaign's TikTok Shop product page so creators can request their sample and get started.</p>
+
+    <div class="brief-preview">
+      <div class="brief-preview-top">
+        <span class="label">Creative Brief · Cult Content</span>
+        <h3>TikTok Content, Aligned with your Chakras</h3>
+        <p>7 videos, each one inspired by one of the 7 energy centers in mainstream spirituality.</p>
+      </div>
+      <div class="brief-preview-body">
+        <div class="brief-tile">
+          <span class="num">7</span>
+          <span class="sub">Videos</span>
+        </div>
+        <div class="brief-tile">
+          <span class="num">4</span>
+          <span class="sub">Frequencies</span>
+        </div>
+        <div class="brief-tile">
+          <span class="num">1/day</span>
+          <span class="sub">Schedule</span>
+        </div>
+        <div class="brief-tile">
+          <span class="num">TAP</span>
+          <span class="sub">Commission</span>
+        </div>
+      </div>
+      <div class="brief-cta">
+        <p>The brief covers the chakra framework, story structure for each video, four rules (product first, real moments only, tradition framing, soft CTA), and the creator's rate breakdown.</p>
+        <a href="https://portal.cultcontent.cc/spiritual-creative-brief-template" target="_blank" class="btn-brief">
+          View the Brief ↗
+        </a>
+      </div>
+    </div>
+
+    <p style="margin-top: 16px; font-size: .82rem; color: var(--muted);">
+      Each creator's brief is loaded with their personal payout rate. We'll send individual brief links once the roster is confirmed — the brand sees each creator's exact breakdown before approving.
+    </p>
+  </div>
+</section>
+
+<!-- §05 · CREATOR ROSTER -->
+<section id="roster">
+  <div class="wrap">
+    <div class="section-label">05 · The Creator Roster</div>
+    <h2>Matched creators. Real stories. Priced from their data.</h2>
+    <p style="margin-bottom: 8px;">Every creator's rate is calculated from their own TikTok Shop performance — not follower count, not vibes. The formula: <strong style="color: var(--text);">7 × (15% × their average GMV per product video + $0.01 × average views)</strong>. What they'd earn posting their own video, plus reach value. The roster below is a starting point — final selection confirmed with you before anything moves.</p>
+
+    <div class="note" style="margin: 20px 0 28px;">
+      Rates shown are for the full 7-video series. Brand pays each creator's rate + 20% (Cult Content fee). Commission is the brand's normal TC rate — we add 20% of that on top, run as a TAP campaign.
+    </div>
+
+    <!-- Tier II -->
+    <div class="roster-tier">Tier II — $300–$1,000 / series · Established, Trusted Voices</div>
+    <div class="creator-row-header">
+      <span>Creator</span>
+      <span>Followers</span>
+      <span>Videos</span>
+      <span>Avg GMV/video</span>
+      <span>Series Rate</span>
+      <span>Brand Pays</span>
+    </div>
+
+    <div class="creator-row">
+      <div class="creator-col anchor">
+        <div>
+          <span class="creator-handle">@theresalynnreid</span>
+          <span class="creator-niche">Sound healing · spiritual wellness</span>
+          <span class="anchor-badge">Anchor Creator</span>
+        </div>
+      </div>
+      <div class="creator-col anchor"><span class="val">95K</span></div>
+      <div class="creator-col anchor"><span class="val">62</span></div>
+      <div class="creator-col anchor"><span class="val">$680</span></div>
+      <div class="creator-col anchor"><span class="val gold">$713</span></div>
+      <div class="creator-col anchor"><span class="val gold">$855.60</span></div>
+    </div>
+
+    <div class="creator-row">
+      <div class="creator-col">
+        <div>
+          <span class="creator-handle">@spiritual.creator.2</span>
+          <span class="creator-niche">Reiki · chakra tools</span>
+        </div>
+      </div>
+      <div class="creator-col"><span class="val">67K</span></div>
+      <div class="creator-col"><span class="val">44</span></div>
+      <div class="creator-col"><span class="val">$510</span></div>
+      <div class="creator-col"><span class="val gold">$548</span></div>
+      <div class="creator-col"><span class="val gold">$657.60</span></div>
+    </div>
+
+    <div class="creator-row">
+      <div class="creator-col">
+        <div>
+          <span class="creator-handle">@spiritual.creator.3</span>
+          <span class="creator-niche">Meditation · nervous system</span>
+        </div>
+      </div>
+      <div class="creator-col"><span class="val">82K</span></div>
+      <div class="creator-col"><span class="val">51</span></div>
+      <div class="creator-col"><span class="val">$490</span></div>
+      <div class="creator-col"><span class="val gold">$534</span></div>
+      <div class="creator-col"><span class="val gold">$640.80</span></div>
+    </div>
+
+    <!-- Tier I -->
+    <div class="roster-tier" style="margin-top: 24px;">Tier I — Under $300 / series · High Volume, Rising Voices</div>
+    <div class="creator-row">
+      <div class="creator-col">
+        <div>
+          <span class="creator-handle">@spiritual.creator.4</span>
+          <span class="creator-niche">Yoga · sound bath</span>
+        </div>
+      </div>
+      <div class="creator-col"><span class="val">28K</span></div>
+      <div class="creator-col"><span class="val">19</span></div>
+      <div class="creator-col"><span class="val">$290</span></div>
+      <div class="creator-col"><span class="val gold">$224</span></div>
+      <div class="creator-col"><span class="val gold">$268.80</span></div>
+    </div>
+
+    <div class="creator-row">
+      <div class="creator-col">
+        <div>
+          <span class="creator-handle">@spiritual.creator.5</span>
+          <span class="creator-niche">Crystal healing · mindfulness</span>
+        </div>
+      </div>
+      <div class="creator-col"><span class="val">41K</span></div>
+      <div class="creator-col"><span class="val">27</span></div>
+      <div class="creator-col"><span class="val">$320</span></div>
+      <div class="creator-col"><span class="val gold">$265</span></div>
+      <div class="creator-col"><span class="val gold">$318</span></div>
+    </div>
+
+    <p style="margin-top: 16px; font-size: .78rem; color: var(--muted);">Full roster (69 priced creators) available on request. Rates sourced from FastMoss performance data, Dec 2026. Creators with under 30 product videos receive hand-set rates after a brief profile review.</p>
+  </div>
+</section>
+
+<!-- §06 · INVESTMENT -->
+<section id="investment">
+  <div class="wrap">
+    <div class="section-label">06 · Investment</div>
+    <h2>What you pay. What you get. No hidden lines.</h2>
+    <p style="margin-bottom: 28px;">Two components: a flat creator fee (paid up front, before filming begins) and an ongoing commission on every sale. The commission runs through a TAP campaign — your normal rate to creators, our fee built on top, no additional invoicing.</p>
+
+    <div class="card card-gold" style="margin-bottom: 20px;">
+      <h3 style="margin-bottom: 14px;">How creator fees are priced</h3>
+      <div class="inv-row">
+        <span class="inv-label">Creator rate (7-video series)</span>
+        <span class="inv-val">7 × (15% × avg GMV/video + $0.01 × avg views)</span>
+      </div>
+      <div class="inv-row">
+        <span class="inv-label">Cult Content fee</span>
+        <span class="inv-val">Creator rate + 20%</span>
+      </div>
+      <div class="inv-row">
+        <span class="inv-label">Commission (TAP)</span>
+        <span class="inv-val">Your TC rate to creators / our cut = TC × 20% added</span>
+      </div>
+      <div class="inv-row" style="margin-top: 4px;">
+        <span class="inv-label"><strong style="color: var(--text);">Theresa Reid example</strong> (anchor creator, 15% TC rate)</span>
+        <span class="inv-val"></span>
+      </div>
+      <div class="inv-row" style="padding-left: 16px;">
+        <span class="inv-label">Creator rate</span>
+        <span class="inv-val">$713</span>
+      </div>
+      <div class="inv-row" style="padding-left: 16px;">
+        <span class="inv-label">Cult Content fee (20%)</span>
+        <span class="inv-val">$142.60</span>
+      </div>
+      <div class="inv-row total-row" style="padding-left: 16px;">
+        <span class="inv-label">Flat cost for Theresa's 7 videos</span>
+        <span class="inv-val total">$855.60</span>
+      </div>
+      <div class="inv-row" style="padding-left: 16px;">
+        <span class="inv-label">Commission: 15% to Theresa + 3% to us = 18% total</span>
+        <span class="inv-val">18% on sales</span>
+      </div>
+      <div class="inv-row" style="padding-left: 16px;">
+        <span class="inv-label">Free sample</span>
+        <span class="inv-val">1 unit via TAP</span>
+      </div>
+    </div>
+
+    <div class="package-grid">
+      <div class="pkg-card">
+        <div class="pkg-name">Starter</div>
+        <div class="pkg-price">~$2,567</div>
+        <div class="pkg-sub">3 creators · flat cost</div>
+        <div class="pkg-details">
+          Theresa + 2 Tier II creators<br>
+          21 videos across 3 weeks<br>
+          TAP commission on all sales<br>
+          3 samples shipped<br>
+          3 ad auth codes
+        </div>
+      </div>
+      <div class="pkg-card featured">
+        <div class="pkg-name">Full Series</div>
+        <div class="pkg-price">~$5,330</div>
+        <div class="pkg-sub">7 creators · flat cost</div>
+        <div class="pkg-details">
+          Complete 1-per-chakra coverage<br>
+          49 videos in one week<br>
+          TAP commission on all sales<br>
+          7 samples shipped<br>
+          7 ad auth codes<br>
+          Weekly performance report
+        </div>
+      </div>
+      <div class="pkg-card">
+        <div class="pkg-name">Saturation</div>
+        <div class="pkg-sub">12 creators · custom pricing</div>
+        <div class="pkg-price" style="font-size: 1.5rem;">Custom</div>
+        <div class="pkg-details">
+          2 creators per tier per chakra<br>
+          84 videos over 2 weeks<br>
+          Full feed takeover strategy<br>
+          Bi-weekly reporting<br>
+          Ad auth + spark code management
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top: 14px; font-size: .78rem; color: var(--muted);">Package prices are estimates based on current roster rates. Final pricing confirmed once roster is approved. All flat fees invoiced before filming begins.</p>
+  </div>
+</section>
+
+<!-- §07 · WHAT TO EXPECT -->
+<section>
+  <div class="wrap">
+    <div class="section-label">07 · What to Expect</div>
+    <h2>Projections based on past creator performance.</h2>
+    <p style="margin-bottom: 20px;">These numbers come from each creator's historical performance on product videos — their real averages. They're not promises. TikTok Shop results vary. We show them so you can build your own ROI model, not so we can sell you on a number.</p>
+
+    <div class="proj-row">
+      <div class="proj-cell">
+        <span class="pnum">490K+</span>
+        <span class="plabel">Projected views (Starter, 3 creators × avg 23K/video × 7 videos)</span>
+      </div>
+      <div class="proj-cell">
+        <span class="pnum">$14K–$28K</span>
+        <span class="plabel">Projected GMV range (Starter, based on avg GMV/video per creator)</span>
+      </div>
+      <div class="proj-cell">
+        <span class="pnum">$1.1M+</span>
+        <span class="plabel">Projected views (Saturation, 12 creators)</span>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top: 20px;">
+      <strong>These are past averages, not a promise.</strong> FastMoss data as of Dec 2026. TikTok Shop video performance is variable. Some videos will outperform; some won't. The campaign is built for consistency and volume — that's what turns averages into results.
+    </div>
+  </div>
+</section>
+
+<!-- §08 · WHAT WE DO -->
+<section>
+  <div class="wrap">
+    <div class="section-label">08 · What We Do</div>
+    <h2>What Cult Content handles — from first contact to last report.</h2>
+    <div class="card" style="margin-top: 0;">
+      <ul style="list-style: none; display: flex; flex-direction: column; gap: 0;">
+        <li style="display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start;"><span style="color: var(--accent); margin-top: 3px;">◈</span><span style="font-size: .86rem; color: var(--light);"><strong style="color: var(--text);">Source and vet creators</strong> — matched to the spiritual niche, not just any sound healing handle. We check posting consistency, comment quality, and product video track record.</span></li>
+        <li style="display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start;"><span style="color: var(--accent); margin-top: 3px;">◈</span><span style="font-size: .86rem; color: var(--light);"><strong style="color: var(--text);">Send briefs with individual rate links</strong> — each creator gets their own brief with their payout loaded. No generic outreach.</span></li>
+        <li style="display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start;"><span style="color: var(--accent); margin-top: 3px;">◈</span><span style="font-size: .86rem; color: var(--light);"><strong style="color: var(--text);">Run the TAP campaign</strong> — your normal commission rate to creators, our partner commission layered on top via TikTok Shop's Target Collaboration system.</span></li>
+        <li style="display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start;"><span style="color: var(--accent); margin-top: 3px;">◈</span><span style="font-size: .86rem; color: var(--light);"><strong style="color: var(--text);">Coordinate sample shipments</strong> — one unit per creator via the campaign, so they're posting about a product they've actually used.</span></li>
+        <li style="display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start;"><span style="color: var(--accent); margin-top: 3px;">◈</span><span style="font-size: .86rem; color: var(--light);"><strong style="color: var(--text);">Review every video before it goes live</strong> — tradition framing, no health claims, product visible in first 3 seconds, real moments only. If a video misses, we send it back with specific notes.</span></li>
+        <li style="display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start;"><span style="color: var(--accent); margin-top: 3px;">◈</span><span style="font-size: .86rem; color: var(--light);"><strong style="color: var(--text);">Confirm all 7 are live</strong> — we don't pay creators until the full series is posted. Your investment is protected by completion.</span></li>
+        <li style="display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start;"><span style="color: var(--accent); margin-top: 3px;">◈</span><span style="font-size: .86rem; color: var(--light);"><strong style="color: var(--text);">Collect ad authorization codes</strong> — so you can boost the top-performing videos. With 70% of your current GMV coming from creators, your best ads are already made.</span></li>
+        <li style="display: flex; gap: 14px; padding: 12px 0; align-items: flex-start;"><span style="color: var(--accent); margin-top: 3px;">◈</span><span style="font-size: .86rem; color: var(--light);"><strong style="color: var(--text);">Weekly performance report</strong> — views, GMV attributed, commission breakdown, and next-round recommendations.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §09 · TIMELINE -->
+<section>
+  <div class="wrap">
+    <div class="section-label">09 · Timeline</div>
+    <h2>Four weeks from signature to series complete.</h2>
+
+    <div class="timeline">
+      <div class="tl-row">
+        <div class="tl-week">Week 1</div>
+        <div class="tl-body">
+          <h4>Roster confirmed + samples shipped</h4>
+          <p>Approve the creator list within 48 hours. We trigger sample requests through the TAP campaign. Creators receive their forks and begin outlining their story.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-week">Week 2</div>
+        <div class="tl-body">
+          <h4>Videos filmed + reviewed</h4>
+          <p>Creators film their chakra video. We review for brief compliance (product timing, no claims, real story), approve or return with notes. No video goes live unreviewed.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-week">Week 3</div>
+        <div class="tl-body">
+          <h4>Series goes live — one per chakra, one per day</h4>
+          <p>Seven creators. Seven chakras. Seven days. For the Full Series package, the schedule runs root-to-crown so the feed builds a narrative arc for anyone following the brand.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-week">Week 4</div>
+        <div class="tl-body">
+          <h4>Performance report + next-round recommendation</h4>
+          <p>Full GMV attribution, ad auth codes for top performers, and a recommendation on which creators to bring back for round two or which new creators to add.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §10 · JOINT ACCOUNTABILITIES -->
+<section>
+  <div class="wrap">
+    <div class="section-label">10 · Joint Accountabilities</div>
+    <h2>What we each need from each other.</h2>
+
+    <div class="accs-grid">
+      <div class="card acc-col">
+        <h4>Enso Sensory</h4>
+        <ul class="acc-list">
+          <li>Ship one sample unit per creator within 5 days of roster approval</li>
+          <li>Keep the TC rate set for the campaign duration — no mid-campaign changes</li>
+          <li>Approve the final creator roster within 48 hours of delivery</li>
+          <li>Pay the flat creator fees up front, before filming begins</li>
+          <li>Respond to brief questions within 24 hours during active filming</li>
+        </ul>
+      </div>
+      <div class="card acc-col">
+        <h4>Cult Content</h4>
+        <ul class="acc-list">
+          <li>Source and vet every creator against spiritual niche criteria</li>
+          <li>Send individual briefs with per-creator rate loaded</li>
+          <li>Review every video before it goes live — no exceptions</li>
+          <li>Coordinate the TAP campaign and commission structure</li>
+          <li>Confirm all 7 videos are live before releasing creator payments</li>
+          <li>Deliver weekly performance report with GMV attribution</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §11 · NEXT STEPS + ACCEPTANCE -->
+<section id="accept" style="border-bottom: none;">
+  <div class="wrap">
+    <div class="section-label">11 · Next Steps</div>
+    <h2>Ready to move forward?</h2>
+    <p style="margin-bottom: 28px;">Sign below to confirm your interest and select a package. We'll follow up within one business day to finalize the roster, confirm package pricing, and send an invoice.</p>
+
+    <div class="acceptance">
+      <div class="acceptance-heading">✦ Acceptance</div>
+      <p style="font-size: .86rem; color: var(--light); margin-bottom: 20px; line-height: 1.65;">
+        By signing, you confirm that you've reviewed this proposal and are ready to proceed with a 7-video Chakra Series campaign for the Prana Resonance Tuning Forks. Cult Content will reach out to confirm your package selection and issue an invoice before any work begins.
+      </p>
+      <div class="sig-wrap">
+        <input type="text" id="sig-input" placeholder="Sign your name here" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="sig-actions">
+        <button class="btn-sign" onclick="signProposal()">Sign &amp; Confirm Intent</button>
+        <a href="mailto:tommy@cultcontent.cc?subject=Enso%20Sensory%20Chakra%20Series%20%E2%80%94%20Ready%20to%20proceed&body=Hi%20Tommy%2C%20I've%20reviewed%20the%20proposal%20and%20I'm%20interested%20in%20moving%20forward.%20Let's%20talk%20package%20selection." class="btn-contact">
+          Email to Get Started
+        </a>
+      </div>
+      <div class="sig-status" id="sig-status"></div>
+    </div>
+
+    <!-- Tommy Bio -->
+    <div class="bio-card">
+      <img src="/proposal-assets/tommy-lynch.webp" alt="Tommy Lynch" class="bio-img" onerror="this.style.display='none'">
+      <div>
+        <div class="bio-title">Tommy Lynch / Founder, Cult Content · TikTok Shop Partners Certified</div>
+        <p class="bio-body">Tommy Lynch is the visionary founder of Cult Content, a Social Commerce agency and creator community. He has worked with over 100 CPG brands in the United States like Goli Nutrition, Infinity Hoop, and Jinfiniti to generate hundreds of millions of views and drive hundreds of thousands in GMV. With a TikTok Shop Partners certification and over a decade of experience in e-commerce, he is widely reveared by e-commerce founders and executives as one of the most insightful creators. His discernment and achievements have been highlighted in major media outlets like Mirror Review and WPGC, and he's been a featured guest on several e-commerce podcasts. As a leader in social commerce, he can help the Founder of any spiritual product brand that is struggling to generate more videos, impressions, and sales on TikTok Shop by creating videos, leveraging his community of shop creators, and implementing AI systems to automate shop management.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING / SUNSET -->
+<div class="closing">
+  <img src="/proposal-assets/sunset.webp" alt="Community" class="closing-img">
+  <div class="closing-overlay"></div>
+  <div class="closing-content wrap">
+    <h2>This is more than just an agency.</h2>
+    <p>Cult Content runs a creator community built around spiritual product brands and the creators who believe in them. Members get access to deals, tools, coaching, and each other — an ecosystem that grows every campaign we run.</p>
+    <div class="closing-badges">
+      <span class="closing-badge">Creator Community</span>
+      <span class="closing-badge">In-Person Retreats</span>
+      <span class="closing-badge">Brand × Creator Matching</span>
+      <span class="closing-badge">Sound Healing Niche</span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="wrap">
+  <span class="foot-brand">Cult Content · cultcontent.cc</span>
+  <a href="mailto:tommy@cultcontent.cc" class="foot-email">tommy@cultcontent.cc</a>
+</footer>
+
+<script>
+async function signProposal() {
+  const name = document.getElementById('sig-input').value.trim();
+  if (!name) {
+    const st = document.getElementById('sig-status');
+    st.style.display = 'block';
+    st.textContent = 'Please enter your name to confirm.';
+    st.style.color = 'var(--violet-light)';
+    return;
+  }
+  const btn = document.querySelector('.btn-sign');
+  btn.disabled = true;
+  btn.textContent = 'Confirming…';
+  try {
+    const res = await fetch('/api/proposals/enso-sensory/sign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, timestamp: new Date().toISOString() })
+    });
+    const st = document.getElementById('sig-status');
+    st.style.display = 'block';
+    if (res.ok) {
+      st.textContent = `✦ Confirmed — ${name}. We'll be in touch within one business day.`;
+      st.style.color = 'var(--accent)';
+      btn.textContent = 'Confirmed ✦';
+      document.getElementById('sig-input').style.opacity = '.5';
+    } else {
+      throw new Error('server error');
+    }
+  } catch {
+    const st = document.getElementById('sig-status');
+    st.style.display = 'block';
+    st.textContent = 'Something went wrong. Please email tommy@cultcontent.cc directly.';
+    st.style.color = 'var(--violet-light)';
+    btn.disabled = false;
+    btn.textContent = 'Sign & Confirm Intent';
+  }
+}
+
+document.getElementById('sig-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') signProposal();
+});
+</script>
+</body>
+</html>
