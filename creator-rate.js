@@ -16,11 +16,12 @@ const VIDEOS = 7;
 const LOW_DATA_VIDEOS = 30;  // under this many product videos, rate gets a manual check
 const CACHE_DAYS = 14;       // found creators
 const MISS_CACHE_DAYS = 2;   // handles FastMoss doesn't track
+const ALERT_AT = [50, 25, 10, 0]; // Lark alert when remaining FastMoss credits drop to or below each of these
 const DAILY_CAP = parseInt(process.env.CREATOR_RATE_DAILY_CAP || '25', 10); // new FastMoss lookups per day
 
-function createCreatorRate({ dataDir, apiKey }) {
+function createCreatorRate({ dataDir, apiKey, alert }) {
   const cacheFile = path.join(dataDir, 'creator-rate-cache.json');
-  let store = { cache: {}, day: '', used: 0 };
+  let store = { cache: {}, day: '', used: 0, credits: null, alerted: [] };
   try { store = { ...store, ...JSON.parse(fs.readFileSync(cacheFile, 'utf8')) }; } catch (_) {}
   const save = () => { try { fs.writeFileSync(cacheFile, JSON.stringify(store)); } catch (e) { console.error('[creator-rate] cache write failed', e.message); } };
   const inflight = new Map();
@@ -37,9 +38,26 @@ function createCreatorRate({ dataDir, apiKey }) {
   }
   async function tool(name, args, session) {
     const { body } = await rpc('tools/call', { name, arguments: args }, session);
+    const charge = body.result && body.result._meta && body.result._meta.charge;
+    if (charge && typeof charge.remaining_credits === 'number') checkCredits(charge.remaining_credits);
     const c = body.result && body.result.content && body.result.content[0];
     if (body.result && body.result.isError) throw new Error('FastMoss: ' + (c ? c.text : 'tool error'));
     return c ? JSON.parse(c.text) : null;
+  }
+
+  // Alert once per threshold as credits fall; re-arm after a top-up.
+  function checkCredits(left) {
+    store.credits = left;
+    store.alerted = (store.alerted || []).filter(t => left <= t);
+    const hit = ALERT_AT.filter(t => left <= t && !store.alerted.includes(t));
+    if (!hit.length) return;
+    store.alerted.push(...hit);
+    save();
+    const perLookup = Math.floor(left / 3);
+    const text = left <= 0
+      ? '🔴 FastMoss credits are used up. The creator rate lookup on the creative brief is down until you top up: https://www.fastmoss.com'
+      : `🟠 FastMoss credits are low: ${left} left (about ${perLookup} new creator lookups on the creative brief). Top up at https://www.fastmoss.com`;
+    if (alert) Promise.resolve(alert(text)).catch(e => console.error('[creator-rate] alert failed', e.message));
   }
 
   async function fetchCreator(handle) {

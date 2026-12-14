@@ -902,7 +902,18 @@ app.get('/spiritual-creative-brief-template', (req, res) => {
 
 // GET /creator-rate?handle=x — public FastMoss rate lookup for the creative brief.
 // Costs FastMoss credits, so it's cached on disk, capped per day, and rate-limited per IP.
-const creatorRate = require('./creator-rate').createCreatorRate({ dataDir: DATA_DIR, apiKey: process.env.FASTMOSS_API_KEY || process.env.fastmoss_api_key });
+const creatorRate = require('./creator-rate').createCreatorRate({ dataDir: DATA_DIR, apiKey: process.env.FASTMOSS_API_KEY || process.env.fastmoss_api_key,
+  alert: async (text) => {   // low-credit warning → Lark alerts chat
+    const token = await getLarkTenantToken();
+    const chatId = process.env.LARK_ALERT_CHAT_ID || 'oc_e7fa4126968dc76eaeca1d815e706e46';
+    if (!token) throw new Error('no Lark token');
+    const r = await fetch('https://open.larksuite.com/open-apis/im/v1/messages?receive_id_type=chat_id', {
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ receive_id: chatId, msg_type: 'text', content: JSON.stringify({ text }) }),
+    });
+    const j = await r.json();
+    if (j.code !== 0) throw new Error('Lark ' + j.code + ' ' + j.msg);
+  } });
 const creatorRateLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 8, standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many lookups. Try again in a few minutes.' } });
 app.get('/creator-rate', creatorRateLimiter, async (req, res) => {
