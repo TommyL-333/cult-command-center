@@ -132,24 +132,41 @@ main,header,footer{position:relative;z-index:1}
 .ex:hover{background:color-mix(in srgb,var(--sc) 24%,transparent);transform:translateY(-1px)}
 .ex svg{width:14px;height:14px;fill:currentColor}
 
-/* product */
-.product{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;margin-top:44px;align-items:start}
+/* product: light band in the brand's own palette (kraft, forest green, cream) */
+.pband{background:#f3eee4;color:#1f2a22;position:relative;z-index:1;border-top:1px solid #e2d8c6;border-bottom:1px solid #e2d8c6}
+.pband .section{padding-top:96px;padding-bottom:96px}
+.pband .kicker{color:#2f4a3a}
+.pband h2{color:#1f2a22}
+.pband .lead,.pband p{color:#4a5048}
+.phero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.pimg{background:#fff;border-radius:22px;padding:18px;box-shadow:0 30px 60px -30px rgba(47,74,58,.45),0 0 0 1px #e2d8c6}
+.pimg img{display:block;width:100%;height:auto;border-radius:14px}
+.pbrand{display:inline-flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:#2f4a3a;margin-bottom:10px}
+.pbrand i{width:8px;height:8px;border-radius:50%;background:#2f4a3a}
+.pprice{display:flex;align-items:baseline;gap:14px;margin:6px 0 18px}
+.pprice b{font-family:'Cormorant Garamond',serif;font-size:2.6rem;font-weight:600;color:#1f2a22;line-height:1}
+.pprice span{font-size:.85rem;color:#7a6a52}
+.pbtn{display:inline-flex;align-items:center;gap:10px;background:#1f2a22;color:#f3eee4;text-decoration:none;font-weight:800;font-size:.82rem;
+  letter-spacing:.06em;text-transform:uppercase;padding:15px 26px;border-radius:40px;margin:8px 0 26px;transition:transform .2s,background .2s}
+.pbtn:hover{background:#2f4a3a;transform:translateY(-1px)}
+.pbtn svg{width:16px;height:16px;fill:currentColor}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#fff;border:1px solid #e2d8c6;border-radius:14px;padding:14px}
+.stat b{display:block;font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:600;line-height:1;color:#2f4a3a}
+.stat span{display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#7a6a52;font-weight:700;margin-top:6px}
+.source{font-size:.74rem;color:#7a6a52 !important;margin-top:12px}
+.source a{color:#2f4a3a}
+.fsplit{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;margin-top:72px;padding-top:56px;border-top:1px solid #e2d8c6;align-items:center}
+.fsplit h3{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;line-height:1.1;margin-bottom:12px;color:#1f2a22}
 .forks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.fork{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 10px 16px;text-align:center;position:relative;overflow:hidden}
-.fork::before{content:'';position:absolute;inset:auto 0 0 0;height:3px;background:var(--fc)}
-.fork svg{width:34px;height:74px;display:block;margin:0 auto 10px;stroke:var(--fc);fill:none;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--fc))}
-.fork .hz{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:600;line-height:1}
-.fork .hz small{font-family:Inter,sans-serif;font-size:.62rem;color:var(--muted);margin-left:2px}
-.fork .ctr{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--fc);margin-top:6px}
-.fork .use{font-size:.72rem;color:var(--muted);margin-top:4px}
-.ptext p{color:var(--light);font-size:.95rem;margin-bottom:14px}
-.ptext p b{color:var(--text)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
-.stat b{display:block;font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:600;line-height:1;color:var(--gold)}
-.stat span{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:6px}
-.source{font-size:.72rem;color:var(--muted);margin-top:12px}
-.source a{color:var(--muted)}
+.fork{background:#fff;border:1px solid #e2d8c6;border-radius:16px;padding:18px 10px 16px;text-align:center;position:relative;overflow:hidden}
+.fork::before{content:'';position:absolute;inset:auto 0 0 0;height:4px;background:var(--fc)}
+.fork svg{width:34px;height:74px;display:block;margin:0 auto 10px;stroke:#9aa1a6;fill:none;stroke-width:3;stroke-linecap:round}
+.fork .lbl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#1f2a22}
+.fork .hz{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;line-height:1.1;color:#1f2a22}
+.fork .hz small{font-family:Inter,sans-serif;font-size:.62rem;color:#7a6a52;margin-left:2px}
+.fork .use{font-size:.72rem;color:#7a6a52;margin-top:6px;line-height:1.35}
+.fork .use b{color:var(--fc);filter:brightness(.8)}
 .fork-tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--sc);margin-left:10px;opacity:.9}
 
 /* payout */
@@ -184,7 +201,7 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
   .hero,.section,.cta{padding-left:22px;padding-right:22px}
   .frames{grid-template-columns:1fr}
   .terms{grid-template-columns:1fr 1fr}
-  .product{grid-template-columns:1fr}
+  .phero,.fsplit{grid-template-columns:1fr;gap:32px}
   .stats{grid-template-columns:1fr 1fr}
   .forks{gap:8px}
   .journey{grid-template-columns:96px 1fr;padding:0 14px 0 6px}
@@ -235,22 +252,29 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
   </div>
 </section>
 
-<section class="section" id="product">
-  <div class="kicker">The product</div>
-  <h2 id="prodName"></h2>
-  <p class="lead" id="prodLead"></p>
-  <div class="product">
+<div class="pband" id="product"><section class="section">
+  <div class="phero">
+    <div class="pimg"><img id="prodImg" alt="" loading="lazy"></div>
     <div>
-      <div class="forks" id="forks"></div>
-      <p class="source">Frequency-to-center pairings follow Solfeggio and sound-healing tradition. Use them as story framing, not as a claim about what the forks do.</p>
-    </div>
-    <div class="ptext">
-      <p id="prodHow"></p>
+      <div class="kicker">The product</div>
+      <div class="pbrand"><i></i><span id="prodBrand"></span></div>
+      <h2 id="prodName"></h2>
+      <div class="pprice"><b id="prodPrice"></b><span>on TikTok Shop</span></div>
+      <p class="lead" id="prodLead"></p>
+      <a class="pbtn" id="prodLink" target="_blank" rel="noopener"></a>
       <div class="stats" id="stats"></div>
       <p class="source" id="statSource"></p>
     </div>
   </div>
-</section>
+  <div class="fsplit">
+    <div>
+      <h3>Four forks, root to crown.</h3>
+      <p id="prodHow"></p>
+      <p class="source">Frequency-to-center pairings follow Solfeggio and sound-healing tradition. Use them as story framing, not as a claim about what the forks do.</p>
+    </div>
+    <div class="forks" id="forks"></div>
+  </div>
+</section></div>
 
 <section class="journey" id="journey">
   <div class="body-col">
@@ -335,14 +359,17 @@ const PRODUCT = {
   name:  'Prana Resonance Tuning Forks',
   price: '$41.70',
   lead:  'Four tuning forks (174, 432, 528 and 963 Hz) with a puck activator and a beginner guide. Strike a fork on the puck, hold it near the body or ear, and let it ring. It is a daily reset for overstimulated days, stress and burnout.',
-  how:   'The set runs <b>root to crown</b>, so it maps straight onto the seven videos. In each video, strike the fork closest to that energy center and let viewers hear it. The sound is the moment of release in the story: the shift from the block to what lies past it.',
+  how:   'Each fork is engraved Root, Flow, Heart or Crown, so the set maps straight onto the seven videos. In each video, strike the fork for that energy center and let viewers hear it. The sound is the moment of release in the story: the shift from the block to what lies past it.',
+  image: '/proposal-assets/prana-set.webp',
+  tiktok: 'https://www.tiktok.com/shop/pdp/1732588606976201030',
+  // Labels as engraved on the forks: Root 174, Flow 432, Heart 528, Crown 963
   forks: [
-    {hz:963, center:'Crown', color:'#c86bff', use:'Crown, Third Eye'},
-    {hz:528, center:'Solar Plexus', color:'#ffd23f', use:'Throat, Solar Plexus'},
-    {hz:432, center:'Heart', color:'#3ddc84', use:'Heart'},
-    {hz:174, center:'Root', color:'#ff3b4f', use:'Sacral, Root'},
+    {hz:963, label:'Crown', color:'#c86bff', use:['Crown','Third Eye']},
+    {hz:528, label:'Heart', color:'#3ddc84', use:['Heart','Throat']},
+    {hz:432, label:'Flow',  color:'#ff8a2b', use:['Solar Plexus','Sacral']},
+    {hz:174, label:'Root',  color:'#ff3b4f', use:['Root']},
   ],
-  forkFor: {crown:963, eye:963, throat:528, heart:432, solar:528, sacral:174, root:174},
+  forkFor: {crown:963, eye:963, throat:528, heart:528, solar:432, sacral:432, root:174},
   stats: [
     {v:'$35.7K', l:'Sales, last 28 days'},
     {v:'1,415',  l:'Units sold'},
@@ -367,10 +394,13 @@ const exLink=(who,key)=>EXAMPLES[who][key]||EXAMPLES[who].profile;
 // product render
 const $=id=>document.getElementById(id);
 $('metaBrand').textContent=PRODUCT.brand; $('topBrand').textContent=PRODUCT.brand; $('metaProduct').textContent=PRODUCT.short; $('termProduct').textContent=PRODUCT.short;
-$('prodName').textContent=PRODUCT.name; $('prodLead').textContent=PRODUCT.lead+' '+PRODUCT.price+' on TikTok Shop.';
+$('prodName').textContent=PRODUCT.name; $('prodLead').textContent=PRODUCT.lead;
+$('prodBrand').textContent=PRODUCT.brand; $('prodPrice').textContent=PRODUCT.price;
+$('prodImg').src=PRODUCT.image; $('prodImg').alt=PRODUCT.name+' by '+PRODUCT.brand;
+$('prodLink').href=PRODUCT.tiktok; $('prodLink').innerHTML=TT_ICON+'See it on TikTok Shop';
 $('prodHow').innerHTML=PRODUCT.how;
 const FORK_SVG='<svg viewBox="0 0 34 74"><path d="M9 4 V34 Q9 44 17 44 Q25 44 25 34 V4"/><path d="M17 44 V70"/></svg>';
-$('forks').innerHTML=PRODUCT.forks.map(f=>`<div class="fork" style="--fc:${f.color}">${FORK_SVG}<div class="hz">${f.hz}<small>Hz</small></div><div class="ctr">${f.center}</div><div class="use">${f.use}</div></div>`).join('');
+$('forks').innerHTML=PRODUCT.forks.map(f=>`<div class="fork" style="--fc:${f.color}">${FORK_SVG}<div class="lbl">${f.label}</div><div class="hz">${f.hz}<small>Hz</small></div><div class="use">${f.use.map(u=>`<b>${u}</b>`).join('<br>')}</div></div>`).join('');
 $('stats').innerHTML=PRODUCT.stats.map(s=>`<div class="stat"><b>${s.v}</b><span>${s.l}</span></div>`).join('');
 $('statSource').innerHTML=`${PRODUCT.statSource} <a href="${PRODUCT.fastmoss}" target="_blank" rel="noopener">View on FastMoss</a>`;
 
