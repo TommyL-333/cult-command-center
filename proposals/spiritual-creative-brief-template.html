@@ -132,6 +132,26 @@ main,header,footer{position:relative;z-index:1}
 .ex:hover{background:color-mix(in srgb,var(--sc) 24%,transparent);transform:translateY(-1px)}
 .ex svg{width:14px;height:14px;fill:currentColor}
 
+/* product */
+.product{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;margin-top:44px;align-items:start}
+.forks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fork{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 10px 16px;text-align:center;position:relative;overflow:hidden}
+.fork::before{content:'';position:absolute;inset:auto 0 0 0;height:3px;background:var(--fc)}
+.fork svg{width:34px;height:74px;display:block;margin:0 auto 10px;stroke:var(--fc);fill:none;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--fc))}
+.fork .hz{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:600;line-height:1}
+.fork .hz small{font-family:Inter,sans-serif;font-size:.62rem;color:var(--muted);margin-left:2px}
+.fork .ctr{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--fc);margin-top:6px}
+.fork .use{font-size:.72rem;color:var(--muted);margin-top:4px}
+.ptext p{color:var(--light);font-size:.95rem;margin-bottom:14px}
+.ptext p b{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+.stat b{display:block;font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:600;line-height:1;color:var(--gold)}
+.stat span{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:6px}
+.source{font-size:.72rem;color:var(--muted);margin-top:12px}
+.source a{color:var(--muted)}
+.fork-tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--sc);margin-left:10px;opacity:.9}
+
 /* payout */
 .payout{max-width:760px;margin:0 auto;text-align:center;padding:110px 40px 40px}
 .amount{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(5rem,14vw,9rem);line-height:1;
@@ -141,6 +161,12 @@ main,header,footer{position:relative;z-index:1}
 .term{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
 .term span{display:block;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
 .term b{font-size:.95rem}
+.calc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 24px;text-align:left;margin:0 0 14px}
+.calc .row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.9rem;color:var(--light)}
+.calc .row:last-child{border-bottom:0;color:var(--text);font-weight:700}
+.calc .row small{display:block;color:var(--muted);font-size:.74rem;font-weight:400}
+.calc .row b{color:var(--text);white-space:nowrap}
+.formula{font-size:.78rem;color:var(--muted);margin-top:10px}
 
 /* rules + cta */
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:40px}
@@ -158,6 +184,9 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
   .hero,.section,.cta{padding-left:22px;padding-right:22px}
   .frames{grid-template-columns:1fr}
   .terms{grid-template-columns:1fr 1fr}
+  .product{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .forks{gap:8px}
   .journey{grid-template-columns:96px 1fr;padding:0 14px 0 6px}
   .body-sticky{top:56px;height:calc(100vh - 56px)}
   .body-sticky svg{width:100%;height:auto;max-height:72vh;margin-bottom:0}
@@ -173,7 +202,7 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
 
 <header class="topbar">
   <img src="/proposal-assets/logo.webp" alt="Cult Content">
-  <div class="tag">Creative brief · <span class="ph">[Brand Name]</span></div>
+  <div class="tag">Creative brief · <span id="topBrand"></span></div>
 </header>
 
 <main>
@@ -182,10 +211,10 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
   <h1>TikTok Content, Aligned<br>with your <em>Chakras</em></h1>
   <p>7 videos, each one inspired by one of the 7 energy centers in mainstream spirituality.</p>
   <div class="meta">
-    <div><span>Brand</span><b class="ph">[Brand Name]</b></div>
-    <div><span>Product</span><b class="ph">[Product]</b></div>
+    <div><span>Brand</span><b id="metaBrand"></b></div>
+    <div><span>Product</span><b id="metaProduct"></b></div>
     <div><span>Videos</span><b>7</b></div>
-    <div><span>Payout</span><b style="color:var(--gold)">$777</b></div>
+    <div><span>Payout</span><b style="color:var(--gold)" id="metaPayout"></b></div>
   </div>
   <div class="scroll-cue">Scroll to descend<i></i></div>
 </section>
@@ -203,6 +232,23 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
       <img src="/proposal-assets/hawkins-map.webp" alt="Dr. David Hawkins, Map of Consciousness" loading="lazy">
       <figcaption class="cap"><b>The map of consciousness.</b> Shame, guilt, grief and fear sit below the line. Every video ends above it.</figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="section" id="product">
+  <div class="kicker">The product</div>
+  <h2 id="prodName"></h2>
+  <p class="lead" id="prodLead"></p>
+  <div class="product">
+    <div>
+      <div class="forks" id="forks"></div>
+      <p class="source">Frequency-to-center pairings follow Solfeggio and sound-healing tradition. Use them as story framing, not as a claim about what the forks do.</p>
+    </div>
+    <div class="ptext">
+      <p id="prodHow"></p>
+      <div class="stats" id="stats"></div>
+      <p class="source" id="statSource"></p>
+    </div>
   </div>
 </section>
 
@@ -253,14 +299,15 @@ footer{text-align:center;padding:30px;font-size:.72rem;color:var(--muted);border
 </section>
 
 <section class="payout" id="payout">
-  <div class="kicker">Your payout</div>
-  <div class="amount">$777</div>
+  <div class="kicker" id="payKicker">Your payout</div>
+  <div class="amount" id="payAmount"></div>
   <div class="amount-sub">for the complete 7-video series, plus your affiliate commission on every sale.</div>
+  <div class="calc" id="payCalc"></div>
   <div class="terms">
     <div class="term"><span>Deliverables</span><b>7 videos, one per chakra</b></div>
     <div class="term"><span>Schedule</span><b>One a day, 7 days</b></div>
     <div class="term"><span>Paid when</span><b>All 7 are live</b></div>
-    <div class="term"><span>Product</span><b class="ph">[Product]</b></div>
+    <div class="term"><span>Product</span><b id="termProduct"></b></div>
   </div>
 </section>
 
@@ -280,10 +327,75 @@ const EXAMPLES = {
   theresa: { profile:'https://www.tiktok.com/@theresalynnreid', crown:'', eye:'', throat:'', heart:'', solar:'', sacral:'', root:'' },
   tommy:   { profile:'https://www.tiktok.com/@tommylynch_',     crown:'', eye:'', throat:'', heart:'', solar:'', sacral:'', root:'' },
 };
+
+// Product. Stats from FastMoss; refresh them when you reuse the page.
+const PRODUCT = {
+  brand: 'Enso Sensory',
+  short: 'Prana Tuning Forks',
+  name:  'Prana Resonance Tuning Forks',
+  price: '$41.70',
+  lead:  'Four tuning forks (174, 432, 528 and 963 Hz) with a puck activator and a beginner guide. Strike a fork on the puck, hold it near the body or ear, and let it ring. It is a daily reset for overstimulated days, stress and burnout.',
+  how:   'The set runs <b>root to crown</b>, so it maps straight onto the seven videos. In each video, strike the fork closest to that energy center and let viewers hear it. The sound is the moment of release in the story: the shift from the block to what lies past it.',
+  forks: [
+    {hz:963, center:'Crown', color:'#c86bff', use:'Crown, Third Eye'},
+    {hz:528, center:'Solar Plexus', color:'#ffd23f', use:'Throat, Solar Plexus'},
+    {hz:432, center:'Heart', color:'#3ddc84', use:'Heart'},
+    {hz:174, center:'Root', color:'#ff3b4f', use:'Sacral, Root'},
+  ],
+  forkFor: {crown:963, eye:963, throat:528, heart:432, solar:528, sacral:174, root:174},
+  stats: [
+    {v:'$35.7K', l:'Sales, last 28 days'},
+    {v:'1,415',  l:'Units sold'},
+    {v:'88',     l:'Creators selling it'},
+    {v:'4.8★',   l:'Rating'},
+  ],
+  statSource: 'TikTok Shop data via FastMoss, as of Dec 13, 2026. 402 creator videos and counting; 7 new creators joined in one day.',
+  fastmoss: 'https://www.fastmoss.com/e-commerce/detail/1732588606976201030',
+};
+
+// Creator rate. Each creator gets their own link:
+//   ?name=Theresa&gmv=249&views=6492   (gmv = average sales per product video, views = average plays)
+//   ?name=Theresa&rate=777             (set the rate by hand, e.g. low-data creators)
+const COMMISSION   = 0.15;   // earnings value: share of what one of their product videos sells
+const PER_VIEW     = 0.01;   // exposure value: $10 CPM = 1 cent per view
+const VIDEOS       = 7;
 // ─────────────────────────────────────────────────────────────────────
 if (REACHER_CAMPAIGN_URL) document.getElementById('reacherLink').href = REACHER_CAMPAIGN_URL;
 const TT_ICON='<svg viewBox="0 0 24 24"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.6c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05A5.69 5.69 0 1 0 15.55 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.28 4.28 0 0 1-3.25-1.48z"/></svg>';
 const exLink=(who,key)=>EXAMPLES[who][key]||EXAMPLES[who].profile;
+
+// product render
+const $=id=>document.getElementById(id);
+$('metaBrand').textContent=PRODUCT.brand; $('topBrand').textContent=PRODUCT.brand; $('metaProduct').textContent=PRODUCT.short; $('termProduct').textContent=PRODUCT.short;
+$('prodName').textContent=PRODUCT.name; $('prodLead').textContent=PRODUCT.lead+' '+PRODUCT.price+' on TikTok Shop.';
+$('prodHow').innerHTML=PRODUCT.how;
+const FORK_SVG='<svg viewBox="0 0 34 74"><path d="M9 4 V34 Q9 44 17 44 Q25 44 25 34 V4"/><path d="M17 44 V70"/></svg>';
+$('forks').innerHTML=PRODUCT.forks.map(f=>`<div class="fork" style="--fc:${f.color}">${FORK_SVG}<div class="hz">${f.hz}<small>Hz</small></div><div class="ctr">${f.center}</div><div class="use">${f.use}</div></div>`).join('');
+$('stats').innerHTML=PRODUCT.stats.map(s=>`<div class="stat"><b>${s.v}</b><span>${s.l}</span></div>`).join('');
+$('statSource').innerHTML=`${PRODUCT.statSource} <a href="${PRODUCT.fastmoss}" target="_blank" rel="noopener">View on FastMoss</a>`;
+
+// payout render
+const q=new URLSearchParams(location.search), money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const cname=(q.get('name')||'').replace(/[<>&"]/g,'').slice(0,40);
+const gmv=parseFloat(q.get('gmv')), views=parseFloat(q.get('views')), fixed=parseFloat(q.get('rate'));
+if (cname) $('payKicker').textContent=cname+"'s payout";
+if (isFinite(fixed) && fixed>0){
+  $('payAmount').textContent=money(fixed); $('metaPayout').textContent=money(fixed);
+  $('payCalc').innerHTML=`<div class="row"><span>Your rate for this series</span><b>${money(fixed)}</b></div>`;
+} else if (isFinite(gmv) && isFinite(views)){
+  const earn=COMMISSION*gmv, expo=PER_VIEW*views, total=VIDEOS*(earn+expo);
+  $('payAmount').textContent=money(total); $('metaPayout').textContent=money(total);
+  $('payCalc').innerHTML=`
+    <div class="row"><span>Earnings value<small>${COMMISSION*100}% of your average sales per product video (${money(gmv)})</small></span><b>${'$'+earn.toFixed(2)} / video</b></div>
+    <div class="row"><span>Exposure value<small>1¢ per view on your average of ${Math.round(views).toLocaleString('en-US')} views</small></span><b>${'$'+expo.toFixed(2)} / video</b></div>
+    <div class="row"><span>× ${VIDEOS} videos</span><b>${money(total)}</b></div>`;
+} else {
+  $('payAmount').textContent='Your rate'; $('metaPayout').textContent='Personal rate';
+  $('payAmount').style.fontSize='clamp(3rem,9vw,5.5rem)';
+  $('payCalc').innerHTML=`<div class="row"><span>Earnings value<small>${COMMISSION*100}% of what one of your product videos usually sells</small></span><b>per video</b></div>
+    <div class="row"><span>Exposure value<small>1¢ per view on your average views</small></span><b>per video</b></div>
+    <div class="row"><span>× ${VIDEOS} videos</span><b>= your payout</b></div>`;
+}
 
 // Crown → Root. y = position on the figure (viewBox units).
 const CHAKRAS = [
@@ -358,7 +470,7 @@ CHAKRAS.forEach(c=>{
   const s=document.createElement('article');
   s.className='step'; s.style.setProperty('--sc',c.color);
   s.innerHTML=`<div class="num">Video ${8-c.n} · Chakra ${c.n} of 7</div>
-    <h3>${c.name}</h3><div class="skt">${c.skt}</div>
+    <h3>${c.name}</h3><div class="skt">${c.skt}<span class="fork-tag">Fork: ${PRODUCT.forkFor[c.key]} Hz</span></div>
     <div class="pair"><div class="pill">Deals with <b>${c.deals}</b></div><div class="pill block">Blocked by <b>${c.block}</b></div></div>
     <div class="brief"><div class="lbl">For this video</div><p>${c.brief}</p></div>
     <div class="hooks">${c.hooks.map(h=>`<div class="hook">${h}</div>`).join('')}</div>
