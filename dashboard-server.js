@@ -758,7 +758,7 @@ function proposalGate(slug, req) {
   return readProposalCookie(slug, req);
 }
 
-function lockScreen(slug, error) {
+function lockScreen(slug, error, action) {
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -788,7 +788,7 @@ button:hover{opacity:.9}
   <h1>This document is private.</h1>
   <p class="sub">Enter the password you were given to continue.</p>
   ${error ? `<div class="err">${error}</div>` : ''}
-  <form method="POST" action="/proposals/${slug}/unlock">
+  <form method="POST" action="${action || `/proposals/${slug}/unlock`}">
     <input type="password" name="password" placeholder="Password" autofocus autocomplete="current-password" required>
     <button type="submit">View document</button>
   </form>
@@ -835,13 +835,47 @@ app.get('/proposals/:slug', (req, res) => {
 });
 
 // Client audit reports — portal.cultcontent.cc/audit/<slug> serves audits/<slug>.html.
-// Public like /proposals (registered before requireAuth), noindex, never cached.
+// Registered before requireAuth, noindex, never cached. Audits listed in
+// PROTECTED_AUDITS need a password, using the same lock screen, rate limit and
+// 90-day remember cookie as protected proposals (gate key "audit-<slug>").
 const AUDITS_DIR = path.join(__dirname, 'audits');
+const PROTECTED_AUDITS = {
+  joyli: process.env.JOYLI_AUDIT_PASSWORD_HASH
+    || '$2b$12$ffnyutwqrN5G2pXrV/DNruQ3axniYR6WlwabhZbBVt1S7UOPF9.wO',
+};
+function auditGate(slug, req) {
+  if (!PROTECTED_AUDITS[slug]) return true;
+  const key = 'audit-' + slug;
+  if (req.session && req.session.proposalAccess && req.session.proposalAccess[key]) return true;
+  return readProposalCookie(key, req);
+}
+app.post('/audit/:slug/unlock', proposalUnlockLimiter, express.urlencoded({ extended: false }), async (req, res) => {
+  const slug = req.params.slug;
+  if (!SLUG_RE.test(slug)) return res.status(400).send('Bad request');
+  const hash = PROTECTED_AUDITS[slug];
+  if (!hash) return res.redirect(`/audit/${slug}`);
+  let ok = false;
+  try { ok = await bcrypt.compare(String(req.body.password || ''), hash); } catch (e) { ok = false; }
+  if (!ok) {
+    console.log(`[audits] failed unlock attempt for ${slug}`);
+    return res.status(401).setHeader('Content-Type', 'text/html')
+      .send(lockScreen(slug, 'That password is not correct.', `/audit/${slug}/unlock`));
+  }
+  const key = 'audit-' + slug;
+  req.session.proposalAccess = req.session.proposalAccess || {};
+  req.session.proposalAccess[key] = true;
+  setProposalCookie(key, res);
+  req.session.save(() => res.redirect(`/audit/${slug}`));
+});
 app.get('/audit/:slug', (req, res) => {
   const slug = req.params.slug;
   if (!SLUG_RE.test(slug)) return res.status(400).send('Bad request');
   const filePath = path.join(AUDITS_DIR, slug + '.html');
   if (!fs.existsSync(filePath)) return res.status(404).send('Audit not found');
+  if (!auditGate(slug, req)) {
+    return res.status(401).setHeader('Content-Type', 'text/html')
+      .send(lockScreen(slug, null, `/audit/${slug}/unlock`));
+  }
   res.setHeader('Content-Type', 'text/html');
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
