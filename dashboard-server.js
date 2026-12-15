@@ -4068,6 +4068,407 @@ app.get('/client-agent/reports', requirePortalAdmin, (req, res) => {
   res.type('html').send(WEEKLY_REPORT_REVIEW_HTML);
 });
 
+// ─── Monthly Reports ──────────────────────────────────────────────────────────
+const { generateMonthlyReport } = require('./lib/monthly-report');
+
+// Per-brand config for monthly reports: creator groups, fees, funnel targets, COGS.
+// Stored separately from brands.json because it changes independently of billing config.
+const MONTHLY_CFG_FILE = path.join(DATA_DIR, 'monthly-report-config.json');
+function loadMonthlyCfg() {
+  try { if (fs.existsSync(MONTHLY_CFG_FILE)) return JSON.parse(fs.readFileSync(MONTHLY_CFG_FILE, 'utf8')); }
+  catch (e) { console.error('[monthly-report] cfg load failed:', e.message); }
+  return {};
+}
+function saveMonthlyCfg(cfg) {
+  try { fs.writeFileSync(MONTHLY_CFG_FILE, JSON.stringify(cfg, null, 2)); }
+  catch (e) { console.error('[monthly-report] cfg save failed:', e.message); }
+}
+
+// GET /api/admin/monthly-report/config/:brandId
+app.get('/api/admin/monthly-report/config/:brandId', requirePortalAdmin, (req, res) => {
+  const cfg = loadMonthlyCfg();
+  res.json({ ok: true, config: cfg[req.params.brandId] || {} });
+});
+
+// PUT /api/admin/monthly-report/config/:brandId
+app.put('/api/admin/monthly-report/config/:brandId', requirePortalAdmin, express.json(), (req, res) => {
+  const cfg = loadMonthlyCfg();
+  cfg[req.params.brandId] = req.body || {};
+  saveMonthlyCfg(cfg);
+  res.json({ ok: true, config: cfg[req.params.brandId] });
+});
+
+// POST /api/admin/monthly-report/generate  { brandId, start, end }
+// start/end are YYYY-MM-DD strings. Saves as 'pending' — sends nothing.
+app.post('/api/admin/monthly-report/generate', requirePortalAdmin, express.json(), async (req, res) => {
+  try {
+    const { brandId, start, end } = req.body || {};
+    if (!brandId || !start || !end) return res.status(400).json({ error: 'brandId, start, end required' });
+
+    const brands = loadBrands();
+    const brand = (brands.clients || []).find(b => b.id === brandId);
+    if (!brand) return res.status(404).json({ error: `Brand not found: ${brandId}` });
+    if (!brand.shopId) return res.status(400).json({ error: `Brand ${brandId} has no shopId configured` });
+
+    const brandCfg = (loadMonthlyCfg())[brandId] || {};
+
+    const report = await generateMonthlyReport(
+      brandId,
+      brand.name,
+      brand.shopId,
+      start,
+      end,
+      brandCfg,
+      reacherClient,
+    );
+
+    const record = {
+      id: `mr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      type: 'monthly',
+      brandId,
+      brandName: report.brandName,
+      range: { start, end },
+      html: report.html,
+      narrative: report.narrative,
+      pnl: report.pnl,
+      totalCreatorSpend: report.totalCreatorSpend,
+      netProfit: report.netProfit,
+      samplesCount: report.samples?.count,
+      status: 'pending',
+      generatedAt: Date.now(),
+      generatedBy: (req.session && req.session.portalAdminEmail) || 'admin',
+      sentAt: null,
+    };
+
+    const queue = loadReportQueue();
+    queue.unshift(record);
+    saveReportQueue(queue);
+
+    res.json({ ok: true, report: record });
+  } catch (e) {
+    console.error('[monthly-report] generate error:', e.message);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// GET /api/admin/monthly-report/queue?brand=X&status=pending
+app.get('/api/admin/monthly-report/queue', requirePortalAdmin, (req, res) => {
+  const { brand, status } = req.query;
+  let queue = loadReportQueue().filter(r => r.type === 'monthly');
+  if (brand)  queue = queue.filter(r => r.brandId === brand || r.brandName === brand);
+  if (status) queue = queue.filter(r => r.status === status);
+  res.json({ ok: true, count: queue.length, reports: queue });
+});
+
+// GET /api/admin/monthly-report/preview/:id
+app.get('/api/admin/monthly-report/preview/:id', requirePortalAdmin, (req, res) => {
+  const record = loadReportQueue().find(r => r.id === req.params.id);
+  if (!record) return res.status(404).send('<p>Report not found</p>');
+  res.type('html').send(record.html);
+});
+
+// POST /api/admin/monthly-report/approve  { id }
+// Sends via Lark chat (same mechanism as weekly). Never regenerates.
+app.post('/api/admin/monthly-report/approve', requirePortalAdmin, express.json(), async (req, res) => {
+  try {
+    const { id } = req.body || {};
+    if (!id) return res.status(400).json({ error: 'id required' });
+    const queue  = loadReportQueue();
+    const record = queue.find(r => r.id === id);
+    if (!record) return res.status(404).json({ error: `No report found with id ${id}` });
+    if (record.status !== 'pending') return res.status(409).json({ error: `Report ${id} is already "${record.status}"` });
+
+    const { _internals } = require('./lib/client-chat-sync');
+    const chatName = `${record.brandName} Chat`;
+    const t = await _internals.tenantToken();
+    const chatId = await _internals.findExistingChat(t, chatName);
+    if (!chatId) return res.status(404).json({ error: `No Lark chat found named "${chatName}" — nothing sent` });
+
+    const plainText = [
+      `📊 ${record.brandName} — Monthly Report`,
+      `${record.range.start} – ${record.range.end}`,
+      '',
+      record.narrative || '',
+      '',
+      `GMV: ${record.pnl?.gmv != null ? '$' + Number(record.pnl.gmv).toLocaleString() : '—'}`,
+      `Net profit: ${record.netProfit != null ? (record.netProfit < 0 ? '-$' : '$') + Math.abs(Number(record.netProfit)).toLocaleString() : '—'}`,
+      `Creator spend: ${record.totalCreatorSpend != null ? '$' + Number(record.totalCreatorSpend).toLocaleString() : '—'}`,
+      `Samples shipped: ${record.samplesCount ?? '—'}`,
+      '',
+      `Full report: ${PUBLIC_BASE_URL}/api/admin/monthly-report/preview/${record.id}`,
+    ].join('\\n');
+
+    await _internals.postMessage(t, chatId, plainText);
+
+    record.status = 'sent';
+    record.sentAt = Date.now();
+    record.chatId = chatId;
+    saveReportQueue(queue);
+
+    res.json({ ok: true, report: record });
+  } catch (e) {
+    console.error('[monthly-report] approve error:', e.message);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// POST /api/admin/monthly-report/reject  { id }
+app.post('/api/admin/monthly-report/reject', requirePortalAdmin, express.json(), (req, res) => {
+  const { id } = req.body || {};
+  if (!id) return res.status(400).json({ error: 'id required' });
+  const queue  = loadReportQueue();
+  const record = queue.find(r => r.id === id);
+  if (!record) return res.status(404).json({ error: `No report found with id ${id}` });
+  if (record.status !== 'pending') return res.status(409).json({ error: `Report ${id} is already "${record.status}"` });
+  record.status = 'rejected';
+  saveReportQueue(queue);
+  res.json({ ok: true, report: record });
+});
+
+// GET /client-reports — admin index: clients × months, queue status.
+const CLIENT_REPORTS_HTML = `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client Reports — Monthly P&L</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0f;color:#e2e8f0;min-height:100vh}
+.header{background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.07);padding:20px 24px;display:flex;align-items:center;gap:16px}
+.header h1{font-size:1.3rem;font-weight:800}
+.header a{font-size:.82rem;color:#64748b;text-decoration:none}
+.header a:hover{color:#a855f7}
+.container{max-width:1000px;margin:0 auto;padding:32px 24px}
+.panel{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:20px;margin-bottom:24px}
+.panel h2{font-size:1rem;margin-bottom:14px;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input,button{background:#14141c;border:1px solid rgba(255,255,255,.12);color:#e2e8f0;border-radius:8px;padding:9px 12px;font-size:.9rem}
+button{cursor:pointer;font-weight:600;background:linear-gradient(135deg,#00f2ea,#a855f7);border:none;color:#0a0a0f}
+button.secondary{background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.12)}
+button.danger{background:#3a1a1a;color:#ff8080;border:1px solid #5a2a2a}
+button:disabled{opacity:.5;cursor:not-allowed}
+.card{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:16px;margin-bottom:12px}
+.card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.card .brand{font-weight:700}
+.badge{font-size:.72rem;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+.badge.pending{background:#3a3010;color:#f2c94c}
+.badge.sent{background:#0f3a1f;color:#4ade80}
+.badge.rejected{background:#3a1a1a;color:#ff8080}
+.meta{font-size:.78rem;color:#94a3b8;margin-bottom:10px}
+.stats-inline{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.stats-inline .st{font-size:.82rem;color:#94a3b8}
+.stats-inline .st strong{color:#e2e8f0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty{color:#64748b;padding:20px;text-align:center}
+.hint{font-size:.78rem;color:#64748b;margin-top:8px}
+.cfg-toggle{font-size:.78rem;color:#a855f7;cursor:pointer;text-decoration:underline;margin-top:8px;display:inline-block}
+.cfg-panel{display:none;margin-top:12px;background:#0d0d14;border-radius:8px;padding:14px;border:1px solid rgba(255,255,255,.08)}
+.cfg-panel label{display:block;font-size:.78rem;color:#94a3b8;margin-bottom:4px;margin-top:10px}
+.cfg-panel input{width:100%;margin-bottom:0}
+.cfg-panel textarea{width:100%;background:#14141c;border:1px solid rgba(255,255,255,.12);color:#e2e8f0;border-radius:8px;padding:9px 12px;font-size:.82rem;font-family:monospace;min-height:120px}
+.preview-frame{width:100%;height:700px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:#fff;margin-top:10px}
+</style></head><body>
+<div class="header">
+  <h1>📊 Monthly Reports — P&L</h1>
+  <a href="/client-agent/reports">↗ Weekly reports</a>
+</div>
+<div class="container">
+
+  <!-- Generate -->
+  <div class="panel">
+    <h2>Generate monthly report</h2>
+    <div class="row">
+      <select id="brandSel"><option>Loading…</option></select>
+      <input id="startDate" type="date" title="Period start">
+      <input id="endDate" type="date" title="Period end">
+      <button onclick="generate()" id="genBtn">Generate</button>
+    </div>
+    <div class="hint">Generates and queues as pending — sends nothing. Period defaults to trailing 30 days.</div>
+    <span class="cfg-toggle" onclick="toggleCfg()">⚙ Brand config</span>
+    <div class="cfg-panel" id="cfgPanel">
+      <label>COGS per unit ($)</label><input id="cfgCogs" type="number" step="0.01" placeholder="8.50">
+      <label>Avg price per unit ($)</label><input id="cfgPrice" type="number" step="0.01" placeholder="29.99">
+      <label>Shipping per order ($)</label><input id="cfgShip" type="number" step="0.01" placeholder="0">
+      <label>Cult Content fee — base ($)</label><input id="cfgFeeBase" type="number" step="1" placeholder="3000">
+      <label>Cult Content fee — GMV % (e.g. 1.5 for 1.5%)</label><input id="cfgFeePct" type="number" step="0.1" placeholder="1.5">
+      <label>Creator groups (JSON array)</label>
+      <textarea id="cfgGroups" placeholder='[{"name":"Shane","type":"retainer","campaignIds":[12345],"handles":[]}]'></textarea>
+      <label>Manual creator spend (JSON array)</label>
+      <textarea id="cfgManual" placeholder='[{"date":"2026-11-15","what":"Christian agency fee","amount":5000}]'></textarea>
+      <label>Funnel targets (JSON)</label>
+      <textarea id="cfgFunnel" placeholder='{"impPerView":0.08,"ctr":0.02,"cvr":0.03}'></textarea>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="secondary" onclick="loadCfg()">Load saved config</button>
+        <button onclick="saveCfg()">Save config</button>
+      </div>
+      <div id="cfgMsg" style="font-size:.78rem;margin-top:8px;color:#4ade80"></div>
+    </div>
+  </div>
+
+  <!-- Pending -->
+  <div class="panel">
+    <h2>Pending review</h2>
+    <div id="pendingList" class="empty">Loading…</div>
+  </div>
+
+  <!-- Recent -->
+  <div class="panel">
+    <h2>Recent (sent / rejected)</h2>
+    <div id="recentList" class="empty">Loading…</div>
+  </div>
+
+</div>
+<script>
+let brands = [];
+
+// Set default date range (trailing 30 days)
+(function() {
+  const now = new Date();
+  const end = now.toISOString().slice(0,10);
+  const start = new Date(now - 30 * 86400000).toISOString().slice(0,10);
+  document.getElementById('endDate').value = end;
+  document.getElementById('startDate').value = start;
+})();
+
+async function loadBrands() {
+  const r = await fetch('/api/admin/client-agent/brands');
+  const j = await r.json();
+  brands = j.brands || [];
+  const sel = document.getElementById('brandSel');
+  sel.innerHTML = brands.map(b => '<option value="'+b.id+'">'+b.name+'</option>').join('');
+}
+
+function toggleCfg() {
+  const p = document.getElementById('cfgPanel');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+  if (p.style.display === 'block') loadCfg();
+}
+
+async function loadCfg() {
+  const bid = document.getElementById('brandSel').value;
+  if (!bid) return;
+  const r = await fetch('/api/admin/monthly-report/config/'+bid);
+  const j = await r.json();
+  const c = j.config || {};
+  document.getElementById('cfgCogs').value    = c.cogs ?? '';
+  document.getElementById('cfgPrice').value   = c.price ?? '';
+  document.getElementById('cfgShip').value    = c.shipPerOrder ?? '';
+  document.getElementById('cfgFeeBase').value = c.ccFee?.base ?? '';
+  document.getElementById('cfgFeePct').value  = c.ccFee?.pct != null ? (c.ccFee.pct * 100).toFixed(2) : '';
+  document.getElementById('cfgGroups').value  = c.creatorGroups ? JSON.stringify(c.creatorGroups, null, 2) : '';
+  document.getElementById('cfgManual').value  = c.manualCreatorSpend ? JSON.stringify(c.manualCreatorSpend, null, 2) : '';
+  document.getElementById('cfgFunnel').value  = c.funnelTarget ? JSON.stringify(c.funnelTarget, null, 2) : '';
+}
+
+async function saveCfg() {
+  const bid = document.getElementById('brandSel').value;
+  if (!bid) return;
+  let creatorGroups, manualSpend, funnelTarget;
+  try { creatorGroups = JSON.parse(document.getElementById('cfgGroups').value || '[]'); } catch(e) { alert('Creator groups JSON invalid: ' + e.message); return; }
+  try { manualSpend   = JSON.parse(document.getElementById('cfgManual').value  || '[]'); } catch(e) { alert('Manual spend JSON invalid: ' + e.message); return; }
+  try { funnelTarget  = JSON.parse(document.getElementById('cfgFunnel').value  || '{}'); } catch(e) { alert('Funnel target JSON invalid: ' + e.message); return; }
+  const cfg = {
+    cogs:            parseFloat(document.getElementById('cfgCogs').value) || null,
+    price:           parseFloat(document.getElementById('cfgPrice').value) || null,
+    shipPerOrder:    parseFloat(document.getElementById('cfgShip').value) || 0,
+    ccFee: {
+      base: parseFloat(document.getElementById('cfgFeeBase').value) || 0,
+      pct:  (parseFloat(document.getElementById('cfgFeePct').value) || 0) / 100,
+    },
+    creatorGroups,
+    manualCreatorSpend: manualSpend,
+    funnelTarget,
+  };
+  const r = await fetch('/api/admin/monthly-report/config/'+bid, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(cfg) });
+  const j = await r.json();
+  document.getElementById('cfgMsg').textContent = j.ok ? 'Saved ✓' : (j.error || 'Error');
+  setTimeout(() => { document.getElementById('cfgMsg').textContent = ''; }, 3000);
+}
+
+async function generate() {
+  const bid   = document.getElementById('brandSel').value;
+  const start = document.getElementById('startDate').value;
+  const end   = document.getElementById('endDate').value;
+  if (!bid || !start || !end) return alert('Select brand and date range.');
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true; btn.textContent = 'Generating…';
+  try {
+    const r = await fetch('/api/admin/monthly-report/generate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ brandId: bid, start, end }) });
+    const j = await r.json();
+    if (!j.ok) { alert('Error: ' + (j.error || 'unknown')); return; }
+    loadQueue();
+  } catch(e) { alert('Error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Generate'; }
+}
+
+async function approve(id) {
+  if (!confirm('Send this report to the client Lark chat?')) return;
+  const r = await fetch('/api/admin/monthly-report/approve', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+  const j = await r.json();
+  if (!j.ok) alert('Error: ' + (j.error || 'unknown'));
+  loadQueue();
+}
+
+async function reject(id) {
+  const r = await fetch('/api/admin/monthly-report/reject', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+  const j = await r.json();
+  if (!j.ok) alert('Error: ' + (j.error || 'unknown'));
+  loadQueue();
+}
+
+function previewInline(id, btnEl) {
+  const existing = document.getElementById('frame_'+id);
+  if (existing) { existing.remove(); return; }
+  const iframe = document.createElement('iframe');
+  iframe.id = 'frame_'+id;
+  iframe.className = 'preview-frame';
+  iframe.src = '/api/admin/monthly-report/preview/'+id;
+  btnEl.closest('.card').appendChild(iframe);
+}
+
+function renderCard(r) {
+  const pnl  = r.pnl || {};
+  const val  = (n, prefix) => n != null ? (prefix||'$') + Math.abs(n).toLocaleString() : '—';
+  return '<div class="card">'+
+    '<div class="top">'+
+      '<div>'+
+        '<span class="brand">'+r.brandName+'</span>'+
+        '<span style="color:#64748b;font-size:.8rem;margin-left:8px">'+r.range.start+' – '+r.range.end+'</span>'+
+      '</div>'+
+      '<span class="badge '+r.status+'">'+r.status+'</span>'+
+    '</div>'+
+    '<div class="stats-inline">'+
+      '<div class="st">GMV: <strong>'+val(pnl.gmv)+'</strong></div>'+
+      '<div class="st">Net: <strong style="color:'+(r.netProfit < 0 ? '#f87171' : '#4ade80')+'">'+val(r.netProfit)+'</strong></div>'+
+      '<div class="st">Creator spend: <strong>'+val(r.totalCreatorSpend)+'</strong></div>'+
+      '<div class="st">Samples: <strong>'+(r.samplesCount ?? '—')+'</strong></div>'+
+    '</div>'+
+    '<div class="meta">Generated '+new Date(r.generatedAt).toLocaleString()+(r.sentAt ? ' · Sent '+new Date(r.sentAt).toLocaleString() : '')+'</div>'+
+    '<div class="actions">'+
+      '<button class="secondary" onclick="previewInline(\''+r.id+'\',this)">Preview</button>'+
+      (r.status === 'pending' ? '<button onclick="approve(\''+r.id+'\')">Approve &amp; send</button><button class="danger" onclick="reject(\''+r.id+'\')">Reject</button>' : '')+
+    '</div>'+
+  '</div>';
+}
+
+async function loadQueue() {
+  const r = await fetch('/api/admin/monthly-report/queue');
+  const j = await r.json();
+  const all = j.reports || [];
+  const pending = all.filter(r => r.status === 'pending');
+  const recent  = all.filter(r => r.status !== 'pending');
+  document.getElementById('pendingList').innerHTML = pending.length ? pending.map(renderCard).join('') : '<div class="empty">No pending reports</div>';
+  document.getElementById('recentList').innerHTML  = recent.length  ? recent.slice(0,10).map(renderCard).join('') : '<div class="empty">None yet</div>';
+}
+
+loadBrands();
+loadQueue();
+</script>
+</body></html>`;
+
+app.get('/client-reports', requirePortalAdmin, (req, res) => {
+  res.type('html').send(CLIENT_REPORTS_HTML);
+});
+
 // ─── Client Billing ───────────────────────────────────────────────────────────
 // Helper: normalize billing fields from brands.json (handles both old+new field names)
 function clientBilling(b) {
