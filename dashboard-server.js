@@ -11678,7 +11678,10 @@ app.get('/api/tiktokshop/shops', async (req, res) => {
   }
 });
 
-// GET /api/tiktokshop/orders?status=AWAITING_SHIPMENT&page_size=50 — search orders
+// GET /api/tiktokshop/orders?order_status=COMPLETED&page_size=100&page_token=…&start_date=2024-01-01&end_date=2024-02-01
+// order_status=ALL omits the status filter. Paging uses TikTok's next_page_token
+// (page_token; `cursor` is still accepted as an alias). Paging, sorting and page size
+// are query params; filters go in the body, per /order/202309/orders/search.
 app.get('/api/tiktokshop/orders', async (req, res) => {
   try {
     const {
@@ -11686,13 +11689,17 @@ app.get('/api/tiktokshop/orders', async (req, res) => {
       page_size    = 20,
       sort_field   = 'create_time',
       sort_order   = 'DESC',
-      cursor,
+      start_date,
+      end_date,
     } = req.query;
+    const pageToken = req.query.page_token || req.query.cursor;
 
-    // page_size is a query param; filters go in body
-    const body   = { order_status, sort_field, sort_order };
-    const params = { page_size };
-    if (cursor) params.cursor = cursor;
+    const body = {};
+    if (order_status && order_status !== 'ALL') body.order_status = order_status;
+    if (start_date) body.create_time_ge = Math.floor(new Date(start_date).getTime() / 1000);
+    if (end_date)   body.create_time_lt = Math.floor(new Date(end_date).getTime() / 1000);
+    const params = { page_size, sort_field, sort_order };
+    if (pageToken) params.page_token = pageToken;
 
     const data = await ttsPost('/order/202309/orders/search', body, params);
     res.json(data);
@@ -11738,16 +11745,42 @@ app.get('/api/tiktokshop/finance/summary', async (req, res) => {
   try {
     const { start_date, end_date } = req.query;
     // Convert dates to unix timestamps if provided
-    const params = {};
-    if (start_date) params.create_time_ge = Math.floor(new Date(start_date).getTime() / 1000);
-    if (end_date)   params.create_time_lt = Math.floor(new Date(end_date).getTime() / 1000);
+    // Settlement statements (GET /finance/202309/statements), filtered by statement time.
+    const params = { page_size: Number(req.query.page_size) || 100, sort_field: 'statement_time', sort_order: req.query.sort_order || 'ASC' };
+    if (start_date) params.statement_time_ge = Math.floor(new Date(start_date).getTime() / 1000);
+    if (end_date)   params.statement_time_lt = Math.floor(new Date(end_date).getTime() / 1000);
+    if (req.query.page_token) params.page_token = req.query.page_token;
 
-    const data = await ttsPost('/finance/202309/orders/search', params);
+    const data = await ttsGet('/finance/202309/statements', params);
     res.json(data);
   } catch (e) {
     res.status(500).json({ error: e.response?.data || e.message });
   }
 });
+
+// /api/tiktokshop/raw — READ-ONLY passthrough to the TikTok Shop Open API for the
+// shop in the shared token slot (tokens.shop), used for client audits.
+//   GET  /api/tiktokshop/raw?path=/finance/202309/statements&page_size=100   → signed GET
+//   POST /api/tiktokshop/raw?path=/affiliate_seller/202410/orders/search      → signed POST, JSON body
+// Only GETs and POSTs to search/query endpoints are allowed, so nothing here can
+// change the shop. Sits behind requireAuth (Cloudflare Access) like the other routes.
+const TTS_RAW_PATH_RE = /^\/[a-z_]+\/\d{6}\/[A-Za-z0-9_\/-]+$/;
+const TTS_RAW_POST_OK = /\/(search|query)$/;
+async function ttsRaw(req, res, method) {
+  try {
+    const { path: apiPath, ...params } = req.query;
+    if (!apiPath || !TTS_RAW_PATH_RE.test(apiPath)) return res.status(400).json({ error: 'path must look like /module/YYYYMM/...' });
+    if (method === 'POST' && !TTS_RAW_POST_OK.test(apiPath)) return res.status(403).json({ error: 'raw POST is limited to read-only /search and /query endpoints' });
+    const data = method === 'GET'
+      ? await ttsGet(apiPath, params)
+      : await ttsPost(apiPath, req.body && Object.keys(req.body).length ? req.body : {}, params);
+    res.json(data);
+  } catch (e) {
+    res.status(e.response?.status || 500).json({ error: e.response?.data || e.message });
+  }
+}
+app.get('/api/tiktokshop/raw', (req, res) => ttsRaw(req, res, 'GET'));
+app.post('/api/tiktokshop/raw', express.json(), (req, res) => ttsRaw(req, res, 'POST'));
 
 // GET /api/tiktokshop/affiliate/creators?page_size=50 — list affiliated creators + perf
 app.get('/api/tiktokshop/affiliate/creators', async (req, res) => {
