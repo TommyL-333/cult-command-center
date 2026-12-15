@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>AlphaFlow · Q1 2027 Strategy · 05 Investment &amp; Measurement</title>
+<style>
+@page{size:8.5in 11in;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--g1:#1f6b45;--g2:#2e8b57;--g3:#a8d5b9;--g4:#d9efe1;--g5:#eef5f0;--ink:#1c2321;--mut:#5f6b66;--line:#dde3e0;--amber:#b7791f;--amberbg:#fdf3e1;--red:#b42318}
+body{font:10.5pt/1.45 "Segoe UI","Noto Sans",-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:#e9ecea}
+.page{width:8.5in;height:11in;margin:20px auto;background:#fff;padding:.62in .62in .5in;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none;page-break-after:always}}
+.eyebrow{font-size:8.5pt;font-weight:700;letter-spacing:.14em;color:var(--g2);text-transform:uppercase}
+h1{font-size:21pt;color:var(--g1);line-height:1.15;margin:4px 0 4px}
+.sub{color:var(--mut);margin-bottom:10px}
+h2{font-size:12pt;margin:11px 0 5px}
+h2 small{font-weight:400;color:var(--mut);font-size:9pt}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:var(--g5);border-radius:8px;padding:9px 11px}
+.tile b{display:block;font-size:16pt;color:var(--g1);line-height:1.1}
+.tile span{font-size:8.2pt;color:var(--mut);display:block;margin-top:2px}
+.tile.bad b{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:7.6pt;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);text-align:right;padding:4px 5px;border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+td{padding:3px 5px;border-bottom:1px solid var(--line);text-align:right;font-size:9.2pt;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th.hl,td.hl{background:var(--g5)}
+th small{display:block;font-weight:400;letter-spacing:0;text-transform:none}
+tr.tot td{font-weight:700;border-top:1.5px solid var(--ink)}
+tr.net td{font-weight:800;font-size:9.8pt;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+tr.sec td{font-size:7.4pt;letter-spacing:.09em;text-transform:uppercase;color:var(--g2);font-weight:700;border-bottom:none;padding-top:5px}
+tr.mut td{color:var(--mut);font-size:8.6pt}
+.neg{color:var(--red)}.pos{color:var(--g1)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.note{font-size:8.2pt;color:var(--mut);margin-top:5px}
+.box{border-radius:8px;padding:9px 13px;border-left:4px solid var(--g2);background:var(--g4);font-size:9.5pt}
+.box.warn{border-color:var(--amber);background:var(--amberbg)}
+.box b.h{color:var(--g1)}.box.warn b.h{color:var(--amber)}
+.chain{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:4px 0 2px}
+.step{position:relative;background:var(--g5);padding:8px 9px 8px 14px;font-size:8.2pt;color:var(--mut);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%,9px 50%)}
+.step:first-child{clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);padding-left:9px}
+.step:nth-child(even){background:var(--g4)}
+.step b{display:block;color:var(--g1);font-size:12pt;line-height:1.15}
+.step i{font-style:normal;display:block;color:var(--ink);font-weight:600;font-size:8.3pt}
+.lag{display:grid;grid-template-columns:90px repeat(4,1fr);gap:4px;font-size:8.4pt;margin-top:4px;align-items:center}
+.lag .h{font-size:7.6pt;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:700;text-align:center}
+.lag .lab{color:var(--mut)}
+.bar{border-radius:5px;padding:4px 7px;color:#fff;font-weight:600;font-size:8.2pt;white-space:nowrap;overflow:hidden}
+.b1{background:var(--red)}.b3{background:var(--g2)}.b4{background:var(--g3);color:var(--g1)}
+.foot{position:absolute;left:.62in;right:.62in;bottom:.36in;border-top:1px solid var(--line);padding-top:6px;display:flex;justify-content:space-between;font-size:8pt;color:var(--mut)}
+.gate{display:grid;grid-template-columns:50px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:8.9pt}
+.gate b.m{color:var(--g1)}
+ol{padding-left:16px}li{margin:1px 0}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ PAGE 8 — THE P&L ═══════════════ -->
+<section class="page">
+  <div class="eyebrow">05 · Investment &amp; Measurement</div>
+  <h1>We Own the TikTok Shop P&amp;L</h1>
+  <p class="sub">Every month we report AlphaFlow's TikTok Shop to the bottom line, not just GMV. Creator spend counts the day it leaves AlphaFlow's account, whether it goes to the Reacher wallet or straight to a creator, so the P&amp;L always shows what's really been invested.</p>
+
+  <div class="tiles" id="topTiles"></div>
+
+  <h2>The monthly P&amp;L <small>· cash basis, December actual and the plan to break-even</small></h2>
+  <table id="pl"></table>
+  <p class="note" id="plNote"></p>
+
+  <div class="box" style="margin-top:10px" id="headline"></div>
+
+  <div class="foot"><span>AlphaFlow · Q1 2027 Strategy</span><span>8</span></div>
+</section>
+
+<!-- ═══════════════ PAGE 9 — THE FORMULA ═══════════════ -->
+<section class="page">
+  <div class="eyebrow">05 · Investment &amp; Measurement</div>
+  <h1>What $25K a Month of Creators Has to Do</h1>
+  <p class="sub">One formula connects the money AlphaFlow puts in to the sales it gets back. We track every link in it weekly, so we see which one is breaking before the month is over.</p>
+
+  <h2>The chain, at break-even <small>· per month of creator spend</small></h2>
+  <div class="chain" id="chain"></div>
+  <p class="note" id="chainNote"></p>
+
+  <h2>Why it takes 60 days to see a result <small>· the 30-day lag</small></h2>
+  <div class="lag" id="lag"></div>
+  <p class="note">Cash in at the start of a month lines up creators and samples that month. Their videos post the next month and sell over about 6 weeks, so December's money shows up in January and February sales. Each month's results are judged against the spend from the month before.</p>
+
+  <h2>What each video has to earn <small>· to break even on $25K a month</small></h2>
+  <div class="cols">
+    <table id="perVideo"></table>
+    <div>
+      <div class="box" id="beBox"></div>
+      <p class="note" id="beNote"></p>
+    </div>
+  </div>
+
+  <div class="foot"><span>AlphaFlow · Q1 2027 Strategy</span><span>9</span></div>
+</section>
+
+<!-- ═══════════════ PAGE 10 — PAYBACK ═══════════════ -->
+<section class="page">
+  <div class="eyebrow">05 · Investment &amp; Measurement</div>
+  <h1>When the Investment Pays Back</h1>
+  <p class="sub">Same $25K a month in all three cases. The only difference is how much creator GMV each $1 brings back, which is the number the first 60 days will tell us.</p>
+
+  <h2>Cumulative net profit (loss) since December <small>· all costs, cash basis</small></h2>
+  <svg id="chart" viewBox="0 0 720 230" width="100%"></svg>
+
+  <table id="scen" style="margin-top:4px"></table>
+  <p class="note" id="scenNote"></p>
+
+  <div class="cols" style="margin-top:2px">
+    <div>
+      <h2>Decision gates</h2>
+      <div id="gates"></div>
+    </div>
+    <div>
+      <h2>Next steps</h2>
+      <ol id="steps" style="font-size:9.2pt"></ol>
+      <div class="box warn" style="margin-top:8px;font-size:8.6pt" id="assume"></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>AlphaFlow · Q1 2027 Strategy</span><span>10</span></div>
+</section>
+
+<!-- ═══════════════ PAGE 11 — EARNINGS MECHANISM REPORT ═══════════════ -->
+<section class="page">
+  <div class="eyebrow">05 · Investment &amp; Measurement</div>
+  <h1>Monthly Earnings Mechanism Report</h1>
+  <p class="sub">The P&amp;L says whether it's working. This report says why: which creator strategy the sales came from, and which step of the funnel needs fixing. It goes out with the P&amp;L every month. Below is the first one, for <span id="mWin"></span>.</p>
+
+  <div class="tiles" id="mTiles"></div>
+
+  <h2>Where the earnings came from <small>· by creator strategy</small></h2>
+  <table id="mSeg"></table>
+  <p class="note" id="mSegNote"></p>
+
+  <div class="foot"><span>AlphaFlow · Q1 2027 Strategy</span><span>11</span></div>
+</section>
+
+<section class="page">
+  <div class="eyebrow">05 · Investment &amp; Measurement</div>
+  <h1>Earnings Mechanism: The Funnel</h1>
+  <p class="sub">The second half of the monthly report. Every step from sample to sale, this month against what break-even needs, so the fix goes to the step that's actually broken.</p>
+  <h2>The full funnel <small>· creator videos, this month against what break-even needs</small></h2>
+  <table id="mFun"></table>
+  <div class="box warn" style="margin-top:8px" id="mFix"></div>
+
+  <div class="foot"><span>AlphaFlow · Q1 2027 Strategy</span><span>12</span></div>
+</section>
+
+<script>
+// ═══ Every input on these pages. Change a value and all three pages recalculate. ═══
+const A = {
+  price: 29.95,
+  cogs: 5.40,                       // product cost per bottle (AlphaFlow calculator) — CONFIRM
+  ship: 421.20/58,                  // shipping & warehousing per order (TikTok P&L, 90-day actual)
+  sampleShip: 984.30/149,           // shipping per sample: 149 sample orders, $984.30 (TikTok order lines, 90 days)
+  processing: 0.00,                 // payment processing: TikTok includes it in the referral fee; $0 billed separately on 80 orders in 90 days. Set 0.03 to test 3%.
+  promoPct: [0, .05, .05, .05, .05, .05, .05, .05, .05],   // seller-funded promotions as % of GMV (bundle discount, flash sales). Last 90 days: $0. ASSUMPTION
+  shipExtra2: 1.00,                 // extra shipping for a 2nd bottle in the same box (estimate)
+  fee: 0.06, comm: 0.25,
+  // Creator cash out of AlphaFlow's account, booked when it leaves
+  cashOut: [ {what:'Reacher creator wallet', date:'Dec 8', amt:15000},
+             {what:'Christian Marquez', date:'Dec', amt:10400} ],   // CONFIRM date & what it covers
+  committed: 11250,                 // owed from the wallet if every creator who joined delivers: 3 retainers $5,500 + challenge up to $5,750
+  monthlySpend: 25000,              // creator fixed spend per month going forward
+  costPerVideo: 25000/300,          // ≈ $83 a video: $25K buys ~300 videos a month (ASSUMPTION)
+  // Samples: every one costs product + shipping when it ships. Shipped the month before the content posts.
+  samplesDec: 192,                  // shipped Nov 14 – Dec 14 (Reacher sample funnel)
+  videosPerSample: [0.61, 0.8, 1.0, 1.2, 1.5, 1.5, 1.5, 1.5, 1.5],   // Dec actual 0.61, then target as retainers post several each
+  ccFee: {base:2500, pct:0.08},     // Cult Content: team fee + net sales share (Launch terms)
+  halo: 0.30,                       // $ of shop/search GMV each $1 of creator GMV brings (ASSUMPTION)
+  baseGmv: 650,                     // shop GMV without creators (now)
+  sellShare: 0.70,                  // share of a month's content sales that land that month; the rest the next
+  // Now (last 30 days, Reacher)
+  now: {gmv:764.22, fee:47.03, comm:22.82, ads:417.17, orders:24, videos:145, views:10743, creatorGmv:120.23,
+        campPosts:29, campViews:1687, campGmv:29.99},
+  months: ['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'],
+  monthsLong: ['December','January','February','March','April','May','June','July','August'],
+  bundle: [0,.10,.20,.25,.30,.35,.35,.35,.35],      // share of orders that are 2 bottles
+  // Creator GMV per $1 of creator spend, for content posted Jan, Feb, Mar … (from the prior month's cash)
+  scen: {
+    proof: {name:'Proof case', color:'#1f6b45', r:[0.5, 1.5, 2.5, 3.5, 4.0, 4.5, 4.5, 4.5]},
+    slow:  {name:'Slow ramp',  color:'#b7791f', r:[0.25,0.75,1.25,1.75,2.0, 2.5, 2.5, 2.5]},
+    miss:  {name:'Miss',       color:'#b42318', r:[0.1, 0.25,0.4, 0.5, 0.5, 0.5, 0.5, 0.5]},
+  },
+  funnelTarget: {impPerView:0.80, ctr:0.035, cvr:0.035},   // break-even funnel rates (ASSUMPTION); AOV from bundle share
+  gmvPer1k: [15, 25, 40],           // GMV per 1,000 views to test
+};
+
+// ═══ Math ═══
+const $=s=>document.querySelector(s);
+const m0=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString();
+const m2=n=>(n<0?'−$':'$')+Math.abs(n).toFixed(2);
+const K=n=>{const a=Math.abs(n),s=n<0?'−$':'$'; return a>=1e6? s+(a/1e6).toFixed(1)+'M' : a>=1e4? s+Math.round(a/1e3)+'K' : a>=1e3? s+(a/1e3).toFixed(1)+'K' : s+Math.round(a);};
+const pc=(n,d=0)=>(n<0?'−':'')+Math.abs(n*100).toFixed(d)+'%';
+const N=A.now, cashTotal=A.cashOut.reduce((a,c)=>a+c.amt,0);
+const sampleUnit=A.cogs+A.sampleShip, videosPerMonth=A.monthlySpend/A.costPerVideo;
+
+// Margin left per $1 of GMV after TikTok fee, commission, shipping and product; b = share of 2-bottle orders
+function margin(commR,b){
+  const c1=A.price*(1-A.fee-commR)-A.ship-A.cogs, c2=2*A.price*(1-A.fee-commR)-(A.ship+A.shipExtra2)-2*A.cogs;
+  return ((1-b)*c1+b*c2)/((1-b)*A.price+b*2*A.price) - A.processing - A.promoPct[A.promoPct.length-1];
+}
+// One scenario, month by month
+function run(r){
+  const n=A.months.length, cg=Array(n).fill(0);
+  for(let p=1;p<n;p++){ const tot=A.monthlySpend*(r[p-1]||0); cg[p]+=A.sellShare*tot; if(p+1<n) cg[p+1]+=(1-A.sellShare)*tot; }
+  let cum=0;
+  return A.months.map((mo,i)=>{
+    const L={mo, creatorGmv:cg[i]};
+    if(i===0){ // December: actual TikTok P&L + December creator cash
+      Object.assign(L,{gmv:N.gmv, creatorGmv:N.creatorGmv, fee:N.fee, comm:N.comm, ads:N.ads, ship:N.orders*A.ship, cogs:N.orders*A.cogs, proc:N.gmv*A.processing, promo:N.gmv*A.promoPct[0], creator:cashTotal, sampleCount:A.samplesDec, samples:A.samplesDec*sampleUnit, cc:0});
+    } else {
+      const b=A.bundle[i], g=cg[i]+A.baseGmv+A.halo*cg[i], orders=g/(A.price*(1+b));
+      Object.assign(L,{gmv:g, fee:g*A.fee, comm:cg[i]*A.comm, ads:0, ship:orders*(A.ship+b*A.shipExtra2), cogs:orders*A.cogs*(1+b), proc:g*A.processing, promo:g*A.promoPct[i],
+        creator:A.monthlySpend, cc:A.ccFee.base+A.ccFee.pct*g});
+      const vps=A.videosPerSample[Math.min(i+1,n-1)]; L.sampleCount=Math.round(videosPerMonth/vps); L.samples=L.sampleCount*sampleUnit;
+    }
+    L.contrib=L.gmv-L.fee-L.proc-L.promo-L.comm-L.ads-L.ship-L.cogs;
+    L.net=L.contrib-L.creator-L.samples-L.cc; cum+=L.net; L.cum=cum; return L;
+  });
+}
+const R={}; for(const k in A.scen) R[k]=run(A.scen[k].r);
+const P=R.proof;
+const stat=rows=>{ let trough=0,ti=0; rows.forEach((L,i)=>{if(L.cum<trough){trough=L.cum;ti=i;}});
+  return {trough, ti, be:rows.findIndex((L,i)=>i>0&&L.net>=0), pb:rows.findIndex((L,i)=>i>0&&L.cum>=0)}; };
+const SP=stat(P);
+
+// Break-even creator return at steady state (35% bundles), and at today's single bottles
+function beFor(b){ const k=margin(A.comm,b)+A.halo*margin(0,b)-A.ccFee.pct*(1+A.halo);
+  const fixed=A.monthlySpend+videosPerMonth/A.videosPerSample[A.videosPerSample.length-1]*sampleUnit+A.ccFee.base-A.baseGmv*(margin(0,b)-A.ccFee.pct); return fixed/k; }
+const bS=.35, beCreatorGmv=beFor(bS), beR=beCreatorGmv/A.monthlySpend, beR0=beFor(0)/A.monthlySpend;
+const beGmv=beCreatorGmv*(1+A.halo)+A.baseGmv;
+const videos=A.monthlySpend/A.costPerVideo, gmvPerVideo=beCreatorGmv/videos;
+const nowPer1k=N.creatorGmv/N.views*1000, campPer1k=N.campGmv/N.campViews*1000;
+const fmtViews=v=>v>=1000?(v/1000).toFixed(v>=1e4?0:1)+'K':Math.round(v).toLocaleString();
+
+// ═══ Page 8 ═══
+$('#topTiles').innerHTML=[
+  [m0(cashTotal),'Creator spend out of AlphaFlow\'s account in December ('+m0(A.committed)+' of the wallet owed once joined creators deliver)','bad'],
+  [m0(N.campGmv),'GMV so far from '+N.campPosts+' campaign videos ('+N.campViews.toLocaleString()+' views). Most content posts in January',''],
+  [beR.toFixed(1)+'×','Creator GMV each $1 of creator spend must bring back to break even',''],
+  [K(beGmv),'Monthly GMV where $25K a month of creators pays for itself',''],
+].map(([v,l,c])=>`<div class="tile ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+
+const cols=P.slice(0,7);
+const neg=v=>v?m0(-v):'–';
+const row=(label,f,cls='')=>`<tr class="${cls}"><td>${label}</td>${cols.map((L,i)=>`<td class="${i===0?'hl':''}">${f(L,i)}</td>`).join('')}</tr>`;
+const sec=t=>`<tr class="sec"><td colspan="${cols.length+1}">${t}</td></tr>`;
+$('#pl').innerHTML=`<thead><tr><th></th>${cols.map((L,i)=>`<th class="${i===0?'hl':''}">${L.mo}<small>${i===0?'actual':'plan'}</small></th>`).join('')}</tr></thead><tbody>`+
+  row('<b>GMV</b>',L=>`<b>${K(L.gmv)}</b>`)+
+  row('of which from creator videos',L=>K(L.creatorGmv),'mut')+
+  sec('On TikTok\'s statement')+
+  row('TikTok referral fee (6%)',L=>neg(L.fee))+
+  row('Payment processing'+(A.processing?'':' (none billed)'),L=>A.processing?neg(L.proc):'$0')+
+  row('Promotions (seller-funded discounts)',L=>L.promo?neg(L.promo):'$0')+
+  row('Creator commission',L=>neg(L.comm))+
+  row('Ad spend',L=>neg(L.ads))+
+  row('Shipping &amp; warehousing',(L,i)=>neg(L.ship)+(i===0?'*':''))+
+  sec('Off TikTok')+
+  row('Product cost',(L,i)=>neg(L.cogs)+(i===0?'*':''))+
+  row('Contribution',L=>`<span class="${L.contrib<0?'neg':''}">${m0(L.contrib)}</span>`,'tot')+
+  row('Creator spend (when it leaves the account)',L=>neg(L.creator))+
+  row('Samples (product + shipping on every one)',L=>neg(L.samples))+
+  row('samples shipped',L=>L.sampleCount.toLocaleString(),'mut')+
+  row('Cult Content fee',L=>neg(L.cc))+
+  row('Net profit (loss)',L=>`<span class="${L.net<0?'neg':'pos'}">${m0(L.net)}</span>`,'net')+
+  row('Cumulative since December',L=>`<span class="${L.cum<0?'neg':'pos'}">${m0(L.cum)}</span>`,'mut')+
+  '</tbody>';
+$('#plNote').innerHTML=`December: TikTok P&amp;L (last 30 days) plus creator cash (${A.cashOut.map(c=>c.what+' '+m0(c.amt)).join(', ')}). *Estimated: TikTok hasn't posted December's shipping yet, and product cost is ${m2(A.cogs)} a bottle. Processing and card fees were $0 on every TikTok statement in 90 days. TikTok collects and pays sales tax, so it's outside GMV; net profit is before income tax. No discounts were funded in 90 days; the plan sets promotions at ${pc(A.promoPct[1])} of GMV for bundle and flash-sale discounts. Samples are ${m2(sampleUnit)} each (product plus ${m2(A.sampleShip)} shipping). Plan: proof case (page 10), no ads until content proves itself.`;
+$('#headline').innerHTML=`<b class="h">The bottom line:</b> in the proof case the shop loses money through ${A.monthsLong[SP.be-1]} and turns profitable in <b>${A.monthsLong[SP.be]}</b>, when monthly GMV passes ${K(beGmv)}. The investment peaks at <b>${m0(-SP.trough)}</b> in ${A.monthsLong[SP.ti]}. That's the number to agree on now: how far AlphaFlow will go before the gates on page 10 have to show it's working.`;
+
+// ═══ Page 9: chain ═══
+const FT=A.funnelTarget, per1kBE=FT.impPerView*FT.ctr*FT.cvr*A.price*(1+bS)*1000, viewsNeeded=gmvPerVideo/per1kBE*1000;
+$('#chain').innerHTML=[
+  [K(A.monthlySpend),'Creator spend','in month 1'],
+  [Math.round(videos),'Videos','posted in month 2, about '+m0(A.costPerVideo)+' each'],
+  [fmtViews(viewsNeeded),'Views per video','at '+m2(per1kBE)+' GMV per 1,000 views'],
+  [m0(gmvPerVideo),'Creator GMV per video','over about 6 weeks'],
+  [K(beCreatorGmv),'Creator GMV',beR.toFixed(1)+'× the spend'],
+  [K(beGmv),'Total shop GMV','with the search and shop sales it drives'],
+].map(([b,i,s])=>`<div class="step"><b>${b}</b><i>${i}</i>${s}</div>`).join('');
+$('#chainNote').innerHTML=`A creator sale keeps ${pc(margin(A.comm,0))} after TikTok's fee, commission, shipping and product (${pc(margin(A.comm,bS))} once ${pc(bS)} of orders are 2 bottles). Each $1 of creator GMV also brings about ${m2(A.halo)} of search and shop sales, which keep more because no commission is paid. Samples and our fee come out of the rest.`;
+
+// ═══ Page 9: lag ═══
+$('#lag').innerHTML=['','Month 1','Month 2','Month 3','Month 4'].map(h=>`<div class="h">${h}</div>`).join('')+
+  `<div class="lab">December cash</div><div class="bar b1">${K(A.monthlySpend)} out</div><div class="bar b3">Videos post · ${pc(A.sellShare)} of sales</div><div class="bar b4">${pc(1-A.sellShare)} of sales</div><div></div>`+
+  `<div class="lab">January cash</div><div></div><div class="bar b1">${K(A.monthlySpend)} out</div><div class="bar b3">Videos post · ${pc(A.sellShare)} of sales</div><div class="bar b4">${pc(1-A.sellShare)} of sales</div>`;
+
+// ═══ Page 9: per video ═══
+$('#perVideo').innerHTML='<thead><tr><th>GMV per 1,000 views</th><th>Views per video needed</th><th>Views a month</th></tr></thead><tbody>'+
+  [nowPer1k,...A.gmvPer1k].map(g=>{const v=gmvPerVideo/g*1000; return `<tr><td>${m2(g)}${g===nowPer1k?' (today)':''}</td><td><b>${fmtViews(v)}</b></td><td>${(v*videos/1e6).toFixed(1)}M</td></tr>`}).join('')+
+  `<tr class="mut"><td>Today</td><td>${Math.round(N.views/N.videos)}</td><td>${(N.views/1000).toFixed(0)}K</td></tr></tbody>`;
+$('#beBox').innerHTML=`<b class="h">Break-even:</b> each $1 of creator spend has to bring back <b>${beR.toFixed(1)}×</b> in creator GMV, about <b>${m0(gmvPerVideo)} per video</b>. With today's single-bottle orders it's ${beR0.toFixed(1)}×, so bundles are worth ${(beR0-beR).toFixed(1)}× of creator performance.`;
+$('#beNote').innerHTML=`Today the shop sells ${m2(nowPer1k)} per 1,000 creator views (${m2(campPer1k)} on the first campaign videos), and the average video gets ${Math.round(N.views/N.videos)} views. Both have to move: views per video by finding and paying the creators whose videos travel, and sales per view through hooks, offers and bundles. If either stays where it is, more creator spend doesn't break even.`;
+
+// ═══ Page 10: chart ═══
+(function(){
+  const W=720,H=230,l=58,r=118,t=12,b=26, keys=Object.keys(A.scen), n=A.months.length;
+  const all=keys.flatMap(k=>R[k].map(L=>L.cum)); let lo=Math.min(...all), hi=Math.max(0,...all);
+  const step=50000; lo=Math.floor(lo/step)*step; hi=Math.max(Math.ceil(hi/step)*step, step/2);
+  const x=i=>l+i*(W-l-r)/(n-1), y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
+  let s='';
+  for(let v=lo;v<=hi;v+=step) s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#1c2321':'#dde3e0'}" stroke-width="${v===0?1.2:1}"/><text x="${l-6}" y="${y(v)+3}" font-size="9" fill="#5f6b66" text-anchor="end">${v===0?'$0':K(v)}</text>`;
+  A.months.forEach((m,i)=>s+=`<text x="${x(i)}" y="${H-8}" font-size="9" fill="#5f6b66" text-anchor="middle">${m}</text>`);
+  const ends=keys.map(k=>({k,v:R[k][n-1].cum})).sort((a,b)=>b.v-a.v); let lastY=-99;
+  ends.forEach(e=>{let yy=y(e.v); if(yy-lastY<14) yy=lastY+14; e.ly=yy; lastY=yy;});
+  keys.forEach(k=>{const c=A.scen[k].color, pts=R[k].map((L,i)=>`${x(i)},${y(L.cum)}`).join(' ');
+    s+=`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    R[k].forEach((L,i)=>s+=`<circle cx="${x(i)}" cy="${y(L.cum)}" r="2.6" fill="${c}"/>`);
+    const e=ends.find(e=>e.k===k); s+=`<text x="${W-r+8}" y="${e.ly+3}" font-size="9.5" font-weight="700" fill="${c}">${A.scen[k].name} ${K(R[k][n-1].cum)}</text>`;});
+  s+=`<text x="${x(SP.ti)}" y="${y(SP.trough)-8}" font-size="8.5" fill="#1f6b45" text-anchor="middle">proof case peak ${K(SP.trough)}</text>`;
+  $('#chart').innerHTML=s;
+})();
+
+// ═══ Page 10: scenario table ═══
+$('#scen').innerHTML='<thead><tr><th>Case</th><th>Creator GMV per $1<small>Jan → Apr content</small></th><th>Monthly GMV<small>April</small></th><th>First profitable month</th><th>Peak investment</th><th>Cumulative<small>end of Aug</small></th></tr></thead><tbody>'+
+  Object.keys(A.scen).map(k=>{const s=A.scen[k], st=stat(R[k]), L=R[k];
+    return `<tr><td><b style="color:${s.color}">${s.name}</b></td><td>${s.r.slice(0,4).map(v=>(+v.toFixed(2))+'×').join(' → ')}</td><td>${K(L[4].gmv)}</td><td>${st.be>0?A.months[st.be]:'not by Aug'}</td><td>${st.ti===n8()?'still growing':m0(-st.trough)}</td><td class="${L[8].cum<0?'neg':'pos'}">${m0(L[8].cum)}</td></tr>`}).join('')+'</tbody>';
+function n8(){return A.months.length-1;}
+$('#scenNote').innerHTML=`Every case keeps creator spend at ${m0(A.monthlySpend)} a month to show the cost of not acting. In practice the gates below cut spend in the slow and miss cases by the end of February, which caps the loss. ${SP.pb>0?`In the proof case everything invested is earned back by ${A.monthsLong[SP.pb]}.`:`In the proof case the shop earns about ${K(P[n8()].net)} a month by August, so earning back the rest of the ${K(-SP.trough)} peak takes about ${Math.ceil(-P[n8()].cum/P[n8()].net)} more months at that rate. Raising creator GMV per $1 above 4.5× or cutting spend once the winners are known shortens that.`}`;
+
+// ═══ Page 10: gates, steps, assumptions ═══
+const pr=A.scen.proof.r, perVid=x=>x*A.costPerVideo, vAt=(x,g)=>fmtViews(perVid(x)/g*1000);
+$('#gates').innerHTML=[
+  ['Jan 31',`<b>January content at ${pr[0].toFixed(1)}×+</b>, about ${m0(perVid(pr[0]))} of GMV per video (${vAt(pr[0],20)} views at $20 per 1,000). Below that, replace the bottom half of creators before February's money goes out.`],
+  ['Feb 28',`<b>February content at ${pr[1].toFixed(1)}×+</b> (${m0(perVid(pr[1]))} per video). Below 1×, cut creator spend to $10K a month and fix the content first.`],
+  ['Mar 31',`<b>March content at ${pr[2].toFixed(1)}×+ and rising.</b> Keep $25K a month and add Spark Ads on the best videos at 3×+ ROAS.`],
+  ['Apr 30',`<b>${beR.toFixed(1)}×+ and a profitable month.</b> That's the proof to raise creator spend toward six figures.`],
+].map(([m,t])=>`<div class="gate"><b class="m">${m}</b><div>${t}</div></div>`).join('');
+$('#steps').innerHTML=[
+  `Agree the peak investment (${K(-SP.trough)}) and the four gates`,
+  `Share product cost by SKU, and the list of creators Christian Marquez worked with`,
+  `Get December's creators posting before the retainers end Jan 9`,
+  `Lead every creator brief with the 2-bottle bundle`,
+  `Weekly report: views per video, GMV per 1,000 views, creator GMV per $1`,
+].map(s=>`<li>${s}</li>`).join('');
+$('#assume').innerHTML=`<b class="h">Assumptions to confirm:</b> $25K buys about ${Math.round(videos)} videos (${m0(A.costPerVideo)} each); each $1 of creator GMV brings ${m2(A.halo)} of search and shop sales; product cost ${m2(A.cogs)}; promotions ${pc(A.promoPct[1])} of GMV; our fee at Launch terms (${m0(A.ccFee.base)} + ${pc(A.ccFee.pct)} of sales).`;
+
+// ═══ Page 11: earnings mechanism report (first edition: last 30 days, Reacher) ═══
+const M = {
+  window: 'November 14 to December 14',
+  samples: {requested:3314, shipped:192, videos:117, pending:84, unfulfilled:23},
+  // Videos posted in the window, split by creator strategy (Reacher video and campaign data)
+  // Each group is measured on its own; each retainer is its own campaign and its own row.
+  groups: [
+    {g:'Retainers', sub:'one creator per Reacher campaign, tracked individually', rows:[
+      {name:'@pro.strongman.shane', deal:'$2,000 for 5 videos', spend:2000, target:5, videos:3, views:576, orders:0, gmv:0},
+      {name:'@royalsavitar (Rodrigo)', deal:'$1,500 for 5 videos', spend:1500, target:5, videos:0},
+      {name:'@auntiechrissy55 (Chrissy)', deal:'$2,000 for 5 videos', spend:2000, target:5, videos:0, note:'joined Dec 10'},
+      {name:'Josh', deal:'$2,000 for 5 videos', spend:0, target:5, videos:null, note:'not joined yet'},
+      {name:'Nich', deal:'$2,100 for 5 videos', spend:0, target:5, videos:null, note:'not joined yet'},
+    ]},
+    {g:'Challenge', sub:'Kick-off: $250 for 10 videos', rows:[
+      {name:'23 creators (8 have posted)', deal:'$25 a video', spend:5750, target:230, videos:26, views:1111, orders:1, gmv:29.99},
+    ]},
+    {g:'Christian Marquez creators', sub:'4 of 6 accounts, to confirm', rows:[
+      {name:'@mcamila0301', deal:'paid directly', spend:null, videos:2, views:734, orders:0, gmv:0},
+      {name:'@fitpartnertipss', deal:'paid directly', spend:null, videos:1, views:110, orders:0, gmv:0},
+      {name:'@fitness.beauty.gu, @dianarodriguezs1, @lisa.saldarriaga, @laosoriotips', deal:'', spend:null, videos:0, note:'no videos yet'},
+      {name:'Group total', deal:'', spend:10400, videos:3, views:844, orders:0, gmv:0, total:true},
+    ]},
+    {g:'Open sampling', sub:'free sample, no paid deal', rows:[
+      {name:'All other creators', deal:'samples only', spend:null, videos:92, views:5352, orders:2, gmv:65.48},
+    ]},
+    {g:'Brand account', sub:'AlphaFlow\'s own, AI-generated', rows:[
+      {name:'@myalphaflow2', deal:'', spend:null, videos:23, views:5108, orders:2, gmv:71.98},
+    ]},
+  ],
+  // Creator (affiliate) video funnel from TikTok Seller Center, same window
+  fun: {videos:124, views:7883, impressions:6266, clicks:202, orders:4, gmv:120.23},
+  target: A.funnelTarget,
+};
+$('#mWin').textContent=M.window;
+const sm=M.samples, sCost=sm.shipped*sampleUnit;
+$('#mTiles').innerHTML=[
+  [sm.shipped,'Samples shipped, from '+sm.requested.toLocaleString()+' requests',''],
+  [m0(sCost),'Sample cost: '+m2(sampleUnit)+' each for product and shipping','bad'],
+  [(sm.videos/sm.shipped).toFixed(2),'Videos per sample ('+sm.videos+' videos so far; '+sm.pending+' samples still due to post)',''],
+  [Math.round(M.fun.views/M.fun.videos),'Average views per creator video','bad'],
+].map(([v,l,c])=>`<div class="tile ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+
+$('#mSeg').innerHTML='<thead><tr><th>Group / creator</th><th style="text-align:left">Deal</th><th>Spend</th><th>Videos</th><th>Avg views</th><th>Orders</th><th>GMV</th><th>Cost per video</th></tr></thead><tbody>'+
+  M.groups.map(G=>`<tr class="sec"><td colspan="8">${G.g} <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--mut)">· ${G.sub}</span></td></tr>`+
+    G.rows.map(r=>{ const tv=r.target?`<span style="color:var(--mut)"> / ${r.target}</span>`:'';
+      const sp=r.spend==null?'–':m0(r.spend);
+      if(!r.videos) return `<tr><td>${r.name}</td><td style="text-align:left">${r.deal}</td><td>${sp}</td><td>${r.videos===0?'0'+tv:'–'}</td><td colspan="4" style="text-align:left;color:var(--amber)">${r.note||''}</td></tr>`;
+      return `<tr${r.total?' style="font-weight:700"':''}><td>${r.name}</td><td style="text-align:left">${r.deal}</td><td>${sp}</td><td>${r.videos}${tv}</td><td>${Math.round(r.views/r.videos)}</td><td>${r.orders}</td><td>${m0(r.gmv)}</td><td>${r.spend?m0(r.spend/r.videos):'–'}</td></tr>`; }).join('')).join('')+'</tbody>';
+$('#mSegNote').innerHTML=`Videos posted ${M.window}, from Reacher. Spend is what each deal costs once delivered; cost per video is spend over videos posted so far. Retainers cost about $400 a video at full delivery against $25 in the challenge, so each retainer has to earn 16× more per video to be worth it. Christian's creators posted on Dec 14 and already average the most views of any paid group. From January every row also shows creator GMV per $1.`;
+
+const F=M.fun, T=M.target, aovT=A.price*(1+bS), aovNow=F.gmv/F.orders;
+const per1kT=T.impPerView*T.ctr*T.cvr*aovT*1000, viewsT=gmvPerVideo/per1kT*1000;
+const fr=[
+  ['Samples shipped', sm.shipped, '', '', ''],
+  ['Videos posted', sm.videos, 'Videos per sample', (sm.videos/sm.shipped).toFixed(2), A.videosPerSample[A.videosPerSample.length-1].toFixed(1), (A.videosPerSample.at(-1))/(sm.videos/sm.shipped)],
+  ['Views', F.views.toLocaleString(), 'Views per video', Math.round(F.views/F.videos).toLocaleString(), fmtViews(viewsT), viewsT/(F.views/F.videos)],
+  ['Product impressions', F.impressions.toLocaleString(), 'Impressions per view', (F.impressions/F.views).toFixed(2), T.impPerView.toFixed(2), T.impPerView/(F.impressions/F.views)],
+  ['Product clicks', F.clicks, 'Click-through rate', pc(F.clicks/F.impressions,1), pc(T.ctr,1), T.ctr/(F.clicks/F.impressions)],
+  ['Orders', F.orders, 'Click-to-order rate', pc(F.orders/F.clicks,1), pc(T.cvr,1), T.cvr/(F.orders/F.clicks)],
+  ['GMV', m0(F.gmv), 'Average order', m2(aovNow), m2(aovT), aovT/aovNow],
+];
+$('#mFun').innerHTML='<thead><tr><th>Stage</th><th>This month</th><th style="text-align:left">Rate</th><th>This month</th><th>Break-even</th><th>Gap</th></tr></thead><tbody>'+
+  fr.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td style="text-align:left">${r[2]}</td><td>${r[3]}</td><td><b>${r[4]}</b></td><td class="${r[5]>3?'neg':r[5]>1.05?'':'pos'}">${r[5]? (r[5]<=1.05?'on track':(r[5]>=10?Math.round(r[5]):r[5].toFixed(1))+'×') : ''}</td></tr>`).join('')+'</tbody>';
+const gaps=fr.filter(r=>r[5]).sort((a,b)=>b[5]-a[5]);
+$('#mFix').innerHTML=`<b class="h">What to fix first:</b> ${gaps[0][2].toLowerCase()}. It's ${Math.round(gaps[0][5])}× short of break-even, while the other steps are within ${gaps[1][5].toFixed(1)}×. Clicks and conversion are within 2× of what's needed; the videos just aren't being seen. Next month's creator spend goes to creators whose videos already travel (high views per video in Reacher), not to more creators at today's reach. At break-even rates a video earns ${m2(per1kT)} per 1,000 views, so it needs about ${fmtViews(viewsT)} views.`;
+</script>
+</body>
+</html>
