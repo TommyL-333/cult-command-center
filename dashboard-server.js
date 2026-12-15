@@ -834,6 +834,20 @@ app.get('/proposals/:slug', (req, res) => {
   res.sendFile(filePath);
 });
 
+// Client audit reports — portal.cultcontent.cc/audit/<slug> serves audits/<slug>.html.
+// Public like /proposals (registered before requireAuth), noindex, never cached.
+const AUDITS_DIR = path.join(__dirname, 'audits');
+app.get('/audit/:slug', (req, res) => {
+  const slug = req.params.slug;
+  if (!SLUG_RE.test(slug)) return res.status(400).send('Bad request');
+  const filePath = path.join(AUDITS_DIR, slug + '.html');
+  if (!fs.existsSync(filePath)) return res.status(404).send('Audit not found');
+  res.setHeader('Content-Type', 'text/html');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.sendFile(filePath);
+});
+
 // Proposal signing — stores name + timestamp to proposals/signatures.json
 const SIGNATURES_FILE = path.join(PROPOSALS_DIR, 'signatures.json');
 function readSignatures() {
