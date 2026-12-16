@@ -1996,6 +1996,7 @@ try {
   });
 } catch (e) { console.error('[support-tickets] registration failed:', e.message); }
 try { require('./routes/inner-circle-spark-brand')(app, { express, requireClientSession, loadBrands }); } catch (e) { console.error('[inner-circle-spark-brand] registration failed:', e.message); }
+try { require('./routes/discord-triage')(app, { requireAuth }); console.log('[discord-triage] routes registered'); } catch (e) { console.error('[discord-triage] registration failed:', e.message); }
 
 // Ops Engine "My Tasks" per-person UI. Mounted BEFORE app.use(requireAuth) so
 // unauthenticated API hits return a clean JSON 401 (the module carries its own
