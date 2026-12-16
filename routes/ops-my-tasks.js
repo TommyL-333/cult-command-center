@@ -4115,13 +4115,14 @@ function doLoad(){
     var el=document.getElementById('do-ts');
     if(el)el.textContent='Updated '+new Date(j.generatedAt).toLocaleTimeString();
 
-    // Samples
+    // Samples — actual Reacher API shape
     var s=j.samples||{};
-    var pending=s.pending_count!=null?s.pending_count:s.pending!=null?s.pending:null;
-    var expiring=s.expiring_soon!=null?s.expiring_soon:s.expiring!=null?s.expiring:null;
-    var approved=s.approved_today!=null?s.approved_today:s.today_approved!=null?s.today_approved:null;
-    var monthly=s.monthly_total!=null?s.monthly_total:s.total_this_month!=null?s.total_this_month:null;
-    var inv=s.inventory_remaining!=null?s.inventory_remaining:s.inventory!=null?s.inventory:null;
+    var pending=s.pendingReview!=null?s.pendingReview.count:null;
+    var expiring=s.pendingReview!=null?s.pendingReview.expiringSoon:null;
+    var approved=s.approvalTarget!=null?s.approvalTarget.dailyCurrent:null;
+    var monthly=s.approvalTarget!=null?s.approvalTarget.monthlyUsed:null;
+    var inv=(s.sampleInventory&&s.sampleInventory.products&&s.sampleInventory.products[0])
+      ?s.sampleInventory.products[0].totalInventory:null;
     document.getElementById('do-samples').innerHTML=
       doTile(pending,'Pending',function(v){return v>50?'red':v>20?'yellow':'green';})+
       doTile(expiring,'Expiring soon',function(v){return v>10?'red':v>3?'yellow':'green';})+

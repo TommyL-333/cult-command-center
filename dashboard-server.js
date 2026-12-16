@@ -4765,16 +4765,35 @@ app.get('/api/admin/daily-ops', requireAuth, async (req, res) => {
 
   try {
     // Parallel fetch across both shops
+    // Try multiple known Reacher endpoint shapes for promos/automations
+    async function fetchSafeFirst(rc, paths) {
+      for (const p of paths) {
+        try {
+          const r = await rc.get(p);
+          const d = r.data;
+          if (d && (Array.isArray(d) || (typeof d === 'object' && Object.keys(d).length > 0))) {
+            console.log('[daily-ops] hit', p);
+            return d;
+          }
+        } catch (e) {
+          console.error('[daily-ops] miss', p, e.response?.status || e.message);
+        }
+      }
+      return null;
+    }
+    const PROMO_PATHS = ['/promotions', '/promotion-activities', '/campaigns', '/campaign'];
+    const AUTO_PATHS  = ['/automations', '/automations/list'];
+
     const [
       sampleMetrics,
       alphaPromos, elascoPromos,
       alphaAutos,  elascoAutos,
     ] = await Promise.all([
       fetchSafe(reacherClient(SHOPS[0].id), '/samples/metrics'),
-      fetchSafe(reacherClient(SHOPS[0].id), '/promotions'),
-      fetchSafe(reacherClient(SHOPS[1].id), '/promotions'),
-      fetchSafe(reacherClient(SHOPS[0].id), '/automations'),
-      fetchSafe(reacherClient(SHOPS[1].id), '/automations'),
+      fetchSafeFirst(reacherClient(SHOPS[0].id), PROMO_PATHS),
+      fetchSafeFirst(reacherClient(SHOPS[1].id), PROMO_PATHS),
+      fetchSafeFirst(reacherClient(SHOPS[0].id), AUTO_PATHS),
+      fetchSafeFirst(reacherClient(SHOPS[1].id), AUTO_PATHS),
     ]);
 
     console.log('[daily-ops] raw samples:', JSON.stringify(sampleMetrics)?.slice(0, 300));
