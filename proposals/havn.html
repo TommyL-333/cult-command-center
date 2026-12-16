@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Havn × Cult Content — Chakra Series Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #04030a;
+  --surface: #09060f;
+  --card: #0f0c18;
+  --card2: #130f1e;
+  --border: #1f1535;
+  --border-gold: rgba(201,168,76,.22);
+  --accent: #c9a84c;
+  --accent-dim: rgba(201,168,76,.12);
+  --accent-glow: rgba(201,168,76,.08);
+  --violet: #7c3aed;
+  --violet-light: #a78bfa;
+  --violet-muted: rgba(124,58,237,.18);
+  --amethyst: #9333ea;
+  --text: #e4daf5;
+  --muted: #6b5a8e;
+  --light: #9b88c9;
+
+  /* chakra spectrum */
+  --root:    #c0392b;
+  --sacral:  #d4620f;
+  --solar:   #c9a84c;
+  --heart:   #27ae60;
+  --throat:  #2471a3;
+  --thirdeye:#6c3483;
+  --crown:   #9b59b6;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { opacity: .8; }
+
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 28px; }
+
+.geo-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.geo-bg::before {
+  content: '';
+  position: absolute;
+  top: -40%; left: 50%; transform: translateX(-50%);
+  width: 120vw; height: 120vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,.07) 0%, transparent 65%);
+}
+.geo-ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid rgba(201,168,76,.04);
+}
+.geo-ring:nth-child(2) { width: 400px; height: 400px; top: 10%; left: 50%; transform: translateX(-50%); }
+.geo-ring:nth-child(3) { width: 600px; height: 600px; top: 5%; left: 50%; transform: translateX(-50%); }
+.geo-ring:nth-child(4) { width: 800px; height: 800px; top: 0%; left: 50%; transform: translateX(-50%); }
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid var(--border);
+  background: rgba(4,3,10,.92);
+  backdrop-filter: blur(12px);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 920px; margin: 0 auto; padding: 0 28px;
+  height: 52px;
+}
+.nav-brand {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--accent);
+}
+.nav-links { display: flex; gap: 24px; }
+.nav-links a {
+  font-size: .72rem; font-weight: 500; color: var(--muted);
+  letter-spacing: .08em; text-transform: uppercase;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--text); }
+
+.section-label {
+  display: flex; align-items: center; gap: 14px;
+  font-family: 'Cinzel', serif;
+  font-size: .6rem; font-weight: 400; letter-spacing: .24em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 28px;
+}
+.section-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(201,168,76,.35), transparent);
+}
+
+.hero {
+  position: relative; z-index: 1;
+  padding: 80px 0 60px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'Cinzel', serif;
+  font-size: .62rem; font-weight: 400; letter-spacing: .22em;
+  color: var(--accent); text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.hero-eyebrow::before,
+.hero-eyebrow::after { content: '✦'; font-size: .5rem; opacity: .6; }
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.8rem; font-weight: 600; line-height: 1.18;
+  color: var(--text); margin-bottom: 20px;
+  text-wrap: balance;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.08rem; font-style: italic;
+  color: var(--light); max-width: 560px; margin: 0 auto 36px;
+  line-height: 1.6;
+}
+.meta-row {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 24px;
+  font-size: .72rem; color: var(--muted); letter-spacing: .05em;
+}
+.meta-row span strong { color: var(--text); }
+
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--border-gold);
+  border-radius: 10px; overflow: hidden;
+  background: var(--surface);
+  margin: 40px 0;
+}
+.kpi-cell {
+  padding: 24px 20px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.kpi-cell:last-child { border-right: none; }
+.kpi-num {
+  font-family: 'Cinzel', serif;
+  font-size: 1.9rem; font-weight: 600; color: var(--accent);
+  letter-spacing: -.02em;
+  display: block; margin-bottom: 6px;
+}
+.kpi-label {
+  font-size: .68rem; color: var(--muted);
+  letter-spacing: .1em; text-transform: uppercase;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+}
+.card + .card { margin-top: 12px; }
+.card-gold { background: var(--accent-glow); border-color: var(--border-gold); }
+.card-accent-left { border-left: 3px solid var(--accent); }
+.card-violet { background: var(--violet-muted); border-color: rgba(124,58,237,.3); }
+
+section { padding: 60px 0; border-bottom: 1px solid var(--border); position: relative; z-index: 1; }
+section:last-of-type { border-bottom: none; }
+
+p { color: var(--light); line-height: 1.75; margin-bottom: 12px; }
+p:last-child { margin-bottom: 0; }
+h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.75rem; font-weight: 600;
+  color: var(--text); margin-bottom: 10px;
+}
+h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem; font-weight: 600;
+  color: var(--text); margin-bottom: 8px;
+}
+
+.chakra-grid { display: grid; gap: 10px; }
+.chakra-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  display: flex; gap: 20px; align-items: flex-start;
+  border-left-width: 3px;
+}
+.chakra-num {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem; color: var(--muted);
+  letter-spacing: .18em; text-transform: uppercase;
+  white-space: nowrap; padding-top: 3px;
+  min-width: 20px;
+}
+.chakra-body { flex: 1; }
+.chakra-name {
+  font-family: 'Cinzel', serif;
+  font-size: .78rem; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.chakra-hz { font-size: .68rem; color: var(--muted); margin-bottom: 8px; display: block; }
+.chakra-story {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-size: .98rem;
+  color: var(--light); line-height: 1.6;
+}
+.chakra-hook {
+  font-size: .78rem; color: var(--muted);
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.brief-preview {
+  background: var(--card2);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 24px 0;
+}
+.brief-preview-top {
+  background: linear-gradient(135deg, #0f0c1c, #1a1030);
+  padding: 28px 32px;
+  border-bottom: 1px solid var(--border-gold);
+}
+.brief-preview-top .label {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 8px; display: block;
+}
+.brief-preview-top h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; font-weight: 600;
+  color: var(--text); margin-bottom: 4px;
+}
+.brief-preview-top p { font-size: .82rem; color: var(--muted); }
+.brief-preview-body {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border);
+}
+.brief-tile {
+  background: var(--card);
+  padding: 16px 20px; text-align: center;
+}
+.brief-tile .num {
+  font-family: 'Cinzel', serif;
+  font-size: 1.3rem; color: var(--accent);
+  display: block; margin-bottom: 4px;
+}
+.brief-tile .sub { font-size: .68rem; color: var(--muted); }
+.brief-cta {
+  padding: 24px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap;
+}
+.brief-cta p { font-size: .84rem; color: var(--light); flex: 1; min-width: 200px; }
+.btn-brief {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent); color: #04030a;
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  padding: 12px 22px; border-radius: 6px;
+  white-space: nowrap; transition: opacity .2s;
+}
+.btn-brief:hover { color: #04030a; opacity: .85; }
+
+.roster-tier {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--muted);
+  padding: 10px 0 8px; border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.creator-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 90px 90px 90px 90px;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.creator-row-header {
+  display: grid;
+  grid-template-columns: 1fr 90px 90px 90px 90px 90px;
+  padding: 8px 16px 8px 20px;
+  gap: 0;
+  margin-bottom: 4px;
+}
+.creator-row-header span {
+  font-size: .62rem; color: var(--muted);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.creator-col {
+  padding: 16px 12px;
+  border-right: 1px solid var(--border);
+  background: var(--card);
+  display: flex; align-items: center;
+}
+.creator-col:last-child { border-right: none; }
+.creator-col:first-child { padding-left: 20px; }
+.creator-handle { font-weight: 500; color: var(--text); font-size: .88rem; display: block; }
+.creator-niche { font-size: .7rem; color: var(--muted); }
+.creator-col .val { font-family: 'Cinzel', serif; font-size: .88rem; color: var(--text); }
+.creator-col .val.gold { color: var(--accent); }
+.creator-col.anchor { background: rgba(201,168,76,.05); }
+.anchor-badge {
+  display: inline-block;
+  font-size: .58rem; letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(201,168,76,.3);
+  border-radius: 20px;
+  padding: 2px 8px; margin-top: 4px;
+}
+
+.inv-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.inv-row:last-child { border-bottom: none; }
+.inv-label { font-size: .86rem; color: var(--light); }
+.inv-val { font-family: 'Cinzel', serif; font-size: .9rem; color: var(--text); white-space: nowrap; }
+.inv-val.total { font-size: 1.1rem; color: var(--accent); font-weight: 600; }
+.inv-row.total-row .inv-label { font-weight: 600; color: var(--text); }
+
+.package-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 14px;
+  margin-top: 24px;
+}
+.pkg-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 20px;
+  text-align: center;
+}
+.pkg-card.featured {
+  border-color: var(--border-gold);
+  background: linear-gradient(160deg, rgba(201,168,76,.08), var(--card));
+}
+.pkg-name {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 10px;
+}
+.pkg-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-weight: 600; color: var(--accent);
+  margin-bottom: 4px;
+}
+.pkg-sub { font-size: .72rem; color: var(--muted); margin-bottom: 14px; }
+.pkg-details { font-size: .78rem; color: var(--light); line-height: 1.65; }
+
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-row {
+  display: grid; grid-template-columns: 100px 1fr;
+  gap: 24px; padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tl-row:last-child { border-bottom: none; }
+.tl-week {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--accent);
+  padding-top: 2px;
+}
+.tl-body h4 { font-size: .88rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.tl-body p { font-size: .82rem; color: var(--muted); margin: 0; }
+
+.accs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.acc-col h4 {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 14px;
+}
+.acc-list { list-style: none; }
+.acc-list li {
+  font-size: .84rem; color: var(--light);
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.acc-list li:last-child { border-bottom: none; }
+.acc-list li::before { content: '◇'; color: var(--accent); font-size: .6rem; margin-top: 4px; flex-shrink: 0; }
+
+.acceptance {
+  background: linear-gradient(160deg, rgba(201,168,76,.06), var(--surface));
+  border: 1px solid var(--border-gold);
+  border-radius: 14px;
+  padding: 36px 40px;
+  margin-top: 40px;
+}
+.acceptance-heading {
+  font-family: 'Cinzel', serif;
+  font-size: .68rem; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 20px;
+}
+.sig-wrap { position: relative; margin: 20px 0; }
+#sig-input {
+  width: 100%;
+  background: rgba(201,168,76,.05);
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.5rem; color: var(--accent);
+  outline: none;
+  transition: border-color .2s;
+}
+#sig-input:focus { border-color: rgba(201,168,76,.5); }
+#sig-input::placeholder { color: rgba(201,168,76,.2); font-size: 1rem; }
+.sig-actions { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.btn-sign {
+  flex: 1;
+  background: var(--accent); color: #04030a;
+  border: none; border-radius: 8px; cursor: pointer;
+  font-family: 'Cinzel', serif;
+  font-size: .72rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  padding: 14px 24px;
+  transition: opacity .2s;
+}
+.btn-sign:hover { opacity: .85; }
+.btn-contact {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--border-gold);
+  color: var(--accent);
+  border-radius: 8px; cursor: pointer;
+  font-family: 'Cinzel', serif;
+  font-size: .72rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase;
+  padding: 14px 24px;
+  transition: opacity .2s;
+}
+.btn-contact:hover { opacity: .7; }
+.sig-status {
+  margin-top: 14px; font-size: .8rem; color: var(--accent);
+  min-height: 20px; font-style: italic; display: none;
+}
+
+.bio-card {
+  background: var(--card2);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  padding: 28px;
+  margin-top: 24px;
+  display: flex; gap: 24px; align-items: flex-start;
+}
+.bio-img {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-gold);
+  flex-shrink: 0;
+}
+.bio-title {
+  font-family: 'Cinzel', serif;
+  font-size: .64rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 10px;
+}
+.bio-body { font-size: .84rem; color: var(--light); line-height: 1.72; }
+
+.closing {
+  position: relative; overflow: hidden;
+  min-height: 420px;
+  display: flex; align-items: flex-end;
+  padding: 0;
+}
+.closing-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(4,3,10,.98) 30%, rgba(4,3,10,.6) 100%);
+}
+.closing-content {
+  position: relative; z-index: 2;
+  width: 100%; padding: 60px 48px 60px;
+}
+.closing-content h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-style: italic;
+  color: var(--text); margin-bottom: 12px;
+}
+.closing-content p { color: var(--light); font-size: .88rem; max-width: 460px; margin-bottom: 0; }
+.closing-badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.closing-badge {
+  font-family: 'Cinzel', serif;
+  font-size: .58rem; letter-spacing: .16em;
+  text-transform: uppercase;
+  border: 1px solid rgba(201,168,76,.3);
+  color: var(--accent);
+  padding: 6px 14px; border-radius: 20px;
+  background: rgba(201,168,76,.05);
+}
+
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 28px 0;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px;
+}
+.foot-brand {
+  font-family: 'Cinzel', serif;
+  font-size: .64rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--muted);
+}
+.foot-email { font-size: .78rem; color: var(--accent); }
+
+.note {
+  background: var(--accent-glow);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 12px 18px;
+  font-size: .82rem; color: var(--light);
+}
+.note strong { color: var(--text); }
+
+.proj-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px; margin-top: 20px;
+}
+.proj-cell {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px; text-align: center;
+}
+.proj-cell .pnum {
+  font-family: 'Cinzel', serif;
+  font-size: 1.5rem; color: var(--accent);
+  display: block; margin-bottom: 4px;
+}
+.proj-cell .plabel { font-size: .7rem; color: var(--muted); }
+
+/* momentum bar */
+.momentum {
+  background: var(--card);
+  border: 1px solid var(--border-gold);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin: 20px 0;
+}
+.momentum-label {
+  font-family: 'Cinzel', serif;
+  font-size: .6rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 10px; display: block;
+}
+.momentum-bar {
+  height: 8px; border-radius: 4px;
+  background: var(--border);
+  overflow: hidden; margin-bottom: 8px;
+}
+.momentum-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--crown));
+  width: 76%;
+}
+.momentum-caption { font-size: .74rem; color: var(--muted); }
+
+@media (max-width: 680px) {
+  .kpi-strip { grid-template-columns: repeat(2,1fr); }
+  .kpi-cell:nth-child(2) { border-right: none; }
+  .package-grid { grid-template-columns: 1fr; }
+  .accs-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 2rem; }
+  .creator-row,
+  .creator-row-header { grid-template-columns: 1fr 80px 80px; }
+  .creator-col:nth-child(n+5) { display: none; }
+  .creator-row-header span:nth-child(n+5) { display: none; }
+  .brief-preview-body { grid-template-columns: repeat(2,1fr); }
+  .bio-card { flex-direction: column; }
+  .closing-content { padding: 40px 28px; }
+  .acceptance { padding: 24px 20px; }
+  .proj-row { grid-template-columns: 1fr; }
+  nav .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="geo-bg" aria-hidden="true">
+  <div class="geo-ring"></div>
+  <div class="geo-ring"></div>
+  <div class="geo-ring"></div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <span class="nav-brand">Cult Content × Havn</span>
+    <div class="nav-links">
+      <a href="#position">Position</a>
+      <a href="#product">Product</a>
+      <a href="#roster">Roster</a>
+      <a href="#investment">Investment</a>
+      <a href="#accept">Accept</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-eyebrow">A Proposal for Havn</div>
+    <h1>Seven videos. Seven energy centers.<br><em>One beanie that belongs at the crown.</em></h1>
+    <p class="hero-sub">A matched creator campaign built for the WaveStopper — giving spiritual shoppers on TikTok Shop a story about protection they haven't heard before.</p>
+    <div class="meta-row">
+      <span>Prepared for <strong>Havn</strong></span>
+      <span>·</span>
+      <span>Product <strong>WaveStopper EMF-Blocking Beanie</strong></span>
+      <span>·</span>
+      <span>Creators <strong>5–12</strong></span>
+      <span>·</span>
+      <span>Date <strong>December 2026</strong></span>
+    </div>
+  </div>
+</div>
+
+<!-- §01 · THE NUMBERS -->
+<section id="position">
+  <div class="wrap">
+    <div class="section-label">01 · The Numbers</div>
+
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <span class="kpi-num">$75K</span>
+        <span class="kpi-label">28-Day GMV</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">240+</span>
+        <span class="kpi-label">Active Creators</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">30%</span>
+        <span class="kpi-label">Creator Commission</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-num">$99K</span>
+        <span class="kpi-label">Lifetime GMV</span>
+      </div>
+    </div>
+
+    <div class="momentum">
+      <span class="momentum-label">Momentum Signal</span>
+      <div class="momentum-bar"><div class="momentum-fill"></div></div>
+      <span class="momentum-caption">$75K of your $99K lifetime GMV came in the last 28 days. This is not a steady brand — this is a brand in acceleration.</span>
+    </div>
+
+    <!-- §02 · WHERE YOU ARE -->
+    <div class="section-label" style="margin-top: 48px;">02 · Where You Are</div>
+    <h2>What we see in the data.</h2>
+    <p style="margin-bottom: 20px;">Havn is not a mature brand optimizing a stable channel. It's a brand in a breakout moment. Three-quarters of your lifetime revenue arrived in the last four weeks. That's not seasonality — that's a product hitting its audience at the right time, with the right message, and the market responding. The question now is whether you build a campaign around this moment before it cools.</p>
+
+    <div class="card card-accent-left" style="margin-bottom: 10px;">
+      <h3>What's driving the surge</h3>
+      <p>240 creators posting at 30% commission is an unusually generous structure — it attracts creators who actually want to work the product, not just clip it. With $70 price points and high commissions, motivated creators are building real content. The WaveStopper has a visual story — silver-threaded fabric, the crown of the head — and spiritual-wellness creators are finding it without being directed.</p>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--violet-light); margin-bottom: 10px;">
+      <h3>What could derail the momentum</h3>
+      <p>Viral moments on TikTok Shop are time-sensitive. When a product spikes organically, the brands that capitalize with a coordinated campaign in that same window compound the momentum. Those that wait for the organic wave to do all the work often find it recedes before they've built the content infrastructure to sustain it. This window is now.</p>
+    </div>
+
+    <div class="card card-gold">
+      <h3>The campaign play</h3>
+      <p>A matched chakra series — seven creators, one per energy center — anchors the brand's spiritual positioning at exactly the moment when the audience is finding you. Each video adds a layer of meaning: protection, grounding, shielding the subtle body. Seven videos from seven voices, publishing in a single week, don't just sell product. They establish Havn as the spiritual wellness brand in this category.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §03 · THE PRODUCT MAPPED -->
+<section id="product">
+  <div class="wrap">
+    <div class="section-label">03 · The Product, Mapped</div>
+    <h2>WaveStopper — through seven centers.</h2>
+    <p style="margin-bottom: 8px;">The WaveStopper is woven with silver-threaded Faraday fabric — the same principle used in electromagnetic shielding for sensitive electronics, applied to wearable form. In chakra tradition, the subtle body is a field of energy that the seven centers regulate. The campaign doesn't make claims about what the beanie does to that field — it tells stories about people who want to protect what they can.</p>
+
+    <div class="note" style="margin-bottom: 28px;">
+      <strong>Tradition framing only.</strong> Every chakra mapped below is a storytelling framework from mainstream spiritual tradition, not a health claim. No creator will say the WaveStopper heals, opens, or balances any energy center. "In chakra tradition…" — always. That's the brief rule.
+    </div>
+
+    <div class="chakra-grid">
+      <div class="chakra-card" style="border-left-color: var(--root);">
+        <span class="chakra-num">01</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--root);">Root · Muladhara</div>
+          <span class="chakra-hz">Grounding — The safety you can't outsource</span>
+          <div class="chakra-story">"In chakra tradition, the root center is the seat of safety and survival. This video is for the person who can't stop scanning for threats — who feels unsettled in their own skin and doesn't know why."</div>
+          <div class="chakra-hook">Hook: "I've been anxious for three years and I couldn't figure out what changed. Then I started paying attention to what had changed." → Put the beanie on. Take a breath. The product is the choice to do something, not the promise that it fixes everything.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--sacral);">
+        <span class="chakra-num">02</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--sacral);">Sacral · Svadhisthana</div>
+          <span class="chakra-hz">Creative energy — What we lose when we're constantly connected</span>
+          <div class="chakra-story">"The sacral center governs creativity and flow. This video is for the person who used to make things — music, art, writing, anything — and doesn't anymore, and can't figure out what happened to that part of them."</div>
+          <div class="chakra-hook">Hook: "I haven't been able to create anything for eighteen months. I stopped sleeping with my phone in the room. That was the first change." → The beanie in the workspace. The phone face-down. Pen on paper. The product is part of a broader boundary.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--solar);">
+        <span class="chakra-num">03</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--solar);">Solar Plexus · Manipura</div>
+          <span class="chakra-hz">Personal power — The person who started researching</span>
+          <div class="chakra-story">"The solar plexus is where agency lives. This video is for the person who decided to start paying attention — who went down the EMF rabbit hole and came out the other side not afraid, but intentional."</div>
+          <div class="chakra-hook">Hook: "I'm not telling you to be scared of your wifi. I'm telling you I decided to make a few changes and this is one of them." → Matter-of-fact. No fear-mongering. The beanie as one intelligent choice among several. The creator is calm, informed, and not evangelical about it.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--heart);">
+        <span class="chakra-num">04</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--heart);">Heart · Anahata</div>
+          <span class="chakra-hz">Connection — The irony of being permanently connected and still alone</span>
+          <div class="chakra-story">"The heart center governs love and connection. In chakra tradition, it's the bridge between the lower and upper energy centers. This video is for the person who is online all day and still feels completely disconnected from everyone they love."</div>
+          <div class="chakra-hook">Hook: "I was looking at my screen-time report and I'd spent nine hours on my phone the day before. I'd also barely spoken to anyone I actually care about." → The beanie on during a walk outside. No phone. The product is a prop in a story about presence, not a cure for loneliness.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--throat);">
+        <span class="chakra-num">05</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--throat);">Throat · Vishuddha</div>
+          <span class="chakra-hz">Truth — Saying the thing people think you're crazy for saying</span>
+          <div class="chakra-story">"The throat center governs truth and expression. This video is for the creator who researched EMF sensitivity, told someone about it, and got the look — the one that says 'you've gone too far.'"</div>
+          <div class="chakra-hook">Hook: "I know how this sounds. I also know how I feel now versus six months ago." → Direct camera, no hedging, no apology. The creator who has done the research and is comfortable being one of the first people to say it out loud. The beanie on, matter-of-fact.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--thirdeye);">
+        <span class="chakra-num">06</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--thirdeye);">Third Eye · Ajna</div>
+          <span class="chakra-hz">Intuition — What you notice when you stop ignoring what you notice</span>
+          <div class="chakra-story">"The third eye is associated in chakra tradition with inner knowing — the sense that something is off before you can explain it. This video is for the person who had a feeling and finally listened to it."</div>
+          <div class="chakra-hook">Hook: "I kept getting headaches at my desk and I kept blaming the coffee, the dehydration, the stress. Eventually I ran out of other things to blame." → The beanie on at the desk. The headache conversation — not a cure claim, just a person who changed something and noticed a difference.</div>
+        </div>
+      </div>
+
+      <div class="chakra-card" style="border-left-color: var(--crown);">
+        <span class="chakra-num">07</span>
+        <div class="chakra-body">
+          <div class="chakra-name" style="color: var(--crown);">Crown · Sahasrara</div>
+          <span class="chakra-hz">The crown of the head — Where the beanie literally lives</span>
+          <div class="chakra-story">"The crown center sits at the top of the head — the point where in chakra tradition, individual energy meets universal energy. The WaveStopper rests exactly there. This video is the whole series in one frame: a person who decided to protect the most sacred part of themselves."</div>
+          <div class="chakra-hook">Hook: "Seven people. Seven stories. All of them wearing the same thing on the same part of the body — the place chakra tradition says connects us to everything beyond the self." → The series closer. All seven chakras named. All seven creators shown for a beat. The crown is where you wear it. That's the whole campaign.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §04 · CREATIVE BRIEF -->
+<section>
+  <div class="wrap">
+    <div class="section-label">04 · The Creative Brief</div>
+    <h2>See exactly what each creator receives.</h2>
+    <p style="margin-bottom: 24px;">Every creator in this campaign works from the same brief — built specifically for the WaveStopper, rooted in the seven-center framework above. The brief includes the chakra angle for each video, four non-negotiable rules (no fear-mongering, no health claims, no evangelical tone, tradition framing only), and each creator's individual rate breakdown.</p>
+
+    <div class="brief-preview">
+      <div class="brief-preview-top">
+        <span class="label">Creative Brief · Cult Content</span>
+        <h3>Protection, Intention, and the Subtle Body</h3>
+        <p>7 videos. 7 energy centers. One product that belongs at the crown of the head.</p>
+      </div>
+      <div class="brief-preview-body">
+        <div class="brief-tile">
+          <span class="num">7</span>
+          <span class="sub">Videos</span>
+        </div>
+        <div class="brief-tile">
+          <span class="num">7</span>
+          <span class="sub">Chakras</span>
+        </div>
+        <div class="brief-tile">
+          <span class="num">1/day</span>
+          <span class="sub">Schedule</span>
+        </div>
+        <div class="brief-tile">
+          <span class="num">Flat + 30%</span>
+          <span class="sub">Creator Earnings</span>
+        </div>
+      </div>
+      <div class="brief-cta">
+        <p>The brief covers the chakra framework, story arc for each energy center, four filming rules, tradition framing guidelines, and each creator's flat-fee rate. Commission earnings are additive — the flat fee is guaranteed.</p>
+        <a href="https://portal.cultcontent.cc/spiritual-creative-brief-template" target="_blank" class="btn-brief">
+          View the Brief ↗
+        </a>
+      </div>
+    </div>
+
+    <p style="margin-top: 16px; font-size: .82rem; color: var(--muted);">
+      Each creator's brief is loaded with their personal payout rate. We'll send individual brief links once the roster is confirmed — you see each creator's exact breakdown before approving.
+    </p>
+  </div>
+</section>
+
+<!-- §05 · CREATOR ROSTER -->
+<section id="roster">
+  <div class="wrap">
+    <div class="section-label">05 · The Creator Roster</div>
+    <h2>Matched creators. Real stories. Priced from their data.</h2>
+    <p style="margin-bottom: 8px;">Every creator's rate is calculated from their own TikTok Shop performance — not follower count, not vibes. The formula: <strong style="color: var(--text);">7 × (15% × their average GMV per product video + $0.01 × average views)</strong>. What they'd earn organically, guaranteed as a flat fee. Commission earnings on top. The roster below is a starting point — final selection confirmed with you before anything moves.</p>
+
+    <div class="note" style="margin: 20px 0 28px;">
+      Rates shown are for the full 7-video series. Brand pays each creator's rate + 20% (Cult Content fee). Your existing 30% commission applies on any sales generated — we add 20% of that commission on top as our placement fee, run as a TAP campaign.
+    </div>
+
+    <!-- Anchor -->
+    <div class="roster-tier">Anchor Creator — Your Current #1 Affiliate</div>
+    <div class="creator-row-header">
+      <span>Creator</span>
+      <span>Followers</span>
+      <span>Videos</span>
+      <span>Avg Views</span>
+      <span>GMV (Your Product)</span>
+      <span>Series Rate</span>
+    </div>
+    <div class="creator-row">
+      <div class="creator-col anchor">
+        <div>
+          <span class="creator-handle">Anchor Creator (TBD)</span>
+          <span class="creator-niche">Spiritual wellness · conscious living</span>
+          <span class="anchor-badge">★ Anchor · #1 Affiliate</span>
+        </div>
+      </div>
+      <div class="creator-col anchor"><span class="val">—</span></div>
+      <div class="creator-col anchor"><span class="val">—</span></div>
+      <div class="creator-col anchor"><span class="val">—</span></div>
+      <div class="creator-col anchor"><span class="val gold">$10,560</span></div>
+      <div class="creator-col anchor"><span class="val gold">[TBD]</span></div>
+    </div>
+    <p style="font-size: .78rem; color: var(--muted); margin: 8px 0 24px;">
+      Our anchor creator is your current #1 affiliate — $10,560 in sales for the WaveStopper. Pending confirmation that they're available and willing to be named in this campaign before we include them in any outreach.
+    </p>
+
+    <!-- Supporting -->
+    <div class="roster-tier">Supporting Creators — 4–11 Creators to Complete the Series</div>
+    <div class="creator-row-header">
+      <span>Creator</span>
+      <span>Followers</span>
+      <span>Videos</span>
+      <span>Avg Views</span>
+      <span>Niche</span>
+      <span>Series Rate</span>
+    </div>
+    <div class="creator-row">
+      <div class="creator-col">
+        <div>
+          <span class="creator-handle">To be selected</span>
+          <span class="creator-niche">Spiritual wellness · EMF-aware · mindfulness</span>
+        </div>
+      </div>
+      <div class="creator-col"><span class="val">—</span></div>
+      <div class="creator-col"><span class="val">—</span></div>
+      <div class="creator-col"><span class="val">—</span></div>
+      <div class="creator-col"><span class="val">—</span></div>
+      <div class="creator-col"><span class="val">[TBD]</span></div>
+    </div>
+
+    <p style="font-size: .78rem; color: var(--muted); margin-top: 16px;">
+      We curate 4–11 supporting creators from our spiritual wellness and conscious-living network — matched to the WaveStopper's audience and to the protection/intentional-living angle. Each is vetted for content quality, authentic engagement, and alignment with the chakra framework. You approve the full roster before anyone is contacted.
+    </p>
+  </div>
+</section>
+
+<!-- §06 · INVESTMENT -->
+<section id="investment">
+  <div class="wrap">
+    <div class="section-label">06 · Investment</div>
+    <h2>Transparent pricing. No surprises.</h2>
+    <p style="margin-bottom: 24px;">Every cost is calculated from live creator data and disclosed before you sign. The campaign runs in one of three sizes. At 30% commission, Havn already attracts motivated creators — the flat fee turns motivation into commitment.</p>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h3 style="margin-bottom: 16px;">How the rate is calculated</h3>
+      <div class="inv-row">
+        <span class="inv-label">Creator flat fee (per creator)</span>
+        <span class="inv-val">7 × (15% × avg GMV/video + $0.01 × avg views)</span>
+      </div>
+      <div class="inv-row">
+        <span class="inv-label">Cult Content placement fee</span>
+        <span class="inv-val">+20% on each creator rate</span>
+      </div>
+      <div class="inv-row">
+        <span class="inv-label">Commission (TAP campaign)</span>
+        <span class="inv-val">Your existing 30% rate + 20% (our fee)</span>
+      </div>
+      <div class="inv-row">
+        <span class="inv-label">Product samples</span>
+        <span class="inv-val">1 WaveStopper beanie per creator (provided by Havn)</span>
+      </div>
+    </div>
+
+    <div class="package-grid">
+      <div class="pkg-card">
+        <div class="pkg-name">Starter</div>
+        <div class="pkg-price">[TBD]</div>
+        <div class="pkg-sub">5 Creators · 35 Videos</div>
+        <div class="pkg-details">
+          Anchor creator + 4 supporting.<br>
+          One video per chakra per creator.<br>
+          Flat fee + TAP commission.<br>
+          5 product samples required.
+        </div>
+      </div>
+      <div class="pkg-card featured">
+        <div class="pkg-name">Series ✦ Recommended</div>
+        <div class="pkg-price">[TBD]</div>
+        <div class="pkg-sub">7 Creators · 49 Videos</div>
+        <div class="pkg-details">
+          One creator per chakra.<br>
+          Maximum thematic coherence.<br>
+          Flat fee + TAP commission.<br>
+          7 product samples required.
+        </div>
+      </div>
+      <div class="pkg-card">
+        <div class="pkg-name">Full Campaign</div>
+        <div class="pkg-price">[TBD]</div>
+        <div class="pkg-sub">12 Creators · 84 Videos</div>
+        <div class="pkg-details">
+          Multiple creators per chakra.<br>
+          Highest reach during breakout.<br>
+          Flat fee + TAP commission.<br>
+          12 product samples required.
+        </div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top: 24px;">
+      <strong>Rates are marked [TBD]</strong> pending finalization of our creator pricing structure. Final numbers will be shared before any commitment is made. This proposal is for alignment on the campaign concept — rates follow once we agree on scope.
+    </div>
+  </div>
+</section>
+
+<!-- §07 · PROJECTIONS -->
+<section>
+  <div class="wrap">
+    <div class="section-label">07 · What to Expect</div>
+    <h2>What we're aiming for — based on past performance.</h2>
+    <p style="margin-bottom: 8px;">The numbers below are directional, based on results from comparable spiritual wellness campaigns in our network. Past performance does not guarantee future results. We don't promise views or sales — we promise matched creators, quality briefs, and professional execution during a moment when the brand is already in upward motion.</p>
+
+    <div class="note" style="margin-bottom: 20px;">
+      Our anchor creator has generated <strong>$10,560</strong> for the WaveStopper, making them your #1 affiliate. That's one creator, posting organically, without a brief. A coordinated seven-creator series with a matched brief represents a material step up in campaign reach and narrative coherence.
+    </div>
+
+    <div class="proj-row">
+      <div class="proj-cell">
+        <span class="pnum">35–84</span>
+        <span class="plabel">Videos Published</span>
+      </div>
+      <div class="proj-cell">
+        <span class="pnum">7 days</span>
+        <span class="plabel">Series Window</span>
+      </div>
+      <div class="proj-cell">
+        <span class="pnum">Now</span>
+        <span class="plabel">Optimal Timing</span>
+      </div>
+    </div>
+
+    <p style="margin-top: 20px; font-size: .82rem;">
+      The goal is a feed moment that compounds your existing momentum — not seven individual product videos, but a coherent story arc that the TikTok algorithm and spiritual-wellness communities can follow from Root to Crown. The WaveStopper already converts. This series gives that conversion a narrative.
+    </p>
+  </div>
+</section>
+
+<!-- §08 · WHAT WE DO -->
+<section>
+  <div class="wrap">
+    <div class="section-label">08 · What We Handle</div>
+    <h2>Everything except the product.</h2>
+    <p style="margin-bottom: 20px;">Once you approve the roster and scope, Cult Content handles the entire campaign operation. You review and approve — we execute.</p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="card">
+        <h3 style="font-size: 1rem; margin-bottom: 10px;">Creator Management</h3>
+        <p style="font-size: .82rem;">Recruit, vet, brief, and manage each creator. Handle sample shipping coordination. Confirm content before it posts.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size: 1rem; margin-bottom: 10px;">Campaign Setup</h3>
+        <p style="font-size: .82rem;">Build the TAP campaign in TikTok Shop. Set up product links in each brief. Track performance from day one.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size: 1rem; margin-bottom: 10px;">Content Strategy</h3>
+        <p style="font-size: .82rem;">Write individual creator briefs tailored to each chakra. Coordinate posting schedule so all seven videos publish in the same week.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size: 1rem; margin-bottom: 10px;">Reporting</h3>
+        <p style="font-size: .82rem;">Post-campaign performance report with video metrics, GMV attribution, and creator-level breakdown. Recommendations for the next series.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §09 · TIMELINE -->
+<section>
+  <div class="wrap">
+    <div class="section-label">09 · Timeline</div>
+    <h2>From agreement to live content in four weeks.</h2>
+
+    <div class="timeline">
+      <div class="tl-row">
+        <div class="tl-week">Week 1</div>
+        <div class="tl-body">
+          <h4>Agreement + Roster Review</h4>
+          <p>Contract signed. We share the full creator roster with profiles and rates. You approve or swap within 48 hours. Sample shipping details collected.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-week">Week 2</div>
+        <div class="tl-body">
+          <h4>Brief + Sample Outreach</h4>
+          <p>Individual briefs sent to each approved creator. WaveStopper samples shipped. TAP campaign built in TikTok Shop. Creator confirmation collected.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-week">Week 3</div>
+        <div class="tl-body">
+          <h4>Content Creation</h4>
+          <p>Creators film and submit content for review. We review for brief compliance and tradition framing. Revisions requested if needed. Final approval from you.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-week">Week 4</div>
+        <div class="tl-body">
+          <h4>Series Launch</h4>
+          <p>All seven videos publish across the same 7-day window. We coordinate posting times. Performance tracked daily. You receive a live dashboard link.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-week">Week 5+</div>
+        <div class="tl-body">
+          <h4>Reporting + Next Steps</h4>
+          <p>Full campaign report delivered. Creator-level GMV attribution, video metrics, and recommendations for a follow-on series or evergreen campaign.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §10 · JOINT ACCOUNTABILITIES -->
+<section>
+  <div class="wrap">
+    <div class="section-label">10 · Joint Accountabilities</div>
+    <h2>What each party owns.</h2>
+
+    <div class="accs-grid">
+      <div class="acc-col">
+        <h4>Cult Content Delivers</h4>
+        <ul class="acc-list">
+          <li>Curated creator roster matched to WaveStopper's spiritual-wellness audience</li>
+          <li>Individual chakra briefs with tradition framing rules and no-fear-mongering guidelines</li>
+          <li>TAP campaign setup and management in TikTok Shop</li>
+          <li>Creator onboarding, communication, and content review</li>
+          <li>Coordinated 7-day publishing schedule</li>
+          <li>Post-campaign performance report</li>
+        </ul>
+      </div>
+      <div class="acc-col">
+        <h4>Havn Provides</h4>
+        <ul class="acc-list">
+          <li>Campaign approval and scope selection within 48 hours</li>
+          <li>Product samples (1 WaveStopper beanie per creator) shipped within 1 week of brief confirmation</li>
+          <li>TikTok Shop TAP campaign access or affiliate setup</li>
+          <li>Roster review and approval before any creator is contacted</li>
+          <li>LinkedIn or email contact for campaign coordination (Vijay Sethuraman / Faraday Labs)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §11 · NEXT STEPS + ACCEPTANCE -->
+<section id="accept">
+  <div class="wrap">
+    <div class="section-label">11 · Next Steps</div>
+    <h2>The only thing left to do is begin.</h2>
+    <p style="margin-bottom: 8px;">Reach Vijay Sethuraman at Faraday Labs via LinkedIn, or reply to this proposal below. We'll follow up with the full roster and rate breakdown within 48 hours of agreement.</p>
+
+    <div class="card card-gold" style="margin: 24px 0;">
+      <p><strong style="color: var(--text);">How to reach us:</strong> Contact Tommy Lynch at Cult Content via LinkedIn or email. We'll confirm receipt and send your creator roster within 48 hours of agreement. The campaign timing is best started now, while the brand is in its current growth window.</p>
+    </div>
+
+    <div class="acceptance">
+      <div class="acceptance-heading">Indicate Your Interest</div>
+      <p style="font-size: .86rem; margin-bottom: 20px;">Type your name below and click "Accept Proposal" to let us know you're ready to move forward. This is a soft acceptance — no binding commitment is made until a formal agreement is signed. We'll follow up with the full roster and rate sheet.</p>
+      <div class="sig-wrap">
+        <input type="text" id="sig-input" placeholder="Your name or brand name…" autocomplete="off">
+      </div>
+      <div class="sig-actions">
+        <button class="btn-sign" onclick="handleAccept()">Accept Proposal ✦</button>
+        <button class="btn-contact" onclick="handleQuestion()">I Have a Question</button>
+      </div>
+      <div class="sig-status" id="sig-status"></div>
+    </div>
+
+    <!-- Tommy Bio -->
+    <div class="bio-card">
+      <img class="bio-img" src="https://manifest.cultcontent.cc/assets/tommy-headshot.jpg" alt="Tommy Lynch" onerror="this.style.display='none'">
+      <div>
+        <div class="bio-title">Your Contact — Tommy Lynch, Cult Content</div>
+        <div class="bio-body">Tommy Lynch is the visionary founder of Cult Content, a Social Commerce agency and creator community. He has worked with over 100 CPG brands in the United States like Goli Nutrition, Infinity Hoop, and Jinfiniti to generate hundreds of millions of views and drive hundreds of thousands in GMV. With a TikTok Shop Partners certification and over a decade of experience in e-commerce, he is widely reveared by e-commerce founders and executives as one of the most insightful creators. His discernment and achievements have been highlighted in major media outlets like Mirror Review and WPGC, and he's been a featured guest on several e-commerce podcasts. As a leader in social commerce, he can help the Founder of any spiritual product brand that is struggling to generate more videos, impressions, and sales on TikTok Shop by creating videos, leveraging his community of shop creators, and implementing AI systems to automate shop management.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section class="closing">
+  <div class="closing-overlay"></div>
+  <div class="closing-content wrap">
+    <h2>The beanie sits at the crown.<br>That's not a coincidence — it's the whole story.</h2>
+    <p>Havn is in a breakout moment. A matched chakra series — seven creators, seven energy centers, one coherent week of content — doesn't just sell product. It plants a flag. The brand that owns the "protect your subtle body" story in this category will own it for a long time.</p>
+    <div class="closing-badges">
+      <span class="closing-badge">TikTok Shop Partners Certified</span>
+      <span class="closing-badge">EMF Protection</span>
+      <span class="closing-badge">7-Video Series</span>
+      <span class="closing-badge">Conscious Living</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span class="foot-brand">Cult Content · Social Commerce Agency</span>
+    <span class="foot-email">Tommy@cultcontent.cc</span>
+  </footer>
+</div>
+
+<script>
+function handleAccept() {
+  const name = document.getElementById('sig-input').value.trim();
+  const status = document.getElementById('sig-status');
+  if (!name) {
+    status.style.display = 'block';
+    status.textContent = 'Please enter your name or brand name to continue.';
+    return;
+  }
+  status.style.display = 'block';
+  status.textContent = `Thank you, ${name}. We'll follow up with your creator roster and full rate breakdown within 48 hours.`;
+  document.querySelector('.btn-sign').disabled = true;
+  document.querySelector('.btn-sign').style.opacity = '0.5';
+}
+function handleQuestion() {
+  window.location.href = 'mailto:Tommy@cultcontent.cc?subject=Havn%20Chakra%20Series%20Proposal%20Question';
+}
+</script>
+</body>
+</html>
