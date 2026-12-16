@@ -4747,7 +4747,7 @@ app.get('/discord-triage', requireAuth, (req, res) => {
 
 // ─── Daily Ops Check-In ───────────────────────────────────────────────────────
 // Server-side data aggregator — calls Reacher in parallel for both shops.
-app.get('/api/admin/daily-ops', requirePortalAdmin, async (req, res) => {
+app.get('/api/admin/daily-ops', requireAuth, async (req, res) => {
   const SHOPS = [
     { id: 13996, name: 'AlphaFlow' },
     { id: 10990, name: 'Elasco' },
