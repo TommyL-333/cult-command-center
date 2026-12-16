@@ -4745,6 +4745,253 @@ app.get('/discord-triage', requirePortalAdmin, (req, res) => {
   res.type('html').send(DISCORD_TRIAGE_HTML);
 });
 
+// ─── Daily Ops Check-In ───────────────────────────────────────────────────────
+// Server-side data aggregator — calls Reacher in parallel for both shops.
+app.get('/api/admin/daily-ops', requirePortalAdmin, async (req, res) => {
+  const SHOPS = [
+    { id: 13996, name: 'AlphaFlow' },
+    { id: 10990, name: 'Elasco' },
+  ];
+
+  async function fetchSafe(rc, path) {
+    try { return (await rc.get(path)).data; } catch { return null; }
+  }
+
+  try {
+    // Parallel fetch across both shops
+    const [
+      sampleMetrics,
+      alphaPromos, elascoPromos,
+      alphaAutos,  elascoAutos,
+    ] = await Promise.all([
+      fetchSafe(reacherClient(SHOPS[0].id), '/samples/metrics'),
+      fetchSafe(reacherClient(SHOPS[0].id), '/promotions'),
+      fetchSafe(reacherClient(SHOPS[1].id), '/promotions'),
+      fetchSafe(reacherClient(SHOPS[0].id), '/automations'),
+      fetchSafe(reacherClient(SHOPS[1].id), '/automations'),
+    ]);
+
+    // Merge promotions and automations per shop
+    const promos = [
+      ...((alphaPromos?.promotions || alphaPromos?.data || []).map(p => ({ ...p, _shop: 'AlphaFlow' }))),
+      ...((elascoPromos?.promotions || elascoPromos?.data || []).map(p => ({ ...p, _shop: 'Elasco' }))),
+    ];
+    const autos = [
+      ...((alphaAutos?.automations || alphaAutos?.data || []).map(a => ({ ...a, _shop: 'AlphaFlow' }))),
+      ...((elascoAutos?.automations || elascoAutos?.data || []).map(a => ({ ...a, _shop: 'Elasco' }))),
+    ];
+
+    res.json({
+      ok: true,
+      generatedAt: new Date().toISOString(),
+      samples: sampleMetrics,
+      promotions: promos,
+      automations: autos,
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+const DAILY_OPS_HTML = `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Ops — Cult Content</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0f;color:#e2e8f0;min-height:100vh}
+.header{background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.07);padding:16px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.header h1{font-size:1.2rem;font-weight:800}
+.nav-links{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
+.nav-links a{font-size:.8rem;color:#64748b;text-decoration:none;white-space:nowrap}
+.nav-links a:hover{color:#a855f7}
+.refresh-bar{padding:10px 24px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.015);border-bottom:1px solid rgba(255,255,255,.05)}
+.refresh-bar button{background:linear-gradient(135deg,#00f2ea,#a855f7);border:none;color:#0a0a0f;font-weight:700;padding:7px 18px;border-radius:7px;cursor:pointer;font-size:.85rem}
+.refresh-bar button:disabled{opacity:.5;cursor:not-allowed}
+.ts{font-size:.75rem;color:#64748b}
+.container{max-width:860px;margin:0 auto;padding:24px}
+.section{margin-bottom:28px}
+.section h2{font-size:.95rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+/* Hero tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:0}
+.tile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;text-align:center}
+.tile.red{border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.06)}
+.tile.yellow{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06)}
+.tile.green{border-color:rgba(74,222,128,.2);background:rgba(74,222,128,.04)}
+.tile .num{font-size:2rem;font-weight:800;line-height:1}
+.tile .num.red{color:#f87171}
+.tile .num.yellow{color:#fbbf24}
+.tile .num.green{color:#4ade80}
+.tile .label{font-size:.72rem;color:#94a3b8;margin-top:5px}
+/* Table-like list rows */
+.rows{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.05);font-size:.85rem}
+.row:last-child{border-bottom:none}
+.row .name{flex:1;font-weight:500}
+.row .shop-pill{font-size:.7rem;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.07);color:#94a3b8;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.green{background:#4ade80}
+.dot.yellow{background:#fbbf24}
+.dot.red{background:#f87171}
+.dot.gray{background:#475569}
+.status-txt{font-size:.75rem;white-space:nowrap}
+.status-txt.green{color:#4ade80}
+.status-txt.yellow{color:#fbbf24}
+.status-txt.red{color:#f87171}
+.status-txt.gray{color:#475569}
+.empty-row{padding:16px;text-align:center;color:#475569;font-size:.85rem}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.1);border-top-color:#a855f7;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-screen{text-align:center;padding:60px;color:#64748b}
+.error-box{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:8px;padding:14px;color:#f87171;font-size:.85rem}
+</style></head><body>
+<div class="header">
+  <h1>⚡ Daily Ops</h1>
+  <div class="nav-links">
+    <a href="/my-tasks">My Tasks</a>
+    <a href="/discord-triage">Discord Triage</a>
+    <a href="/client-reports">Monthly Reports</a>
+    <a href="/client-agent/reports">Weekly Reports</a>
+  </div>
+</div>
+<div class="refresh-bar">
+  <button id="refreshBtn" onclick="load()">Refresh</button>
+  <span class="ts" id="ts">Not loaded yet</span>
+</div>
+
+<div class="container" id="root">
+  <div class="loading-screen"><span class="spinner"></span><br><br>Loading…</div>
+</div>
+
+<script>
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function statusColor(status) {
+  if (!status) return 'gray';
+  const s = status.toLowerCase();
+  if (['active','running','live','enabled','published'].some(k=>s.includes(k))) return 'green';
+  if (['paused','pending','scheduled','draft'].some(k=>s.includes(k))) return 'yellow';
+  if (['stopped','ended','expired','disabled','inactive','cancelled'].some(k=>s.includes(k))) return 'red';
+  return 'gray';
+}
+
+function renderSamples(s) {
+  if (!s) return '<div class="error-box">Sample data unavailable</div>';
+  // Try to find the numbers from various response shapes
+  const pending     = s.pending_count ?? s.pending ?? s.requests_pending ?? null;
+  const expiring    = s.expiring_soon  ?? s.expiring ?? null;
+  const approved    = s.approved_today ?? s.today_approved ?? null;
+  const monthly     = s.monthly_total  ?? s.total_this_month ?? null;
+  const inventory   = s.inventory_remaining ?? s.inventory ?? null;
+
+  function tile(val, label, colorFn) {
+    const v = val ?? '—';
+    const c = val == null ? 'gray' : colorFn(val);
+    return '<div class="tile '+(c==='red'?'red':c==='yellow'?'yellow':c==='green'?'green':'')+'">'+
+      '<div class="num '+(c==='gray'?'':c)+'">'+esc(String(v))+'</div>'+
+      '<div class="label">'+label+'</div>'+
+    '</div>';
+  }
+
+  return '<div class="tiles">'+
+    tile(pending,   'Pending',       v => v > 50 ? 'red' : v > 20 ? 'yellow' : 'green')+
+    tile(expiring,  'Expiring soon', v => v > 10 ? 'red' : v > 3  ? 'yellow' : 'green')+
+    tile(approved,  "Today's approvals", v => v > 0 ? 'green' : 'gray')+
+    tile(monthly,   'Month total',   _ => 'green')+
+    tile(inventory, 'Inventory left', v => v < 20 ? 'red' : v < 50 ? 'yellow' : 'green')+
+  '</div>';
+}
+
+function renderPromos(list) {
+  if (!list || !list.length) return '<div class="empty-row">No promotions found</div>';
+  const active = list.filter(p => {
+    const s = statusColor(p.status || p.state);
+    return s === 'green' || s === 'yellow';
+  });
+  const rows = (active.length ? active : list).map(p => {
+    const name   = p.name || p.title || p.promotion_name || p.id || '—';
+    const status = p.status || p.state || '—';
+    const c      = statusColor(status);
+    return '<div class="row">'+
+      '<div class="dot '+c+'"></div>'+
+      '<div class="name">'+esc(name)+'</div>'+
+      '<span class="shop-pill">'+esc(p._shop)+'</span>'+
+      '<span class="status-txt '+c+'">'+esc(status)+'</span>'+
+    '</div>';
+  });
+  return '<div class="rows">'+rows.join('')+'</div>';
+}
+
+function renderAutos(list) {
+  if (!list || !list.length) return '<div class="empty-row">No automations found</div>';
+  const rows = list.map(a => {
+    const name   = a.name || a.title || a.automation_name || a.id || '—';
+    const status = a.status || a.state || (a.is_running ? 'running' : a.is_active ? 'active' : '—');
+    const c      = statusColor(status);
+    const isTc   = (name + (a.type||'')).toLowerCase().includes('target') || (a.type||'').toLowerCase().includes('tc');
+    return '<div class="row">'+
+      '<div class="dot '+c+'"></div>'+
+      '<div class="name">'+esc(name)+(isTc ? ' <span style="font-size:.68rem;color:#a855f7">[TC]</span>' : '')+'</div>'+
+      '<span class="shop-pill">'+esc(a._shop)+'</span>'+
+      '<span class="status-txt '+c+'">'+esc(status)+'</span>'+
+    '</div>';
+  });
+  return '<div class="rows">'+rows.join('')+'</div>';
+}
+
+function tcSummary(autos) {
+  if (!autos || !autos.length) return '<div class="empty-row">No automations loaded</div>';
+  const tcAutos = autos.filter(a => {
+    const key = (a.name||'')+(a.type||'');
+    return key.toLowerCase().includes('target') || key.toLowerCase().includes('tc invite') || key.toLowerCase().includes('target collab');
+  });
+  if (!tcAutos.length) return '<div class="rows"><div class="row"><div class="dot gray"></div><div class="name">No Target Collab automations detected</div></div></div>';
+  const rows = tcAutos.map(a => {
+    const status = a.status || a.state || (a.is_running ? 'running' : 'stopped');
+    const c      = statusColor(status);
+    return '<div class="row">'+
+      '<div class="dot '+c+'"></div>'+
+      '<div class="name">'+esc(a.name||a.id)+'</div>'+
+      '<span class="shop-pill">'+esc(a._shop)+'</span>'+
+      '<span class="status-txt '+c+'">'+esc(status)+'</span>'+
+    '</div>';
+  });
+  return '<div class="rows">'+rows.join('')+'</div>';
+}
+
+async function load() {
+  const btn = document.getElementById('refreshBtn');
+  btn.disabled = true; btn.textContent = 'Loading…';
+  document.getElementById('ts').textContent = 'Fetching…';
+  try {
+    const r = await fetch('/api/admin/daily-ops');
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Error');
+    render(j);
+  } catch(e) {
+    document.getElementById('root').innerHTML = '<div class="error-box">Failed to load: '+esc(e.message)+'</div>';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Refresh';
+  }
+}
+
+function render(j) {
+  document.getElementById('ts').textContent = 'Updated '+new Date(j.generatedAt).toLocaleTimeString();
+  document.getElementById('root').innerHTML =
+    '<div class="section"><h2>Sample Queue (AlphaFlow)</h2>'+renderSamples(j.samples)+'</div>'+
+    '<div class="section"><h2>Active Promotions</h2>'+renderPromos(j.promotions)+'</div>'+
+    '<div class="section"><h2>Target Collab Invites</h2>'+tcSummary(j.automations)+'</div>'+
+    '<div class="section"><h2>All Automations</h2>'+renderAutos(j.automations)+'</div>';
+}
+
+load();
+</script>
+</body></html>`;
+
+app.get('/daily-ops', requirePortalAdmin, (req, res) => {
+  res.type('html').send(DAILY_OPS_HTML);
+});
+
 // ─── Client Billing ───────────────────────────────────────────────────────────
 // Helper: normalize billing fields from brands.json (handles both old+new field names)
 function clientBilling(b) {
