@@ -4518,6 +4518,233 @@ app.get('/client-reports', requirePortalAdmin, (req, res) => {
   res.type('html').send(CLIENT_REPORTS_HTML);
 });
 
+// ─── Discord Triage UI ────────────────────────────────────────────────────────
+const DISCORD_TRIAGE_HTML = `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discord Triage</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0f;color:#e2e8f0;min-height:100vh}
+.header{background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.07);padding:16px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.header h1{font-size:1.2rem;font-weight:800}
+.header-links{display:flex;gap:12px;margin-left:auto}
+.header-links a{font-size:.8rem;color:#64748b;text-decoration:none}
+.header-links a:hover{color:#a855f7}
+.toolbar{padding:12px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.07)}
+select,input,button{background:#14141c;border:1px solid rgba(255,255,255,.12);color:#e2e8f0;border-radius:7px;padding:7px 11px;font-size:.85rem}
+button{cursor:pointer;font-weight:600}
+button.primary{background:linear-gradient(135deg,#00f2ea,#a855f7);border:none;color:#0a0a0f}
+button.tap{background:linear-gradient(135deg,#f59e0b,#ef4444);border:none;color:#0a0a0f;font-size:.78rem;padding:5px 10px}
+button.reply-btn{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:#a855f7;font-size:.78rem;padding:5px 10px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stat-row{display:flex;gap:16px;padding:12px 24px;border-bottom:1px solid rgba(255,255,255,.05);flex-wrap:wrap}
+.stat{font-size:.8rem;color:#64748b}
+.stat strong{color:#e2e8f0}
+.list{padding:16px 24px;display:flex;flex-direction:column;gap:10px;max-width:900px;margin:0 auto}
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px}
+.card.has-reply{border-color:rgba(74,222,128,.15)}
+.card-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.channel-pill{font-size:.7rem;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.07);color:#94a3b8;white-space:nowrap;flex-shrink:0}
+.brand-pill{font-size:.7rem;padding:2px 8px;border-radius:20px;background:rgba(168,85,247,.15);color:#c084fc;white-space:nowrap;flex-shrink:0}
+.author{font-weight:700;font-size:.9rem}
+.ts{font-size:.75rem;color:#64748b;margin-left:auto;white-space:nowrap}
+.content{font-size:.88rem;line-height:1.5;color:#cbd5e1;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}
+.meta-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sisyphus-badge{font-size:.7rem;padding:2px 7px;border-radius:20px}
+.sisyphus-badge.replied{background:#0f3a1f;color:#4ade80}
+.sisyphus-badge.open{background:#3a1a0a;color:#fb923c}
+.reply-row{margin-top:8px;display:flex;gap:8px;align-items:flex-start}
+.reply-input{flex:1;background:#0d0d14;border:1px solid rgba(255,255,255,.12);color:#e2e8f0;border-radius:7px;padding:8px 10px;font-size:.85rem;font-family:inherit;resize:vertical;min-height:60px}
+.reply-input:focus{outline:none;border-color:rgba(168,85,247,.5)}
+.reply-actions{display:flex;flex-direction:column;gap:6px}
+.tap-status{font-size:.75rem;color:#4ade80;margin-top:4px}
+.tap-err{font-size:.75rem;color:#f87171;margin-top:4px}
+.empty{color:#64748b;padding:40px;text-align:center;font-size:.9rem}
+.refresh-hint{font-size:.75rem;color:#475569}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.1);border-top-color:#a855f7;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style></head><body>
+<div class="header">
+  <h1>🗨 Discord Triage</h1>
+  <div class="header-links">
+    <a href="/client-agent/reports">Weekly reports</a>
+    <a href="/client-reports">Monthly reports</a>
+  </div>
+</div>
+
+<div class="toolbar">
+  <select id="brandFilter" onchange="load()">
+    <option value="">All channels</option>
+  </select>
+  <select id="hoursFilter" onchange="load()">
+    <option value="24">Last 24h</option>
+    <option value="48" selected>Last 48h</option>
+    <option value="72">Last 72h</option>
+    <option value="168">Last 7 days</option>
+  </select>
+  <select id="openFilter" onchange="load()">
+    <option value="true">Open only</option>
+    <option value="false">All messages</option>
+  </select>
+  <button class="primary" onclick="load()">Refresh</button>
+  <span class="refresh-hint" id="lastRefresh"></span>
+</div>
+
+<div class="stat-row" id="statRow">
+  <span class="stat">Loading…</span>
+</div>
+
+<div class="list" id="msgList">
+  <div class="empty"><span class="spinner"></span> Loading…</div>
+</div>
+
+<script>
+let allMessages = [];
+
+async function load() {
+  document.getElementById('lastRefresh').textContent = '';
+  document.getElementById('msgList').innerHTML = '<div class="empty"><span class="spinner"></span> Loading…</div>';
+
+  const hours    = document.getElementById('hoursFilter').value;
+  const onlyOpen = document.getElementById('openFilter').value;
+  const brand    = document.getElementById('brandFilter').value;
+
+  try {
+    const r = await fetch('/api/discord-triage/queue?hours='+hours+'&only_open='+onlyOpen+'&limit=50');
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const j = await r.json();
+    allMessages = j.messages || [];
+  } catch(e) {
+    document.getElementById('msgList').innerHTML = '<div class="empty">Error loading: '+e.message+'</div>';
+    return;
+  }
+
+  // Populate brand filter from results
+  const brands = {};
+  for (const m of allMessages) {
+    if (m.brand) brands[m.brand.id] = m.brand.name;
+  }
+  const sel = document.getElementById('brandFilter');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All channels</option>';
+  for (const [id, name] of Object.entries(brands)) {
+    sel.innerHTML += '<option value="'+id+'"'+(cur===id?' selected':'')+'>'+name+'</option>';
+  }
+
+  // Filter
+  const filtered = brand ? allMessages.filter(m => m.brand && m.brand.id === brand) : allMessages;
+  const open  = filtered.filter(m => !m.sisyphus_replied).length;
+  const total = filtered.length;
+
+  document.getElementById('statRow').innerHTML =
+    '<span class="stat">Total: <strong>'+total+'</strong></span>' +
+    '<span class="stat">Open (no bot reply): <strong style="color:#fb923c">'+open+'</strong></span>' +
+    '<span class="stat">Bot replied: <strong style="color:#4ade80">'+(total-open)+'</strong></span>';
+
+  document.getElementById('lastRefresh').textContent = 'Updated '+new Date().toLocaleTimeString();
+
+  if (!filtered.length) {
+    document.getElementById('msgList').innerHTML = '<div class="empty">No messages in this window</div>';
+    return;
+  }
+
+  document.getElementById('msgList').innerHTML = filtered.map(m => renderCard(m)).join('');
+}
+
+function reltime(ts) {
+  const diff = (Date.now() - new Date(ts)) / 1000;
+  if (diff < 60) return Math.round(diff)+'s ago';
+  if (diff < 3600) return Math.round(diff/60)+'m ago';
+  if (diff < 86400) return Math.round(diff/3600)+'h ago';
+  return Math.round(diff/86400)+'d ago';
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderCard(m) {
+  const hasTap = m.brand && m.brand.shop_id && m.brand.product_id;
+  const id     = m.id;
+  return '<div class="card'+(m.sisyphus_replied ? ' has-reply' : '')+'" id="card_'+id+'">'+
+    '<div class="card-top">'+
+      '<span class="channel-pill">#'+esc(m.channel)+'</span>'+
+      (m.brand ? '<span class="brand-pill">'+esc(m.brand.name)+'</span>' : '')+
+      '<span class="author">@'+esc(m.author)+'</span>'+
+      '<span class="ts">'+reltime(m.timestamp)+'</span>'+
+    '</div>'+
+    '<div class="content">'+esc(m.content)+'</div>'+
+    '<div class="meta-row">'+
+      '<span class="sisyphus-badge '+(m.sisyphus_replied ? 'replied' : 'open')+'">'+(m.sisyphus_replied ? '✓ bot replied' : '● open')+'</span>'+
+      (m.brand ? '<span style="font-size:.72rem;color:#94a3b8">commission: '+esc(m.brand.commission||0)+'%</span>' : '')+
+    '</div>'+
+    '<div class="reply-row">'+
+      '<textarea class="reply-input" id="txt_'+id+'" placeholder="Reply as Cult Content…" rows="2"></textarea>'+
+      '<div class="reply-actions">'+
+        '<button class="reply-btn" onclick="sendReply(\''+esc(id)+'\',\''+esc(m.channel_id||'')+'\')">Send reply</button>'+
+        (hasTap ? '<button class="tap" onclick="sendTap(\''+esc(id)+'\',\''+esc(m.channel_id||'')+'\',\''+esc(m.author)+'\','+
+          m.brand.shop_id+',\''+esc(m.brand.product_id)+'\','+m.brand.commission+',\''+esc(m.brand.name)+'\')">Send TAP invite</button>' : '')+
+      '</div>'+
+    '</div>'+
+    '<div id="status_'+id+'"></div>'+
+  '</div>';
+}
+
+async function sendReply(msgId, channelId) {
+  const txt = document.getElementById('txt_'+msgId);
+  const content = txt.value.trim();
+  if (!content) { txt.focus(); return; }
+  const btn = txt.closest('.card').querySelector('.reply-btn');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/discord-triage/respond', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ channel_id: channelId, message_id: msgId, content })
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Error');
+    document.getElementById('status_'+msgId).innerHTML = '<div class="tap-status">✓ Reply sent</div>';
+    txt.value = '';
+    setTimeout(load, 1500);
+  } catch(e) {
+    document.getElementById('status_'+msgId).innerHTML = '<div class="tap-err">✗ '+esc(e.message)+'</div>';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Send reply';
+  }
+}
+
+async function sendTap(msgId, channelId, handle, shopId, productId, commission, brandName) {
+  const card = document.getElementById('card_'+msgId);
+  const btn  = card.querySelector('.tap');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/discord-triage/send-tap', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ handle, shop_id: shopId, product_id: productId, commission, brand_name: brandName, message_id: msgId, channel_id: channelId })
+    });
+    const j = await r.json();
+    if (!j.ok && r.status === 422) throw new Error('Creator @'+handle+' not found in '+brandName+' shop');
+    if (!j.ok) throw new Error(j.error || 'Error');
+    document.getElementById('status_'+msgId).innerHTML = '<div class="tap-status">✓ TC invite sent to @'+esc(handle)+'</div>';
+    btn.textContent = '✓ Sent';
+  } catch(e) {
+    document.getElementById('status_'+msgId).innerHTML = '<div class="tap-err">✗ '+esc(e.message)+'</div>';
+    btn.disabled = false; btn.textContent = 'Send TAP invite';
+  }
+}
+
+load();
+setInterval(load, 60000);
+</script>
+</body></html>`;
+
+app.get('/discord-triage', requirePortalAdmin, (req, res) => {
+  res.type('html').send(DISCORD_TRIAGE_HTML);
+});
+
 // ─── Client Billing ───────────────────────────────────────────────────────────
 // Helper: normalize billing fields from brands.json (handles both old+new field names)
 function clientBilling(b) {
