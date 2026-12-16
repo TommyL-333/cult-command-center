@@ -4763,42 +4763,33 @@ app.get('/api/admin/daily-ops', requireAuth, async (req, res) => {
     }
   }
 
-  try {
-    // Parallel fetch across both shops
-    // Try multiple known Reacher endpoint shapes for promos/automations
-    async function fetchSafeFirst(rc, paths) {
-      for (const p of paths) {
-        try {
-          const r = await rc.get(p);
-          const d = r.data;
-          if (d && (Array.isArray(d) || (typeof d === 'object' && Object.keys(d).length > 0))) {
-            console.log('[daily-ops] hit', p);
-            return d;
-          }
-        } catch (e) {
-          console.error('[daily-ops] miss', p, e.response?.status || e.message);
-        }
-      }
+  // Automations use POST /automations/list via the Railway proxy
+  const RAILWAY_URL = process.env.RAILWAY_URL || 'https://cultcontent-server-production.up.railway.app';
+  async function fetchAutomations(shopId) {
+    try {
+      const r = await axios.get(
+        `${RAILWAY_URL}/affiliate/shops/${shopId}/automations`,
+        { timeout: 15000 }
+      );
+      return r.data;
+    } catch (e) {
+      console.error('[daily-ops] automations failed', shopId, e.response?.status, e.message);
       return null;
     }
-    const PROMO_PATHS = ['/promotions', '/promotion-activities', '/campaigns', '/campaign'];
-    const AUTO_PATHS  = ['/automations', '/automations/list'];
+  }
 
+  try {
     const [
       sampleMetrics,
       alphaPromos, elascoPromos,
       alphaAutos,  elascoAutos,
     ] = await Promise.all([
       fetchSafe(reacherClient(SHOPS[0].id), '/samples/metrics'),
-      fetchSafeFirst(reacherClient(SHOPS[0].id), PROMO_PATHS),
-      fetchSafeFirst(reacherClient(SHOPS[1].id), PROMO_PATHS),
-      fetchSafeFirst(reacherClient(SHOPS[0].id), AUTO_PATHS),
-      fetchSafeFirst(reacherClient(SHOPS[1].id), AUTO_PATHS),
+      fetchSafe(reacherClient(SHOPS[0].id), '/promotions'),
+      fetchSafe(reacherClient(SHOPS[1].id), '/promotions'),
+      fetchAutomations(SHOPS[0].id),
+      fetchAutomations(SHOPS[1].id),
     ]);
-
-    console.log('[daily-ops] raw samples:', JSON.stringify(sampleMetrics)?.slice(0, 300));
-    console.log('[daily-ops] raw alphaPromos:', JSON.stringify(alphaPromos)?.slice(0, 300));
-    console.log('[daily-ops] raw alphaAutos:', JSON.stringify(alphaAutos)?.slice(0, 300));
 
     // Unwrap whatever envelope Reacher uses
     function toArr(raw) {

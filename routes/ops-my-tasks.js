@@ -4130,29 +4130,43 @@ function doLoad(){
       doTile(monthly,'Month total',function(){return'green';})+
       doTile(inv,'Inventory',function(v){return v<20?'red':v<50?'yellow':'green';});
 
-    // Promotions
+    // Promotions — real Reacher fields: title, status (ongoing/ended), deal_summary, tool_type
     var promos=j.promotions||[];
-    var active=promos.filter(function(p){var c=doStatusColor(p.status||p.state);return c==='green'||c==='yellow';});
+    var active=promos.filter(function(p){var s=(p.status||p.tiktok_status||'').toLowerCase();return s==='ongoing'||s==='upcoming'||s==='published';});
     var plist=active.length?active:promos;
     var ph='<div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden">';
-    if(!plist.length){ph+='<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">No promotions found</div>';}
-    else{plist.forEach(function(p){ph+=doRow(1,p.name||p.title||p.id||'—',p._shop,p.status||p.state||'—');});}
+    if(!plist.length){ph+='<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">No active promotions</div>';}
+    else{plist.forEach(function(p){
+      var nm=p.title||p.name||p.activity_title||p.activity_name||p.promotion_id||p.id||'—';
+      var st=p.status||p.tiktok_status||p.state||'—';
+      var extra=p.deal_summary?'<span style="font-size:11px;color:#94a3b8;margin-left:6px">'+esc(p.deal_summary)+'</span>':'';
+      ph+=doRow(1,nm,p._shop,st,extra);
+    });}
     ph+='</div>';
     document.getElementById('do-promos').innerHTML=ph;
 
-    // Target Collab
+    // Target Collab — automation_type==='Target Collab'
     var autos=j.automations||[];
-    var tc=autos.filter(function(a){var k=(a.name||'')+(a.type||'');return k.toLowerCase().indexOf('target')>-1||k.toLowerCase().indexOf('tc invite')>-1||k.toLowerCase().indexOf('target collab')>-1;});
+    var tc=autos.filter(function(a){return(a.automation_type||a.type||'').indexOf('Target Collab')>-1;});
     var th='<div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden">';
-    if(!tc.length){th+='<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">No TC automations detected</div>';}
-    else{tc.forEach(function(a){var st=a.status||a.state||(a.is_running?'running':a.is_active?'active':'stopped');th+=doRow(1,a.name||a.id||'—',a._shop,st);});}
+    if(!tc.length){th+='<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">No TC automations</div>';}
+    else{tc.forEach(function(a){
+      var st=a.status||a.state||'—';
+      var extra=a.creators_reached!=null?'<span style="font-size:11px;color:#94a3b8;margin-left:6px">'+a.creators_reached.toLocaleString()+' reached</span>':'';
+      th+=doRow(1,a.automation_name||a.name||a.id||'—',a._shop,st,extra);
+    });}
     th+='</div>';
     document.getElementById('do-tc').innerHTML=th;
 
     // All Automations
     var ah='<div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden">';
     if(!autos.length){ah+='<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">No automations found</div>';}
-    else{autos.forEach(function(a){var st=a.status||a.state||(a.is_running?'running':a.is_active?'active':'stopped');var isTc=(a.name||'').toLowerCase().indexOf('target')>-1||(a.type||'').toLowerCase().indexOf('tc')>-1;ah+=doRow(1,a.name||a.id||'—',a._shop,st,isTc?' <span style="font-size:10px;color:#a855f7">[TC]</span>':'');});}
+    else{autos.forEach(function(a){
+      var st=a.status||a.state||'—';
+      var isTC=(a.automation_type||a.type||'').indexOf('Target Collab')>-1;
+      var extra=isTC?'<span style="font-size:10px;color:#a855f7;margin-left:4px">[TC]</span>':'';
+      ah+=doRow(1,a.automation_name||a.name||a.id||'—',a._shop,st,extra);
+    });}
     ah+='</div>';
     document.getElementById('do-autos').innerHTML=ah;
   })
