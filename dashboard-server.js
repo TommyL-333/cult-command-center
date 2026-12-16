@@ -4814,13 +4814,17 @@ app.get('/api/admin/daily-ops', requireAuth, async (req, res) => {
       ...toArr(elascoAutos).map(a => ({ ...a, _shop: 'Elasco' })),
     ];
 
+    // Debug: log first automation object keys so we can see the real field names
+    const firstAuto = autos[0];
+    if (firstAuto) console.log('[daily-ops] auto keys:', Object.keys(firstAuto), 'sample:', JSON.stringify(firstAuto).slice(0, 400));
+
     res.json({
       ok: true,
       generatedAt: new Date().toISOString(),
       samples: sampleMetrics,
       promotions: promos,
       automations: autos,
-      _raw: req.query.debug === '1' ? { sampleMetrics, alphaPromos, elascoPromos, alphaAutos, elascoAutos } : undefined,
+      _raw: req.query.debug === '1' ? { sampleMetrics, alphaPromos, elascoPromos, alphaAutos, elascoAutos, firstAuto } : undefined,
     });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
