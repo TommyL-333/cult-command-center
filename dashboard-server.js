@@ -4741,7 +4741,7 @@ setInterval(load, 60000);
 </script>
 </body></html>`;
 
-app.get('/discord-triage', requirePortalAdmin, (req, res) => {
+app.get('/discord-triage', requireAuth, (req, res) => {
   res.type('html').send(DISCORD_TRIAGE_HTML);
 });
 
