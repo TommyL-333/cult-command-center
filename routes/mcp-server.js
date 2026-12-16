@@ -754,6 +754,11 @@ async function callTool(toolDef, args) {
   const headers = { ...toolDef.authHeader(env) };
   let fetchBody = undefined;
 
+  // Reacher requires x-shop-id as a header on all shop-scoped routes
+  if (toolDef.baseUrl === REACHER_BASE && args.shopId) {
+    headers['x-shop-id'] = String(args.shopId);
+  }
+
   // GET requests have no body — Content-Type confuses some APIs (e.g. Storista returns JSON Decode Error)
   if (toolDef.method === 'GET') delete headers['Content-Type'];
 
