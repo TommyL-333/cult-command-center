@@ -223,10 +223,10 @@ h3 {
   font-style: italic; font-size: .98rem;
   color: var(--light); line-height: 1.6;
 }
-.chakra-hook {
-  font-size: .78rem; color: var(--muted);
-  margin-top: 8px; padding-top: 8px;
-  border-top: 1px solid var(--border);
+.chakra-scene {
+  font-size: .78rem; color: var(--light);
+  margin-top: 10px; line-height: 1.65;
+  opacity: .8;
 }
 
 .brief-preview {
@@ -421,18 +421,6 @@ h3 {
   margin-bottom: 20px;
 }
 .sig-wrap { position: relative; margin: 20px 0; }
-#sig-input {
-  width: 100%;
-  background: rgba(201,168,76,.05);
-  border: 1px solid var(--border-gold);
-  border-radius: 8px;
-  padding: 14px 18px;
-  font-family: 'Dancing Script', cursive;
-  font-size: 1.5rem; color: var(--accent);
-  outline: none;
-  transition: border-color .2s;
-}
-#sig-input:focus { border-color: rgba(201,168,76,.5); }
 #sig-input::placeholder { color: rgba(201,168,76,.2); font-size: 1rem; }
 .sig-actions { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
 .btn-sign {
@@ -463,6 +451,18 @@ h3 {
   margin-top: 14px; font-size: .8rem; color: var(--accent);
   min-height: 20px; font-style: italic; display: none;
 }
+
+.setup-fee-box { background: var(--card); border: 1px solid var(--border-gold); border-radius: 10px; padding: 20px 24px; margin-bottom: 24px; }
+.fee-row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+.fee-row:last-child { border-bottom: none; }
+.fee-label { font-size: .84rem; color: var(--light); }
+.fee-val { font-family: 'Cinzel', serif; font-size: .9rem; color: var(--text); white-space: nowrap; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-field { margin-bottom: 14px; }
+.form-field label { display: block; font-size: .68rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 7px; }
+.form-field input { width: 100%; background: rgba(201,168,76,.05); border: 1px solid var(--border-gold); border-radius: 8px; padding: 12px 16px; font-family: 'Inter', sans-serif; font-size: .88rem; color: var(--text); outline: none; transition: border-color .2s; box-sizing: border-box; }
+.form-field input:focus { border-color: rgba(201,168,76,.5); }
+#sig-input { font-family: 'Dancing Script', cursive; font-size: 1.5rem; color: var(--accent); padding: 14px 18px; }
 
 .bio-card {
   background: var(--card2);
@@ -698,7 +698,7 @@ footer {
 <section id="product">
   <div class="wrap">
     <div class="section-label">03 · The Product, Mapped</div>
-    <h2>WaveStopper — through seven centers.</h2>
+    <h2>One beanie — mapped through seven centers.</h2>
     <p style="margin-bottom: 8px;">The WaveStopper is woven with silver-threaded Faraday fabric — the same principle used in electromagnetic shielding for sensitive electronics, applied to wearable form. In chakra tradition, the subtle body is a field of energy that the seven centers regulate. The campaign doesn't make claims about what the beanie does to that field — it tells stories about people who want to protect what they can.</p>
 
     <div class="note" style="margin-bottom: 28px;">
@@ -712,7 +712,7 @@ footer {
           <div class="chakra-name" style="color: var(--root);">Root · Muladhara</div>
           <span class="chakra-hz">Grounding — The safety you can't outsource</span>
           <div class="chakra-story">"In chakra tradition, the root center is the seat of safety and survival. This video is for the person who can't stop scanning for threats — who feels unsettled in their own skin and doesn't know why."</div>
-          <div class="chakra-hook">Hook: "I've been anxious for three years and I couldn't figure out what changed. Then I started paying attention to what had changed." → Put the beanie on. Take a breath. The product is the choice to do something, not the promise that it fixes everything.</div>
+          <div class="chakra-scene">Someone who has been anxious for years without knowing why — not because of one thing, but a background hum of unease that follows them everywhere. They've tried everything that's supposed to work. At some point they start noticing: the unease is worse at the desk, worse in certain rooms, worse when they've been on screens all day. They don't need to explain the science to anyone. They just start making different choices. The beanie is one of them — a small, deliberate act of protection in a category where most people haven't started asking questions yet.</div>
         </div>
       </div>
 
@@ -722,7 +722,7 @@ footer {
           <div class="chakra-name" style="color: var(--sacral);">Sacral · Svadhisthana</div>
           <span class="chakra-hz">Creative energy — What we lose when we're constantly connected</span>
           <div class="chakra-story">"The sacral center governs creativity and flow. This video is for the person who used to make things — music, art, writing, anything — and doesn't anymore, and can't figure out what happened to that part of them."</div>
-          <div class="chakra-hook">Hook: "I haven't been able to create anything for eighteen months. I stopped sleeping with my phone in the room. That was the first change." → The beanie in the workspace. The phone face-down. Pen on paper. The product is part of a broader boundary.</div>
+          <div class="chakra-scene">Someone who used to have creative energy and slowly lost it — not dramatically, just quietly, over months or years of constant connectivity. They open the document and stare at it. They sit with the instrument and can't start. They don't know if it's burnout or distraction or something else entirely. They start building little rituals around creation: phone in another room, the desk cleared, the beanie on. Not because they're certain it changes anything — because they want to signal to themselves that this time is different from the rest of the day.</div>
         </div>
       </div>
 
@@ -732,7 +732,7 @@ footer {
           <div class="chakra-name" style="color: var(--solar);">Solar Plexus · Manipura</div>
           <span class="chakra-hz">Personal power — The person who started researching</span>
           <div class="chakra-story">"The solar plexus is where agency lives. This video is for the person who decided to start paying attention — who went down the EMF rabbit hole and came out the other side not afraid, but intentional."</div>
-          <div class="chakra-hook">Hook: "I'm not telling you to be scared of your wifi. I'm telling you I decided to make a few changes and this is one of them." → Matter-of-fact. No fear-mongering. The beanie as one intelligent choice among several. The creator is calm, informed, and not evangelical about it.</div>
+          <div class="chakra-scene">Someone who went looking for information — not because they were afraid, but because something felt off and they wanted to understand it. They read more than most people will. They came out the other side not panicked, but with a list of small changes they were willing to make. The beanie is on that list — one part of a broader orientation toward intentionality about what they let close to their body. They don't evangelize. They just made a decision and they feel better about having made it.</div>
         </div>
       </div>
 
@@ -742,7 +742,7 @@ footer {
           <div class="chakra-name" style="color: var(--heart);">Heart · Anahata</div>
           <span class="chakra-hz">Connection — The irony of being permanently connected and still alone</span>
           <div class="chakra-story">"The heart center governs love and connection. In chakra tradition, it's the bridge between the lower and upper energy centers. This video is for the person who is online all day and still feels completely disconnected from everyone they love."</div>
-          <div class="chakra-hook">Hook: "I was looking at my screen-time report and I'd spent nine hours on my phone the day before. I'd also barely spoken to anyone I actually care about." → The beanie on during a walk outside. No phone. The product is a prop in a story about presence, not a cure for loneliness.</div>
+          <div class="chakra-scene">Someone who checks their phone reflexively — not because there's something to check, but because the gap in attention is uncomfortable. They're technically in touch with hundreds of people and genuinely close to almost none of them. They start building windows in the day where they're just present — a walk, a meal, an hour without the device nearby. The beanie becomes part of that signal to themselves: this time is for being here, not being available. The connection they're looking for isn't in the feed.</div>
         </div>
       </div>
 
@@ -752,7 +752,7 @@ footer {
           <div class="chakra-name" style="color: var(--throat);">Throat · Vishuddha</div>
           <span class="chakra-hz">Truth — Saying the thing people think you're crazy for saying</span>
           <div class="chakra-story">"The throat center governs truth and expression. This video is for the creator who researched EMF sensitivity, told someone about it, and got the look — the one that says 'you've gone too far.'"</div>
-          <div class="chakra-hook">Hook: "I know how this sounds. I also know how I feel now versus six months ago." → Direct camera, no hedging, no apology. The creator who has done the research and is comfortable being one of the first people to say it out loud. The beanie on, matter-of-fact.</div>
+          <div class="chakra-scene">Someone who said the thing out loud and watched the other person's face change. They've had the conversation enough times to know how it goes. They're not here to convince anyone — they did the research, they made the changes, they know what they notice. They wear the beanie without explaining it, and sometimes they explain it anyway, calmly, to whoever asks. They've learned to be comfortable being early to things.</div>
         </div>
       </div>
 
@@ -762,7 +762,7 @@ footer {
           <div class="chakra-name" style="color: var(--thirdeye);">Third Eye · Ajna</div>
           <span class="chakra-hz">Intuition — What you notice when you stop ignoring what you notice</span>
           <div class="chakra-story">"The third eye is associated in chakra tradition with inner knowing — the sense that something is off before you can explain it. This video is for the person who had a feeling and finally listened to it."</div>
-          <div class="chakra-hook">Hook: "I kept getting headaches at my desk and I kept blaming the coffee, the dehydration, the stress. Eventually I ran out of other things to blame." → The beanie on at the desk. The headache conversation — not a cure claim, just a person who changed something and noticed a difference.</div>
+          <div class="chakra-scene">Someone who kept noticing something — a pattern they couldn't explain with the obvious answers. They blamed coffee, hydration, sleep, stress. They tried all the standard fixes. At some point they stopped explaining it away and started paying attention to what was actually there. The beanie is part of a list of changes they made when they finally listened to what their body had been saying for a while. They don't need to prove anything to anyone. They just notice what they notice.</div>
         </div>
       </div>
 
@@ -772,7 +772,7 @@ footer {
           <div class="chakra-name" style="color: var(--crown);">Crown · Sahasrara</div>
           <span class="chakra-hz">The crown of the head — Where the beanie literally lives</span>
           <div class="chakra-story">"The crown center sits at the top of the head — the point where in chakra tradition, individual energy meets universal energy. The WaveStopper rests exactly there. This video is the whole series in one frame: a person who decided to protect the most sacred part of themselves."</div>
-          <div class="chakra-hook">Hook: "Seven people. Seven stories. All of them wearing the same thing on the same part of the body — the place chakra tradition says connects us to everything beyond the self." → The series closer. All seven chakras named. All seven creators shown for a beat. The crown is where you wear it. That's the whole campaign.</div>
+          <div class="chakra-scene">Someone who has been thinking about all of it — the anxiety, the creativity, the headaches, the disconnection — and realizes they've been approaching it from every angle except the most direct one. The product sits at the top of the head. In chakra tradition, the crown is where the personal meets the universal. They put on the beanie not because it's a solution to everything, but because it's a statement about what they're willing to protect. That's the whole story, in one item of clothing, worn exactly where it belongs.</div>
         </div>
       </div>
     </div>
@@ -812,7 +812,7 @@ footer {
       </div>
       <div class="brief-cta">
         <p>The brief covers the chakra framework, story arc for each energy center, four filming rules, tradition framing guidelines, and each creator's flat-fee rate. Commission earnings are additive — the flat fee is guaranteed.</p>
-        <a href="https://portal.cultcontent.cc/spiritual-creative-brief-template" target="_blank" class="btn-brief">
+        <a href="https://portal.cultcontent.cc/briefs/havn" target="_blank" class="btn-brief">
           View the Brief ↗
         </a>
       </div>
@@ -1112,14 +1112,53 @@ footer {
     </div>
 
     <div class="acceptance">
-      <div class="acceptance-heading">Indicate Your Interest</div>
-      <p style="font-size: .86rem; margin-bottom: 20px;">Type your name below and click "Accept Proposal" to let us know you're ready to move forward. This is a soft acceptance — no binding commitment is made until a formal agreement is signed. We'll follow up with the full roster and rate sheet.</p>
-      <div class="sig-wrap">
-        <input type="text" id="sig-input" placeholder="Your name or brand name…" autocomplete="off">
+      <div class="acceptance-heading">Accept This Proposal</div>
+
+      <div class="setup-fee-box">
+        <div class="fee-row">
+          <span class="fee-label">Tommy Lynch — Production &amp; Campaign Setup</span>
+          <span class="fee-val">$500</span>
+        </div>
+        <div class="fee-row">
+          <span class="fee-label">Anchor Creator — 7-Video Series</span>
+          <span class="fee-val">Quoted on roster</span>
+        </div>
+        <div class="fee-row">
+          <span class="fee-label">Cult Content Placement (20% on creator fee)</span>
+          <span class="fee-val">Calculated on roster</span>
+        </div>
       </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="f-first">First Name</label>
+          <input type="text" id="f-first" placeholder="Vijay" autocomplete="given-name">
+        </div>
+        <div class="form-field">
+          <label for="f-last">Last Name</label>
+          <input type="text" id="f-last" placeholder="Sethuraman" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="f-email">Email</label>
+          <input type="email" id="f-email" placeholder="you@havn.com" autocomplete="email">
+        </div>
+        <div class="form-field">
+          <label for="f-phone">Phone</label>
+          <input type="tel" id="f-phone" placeholder="+1 (555) 000-0000" autocomplete="tel">
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="sig-input">Digital Signature — Type your full name</label>
+        <input type="text" id="sig-input" placeholder="Your name…" autocomplete="off">
+      </div>
+
+      <p style="font-size: .74rem; color: var(--muted); margin: 0 0 20px;">By submitting, you agree to move forward with the Havn WaveStopper Chakra Series. Payment details will be sent within 48 hours. This form does not charge your card.</p>
+
       <div class="sig-actions">
         <button class="btn-sign" onclick="handleAccept()">Accept Proposal ✦</button>
-        <button class="btn-contact" onclick="handleQuestion()">I Have a Question</button>
+        <a href="https://cultcontent.cc/book-with-tommy" target="_blank" class="btn-contact" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">Want to Chat First?</a>
       </div>
       <div class="sig-status" id="sig-status"></div>
     </div>
@@ -1159,20 +1198,33 @@ footer {
 
 <script>
 function handleAccept() {
-  const name = document.getElementById('sig-input').value.trim();
+  const first = document.getElementById('f-first').value.trim();
+  const last  = document.getElementById('f-last').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const sig   = document.getElementById('sig-input').value.trim();
   const status = document.getElementById('sig-status');
-  if (!name) {
+  if (!first || !last || !email || !sig) {
     status.style.display = 'block';
-    status.textContent = 'Please enter your name or brand name to continue.';
+    status.style.color = '#c0392b';
+    status.textContent = 'Please fill in your first name, last name, email, and digital signature to continue.';
     return;
   }
+  const subject = encodeURIComponent('Havn — WaveStopper Chakra Series Proposal Acceptance');
+  const body = encodeURIComponent(
+    'Name: ' + first + ' ' + last + '\n' +
+    'Email: ' + email + '\n' +
+    'Phone: ' + (phone || '—') + '\n' +
+    'Signature: ' + sig + '\n\n' +
+    'I accept the Havn WaveStopper Chakra Series Proposal as described. I understand that payment details will follow within 48 hours and that this acceptance initiates the campaign scoping process.'
+  );
+  window.location.href = 'mailto:Tommy@cultcontent.cc?subject=' + subject + '&body=' + body;
   status.style.display = 'block';
-  status.textContent = `Thank you, ${name}. We'll follow up with your creator roster and full rate breakdown within 48 hours.`;
-  document.querySelector('.btn-sign').disabled = true;
-  document.querySelector('.btn-sign').style.opacity = '0.5';
-}
-function handleQuestion() {
-  window.location.href = 'mailto:Tommy@cultcontent.cc?subject=Havn%20Chakra%20Series%20Proposal%20Question';
+  status.style.color = 'var(--accent)';
+  status.textContent = 'Opening your email client… We\'ll be in touch within 48 hours.';
+  const btn = document.querySelector('.btn-sign');
+  btn.disabled = true;
+  btn.style.opacity = '0.5';
 }
 </script>
 </body>

@@ -237,10 +237,10 @@ h3 {
   font-style: italic; font-size: .98rem;
   color: var(--light); line-height: 1.6;
 }
-.chakra-hook {
-  font-size: .78rem; color: var(--muted);
-  margin-top: 8px; padding-top: 8px;
-  border-top: 1px solid var(--border);
+.chakra-scene {
+  font-size: .78rem; color: var(--light);
+  margin-top: 10px; line-height: 1.65;
+  opacity: .8;
 }
 
 .brief-preview {
@@ -434,6 +434,7 @@ h3 {
 .acc-list li:last-child { border-bottom: none; }
 .acc-list li::before { content: '◇'; color: var(--accent); font-size: .6rem; margin-top: 4px; flex-shrink: 0; }
 
+/* Acceptance form */
 .acceptance {
   background: linear-gradient(160deg, rgba(201,168,76,.06), var(--surface));
   border: 1px solid var(--border-gold);
@@ -447,19 +448,53 @@ h3 {
   text-transform: uppercase; color: var(--accent);
   margin-bottom: 20px;
 }
-.sig-wrap { position: relative; margin: 20px 0; }
-#sig-input {
+.setup-fee-box {
+  background: var(--card);
+  border: 1px solid var(--border-gold);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.fee-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.fee-row:last-of-type { border-bottom: none; }
+.fee-label { font-size: .84rem; color: var(--light); }
+.fee-val {
+  font-family: 'Cinzel', serif;
+  font-size: .88rem; color: var(--accent);
+  white-space: nowrap;
+}
+.form-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.form-field { margin-bottom: 14px; }
+.form-field label {
+  display: block;
+  font-size: .68rem; color: var(--muted);
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.form-field input {
   width: 100%;
   background: rgba(201,168,76,.05);
   border: 1px solid var(--border-gold);
   border-radius: 8px;
-  padding: 14px 18px;
-  font-family: 'Dancing Script', cursive;
-  font-size: 1.5rem; color: var(--accent);
+  padding: 12px 16px;
+  font-family: 'Inter', sans-serif;
+  font-size: .88rem; color: var(--text);
   outline: none;
   transition: border-color .2s;
 }
-#sig-input:focus { border-color: rgba(201,168,76,.5); }
+.form-field input:focus { border-color: rgba(201,168,76,.5); }
+.form-field input::placeholder { color: rgba(201,168,76,.2); }
+#sig-input {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.5rem; color: var(--accent);
+  padding: 14px 18px;
+}
 #sig-input::placeholder { color: rgba(201,168,76,.2); font-size: 1rem; }
 .sig-actions { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
 .btn-sign {
@@ -484,8 +519,10 @@ h3 {
   letter-spacing: .14em; text-transform: uppercase;
   padding: 14px 24px;
   transition: opacity .2s;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
 }
-.btn-contact:hover { opacity: .7; }
+.btn-contact:hover { opacity: .7; color: var(--accent); }
 .sig-status {
   margin-top: 14px; font-size: .8rem; color: var(--accent);
   min-height: 20px; font-style: italic; display: none;
@@ -612,6 +649,7 @@ footer {
   .closing-content { padding: 40px 28px; }
   .acceptance { padding: 24px 20px; }
   .proj-row { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
   nav .nav-links { display: none; }
 }
 </style>
@@ -682,21 +720,21 @@ footer {
     <!-- §02 · WHERE YOU ARE -->
     <div class="section-label" style="margin-top: 48px;">02 · Where You Are</div>
     <h2>What we see in the data.</h2>
-    <p style="margin-bottom: 20px;">The Zenbowl has something most electronic wellness products on TikTok Shop don't: a physical experience that translates on camera. The vibration. The tone. The moment someone puts it in their hands. That's not a feature — it's a hook. And two-thirds of your sales are already coming from creators who figured that out without being paid to.</p>
+    <p style="margin-bottom: 20px;">The Zenbowl has something most electronic wellness products on TikTok Shop don't: a physical experience that translates on camera. The vibration. The tone. The moment someone puts it in their hands. That's not a feature — it's a hook. And two-thirds of NDLT's sales are already coming from creators who figured that out without being paid to.</p>
 
     <div class="card card-accent-left" style="margin-bottom: 10px;">
       <h3>What's working</h3>
-      <p>66% of your sales are organic — creator-driven without flat fees. That means your product sells itself when the right person picks it up. With over 200 active creators posting, you've built proof of concept: sound healing content converts on this platform, and the Zenbowl is in the right category to benefit.</p>
+      <p>66% of NDLT's sales are organic — creator-driven without flat fees. That means the product sells itself when the right person picks it up. With over 200 active creators posting, NDLT has built proof of concept: sound healing content converts on this platform, and the Zenbowl is in the right category to benefit.</p>
     </div>
 
     <div class="card" style="border-left: 3px solid var(--violet-light); margin-bottom: 10px;">
       <h3>The constraint</h3>
-      <p>Your commission rate is 8%. That's one of the lower rates in the wellness category on TikTok Shop — which means creators willing to push hard for the product are mostly people who already love it. You're not attracting the mid-tier spiritual creators who run on flat-fee plus commission models. The organic floor is high; the ceiling is locked.</p>
+      <p>The commission rate is 8%. That's one of the lower rates in the wellness category on TikTok Shop — which means creators willing to push hard for the product are mostly people who already love it. NDLT isn't attracting the mid-tier spiritual creators who run on flat-fee plus commission models. The organic floor is high; the ceiling is locked.</p>
     </div>
 
     <div class="card card-gold">
       <h3>The unlock</h3>
-      <p>A paid flat-fee series breaks the ceiling without raising your commission rate. Creators earn guaranteed income for seven videos — their commission earnings on top of that are a bonus, not the whole equation. You get matched, mission-aligned creators who deliver the chakra story with intention. The product gets the content quality it's always deserved.</p>
+      <p>A paid flat-fee series breaks the ceiling without raising the commission rate. Creators earn guaranteed income for seven videos — their commission earnings on top of that are a bonus, not the whole equation. NDLT gets matched, mission-aligned creators who deliver the chakra story with intention. The product gets the content quality it's always deserved.</p>
     </div>
   </div>
 </section>
@@ -705,8 +743,8 @@ footer {
 <section id="product">
   <div class="wrap">
     <div class="section-label">03 · The Product, Mapped</div>
-    <h2>Zenbowl — through seven centers.</h2>
-    <p style="margin-bottom: 8px;">The Zenbowl ships with eight Solfeggio frequencies (396–963 Hz) built into the bowl's electronic driver. Seven of those frequencies correspond directly to the seven chakras in mainstream sound healing tradition. That's not a marketing angle — that's the product spec. Here's how each video tells that story.</p>
+    <h2>One bowl — mapped through seven centers.</h2>
+    <p style="margin-bottom: 8px;">The Zenbowl ships with eight Solfeggio frequencies (396–963 Hz) built into the bowl's electronic driver. Seven of those frequencies correspond directly to the seven chakras in mainstream sound healing tradition. That's not a marketing angle — that's the product spec. Here's the story each frequency carries, and the kind of person already living it.</p>
 
     <div class="note" style="margin-bottom: 28px;">
       <strong>Tradition framing only.</strong> Every chakra mapped below is a storytelling framework from mainstream spiritual tradition, not a health claim. The brief says the same. "In chakra tradition…" — never "opens," "heals," or "balances."
@@ -719,7 +757,7 @@ footer {
           <div class="chakra-name" style="color: var(--root);">Root · Muladhara</div>
           <span class="chakra-hz">396 Hz — Liberation from fear and guilt</span>
           <div class="chakra-story">"In chakra tradition, the root is the seat of survival. This frequency is for the person who hasn't felt grounded in years — who's been running on adrenaline and calling it productivity."</div>
-          <div class="chakra-hook">Hook: "I haven't been able to sit still for six months. I tried this for twelve minutes." → Set the Zenbowl to 396 Hz. Sit on the floor. Hold it in both hands. Let the vibration move up through the arms. The product is the stillness.</div>
+          <div class="chakra-scene">Someone who hasn't been able to slow down in months — not because they're busy, but because stillness feels like danger. They set the bowl to 396 Hz, sit on the floor, and hold it in both hands for twelve minutes. The vibration moves up through the arms. For the first time in a while, the body gets the message that nothing bad is happening right now.</div>
         </div>
       </div>
 
@@ -729,7 +767,7 @@ footer {
           <div class="chakra-name" style="color: var(--sacral);">Sacral · Svadhisthana</div>
           <span class="chakra-hz">417 Hz — Undoing situations and facilitating change</span>
           <div class="chakra-story">"The sacral center governs creativity and emotion. 417 Hz is associated in Solfeggio tradition with clearing what's stuck — the creative blocks, the emotional patterns you can't seem to shake."</div>
-          <div class="chakra-hook">Hook: "I've been in a creative drought for three months. I didn't expect this to do anything." → 417 Hz, candlelight, slow breath. Show the moment something shifts. Not dramatic — just quiet and real.</div>
+          <div class="chakra-scene">Someone who opens a blank document every morning and stares at it. The ideas are there — they're just not moving. They switch on 417 Hz, don't try to work, and just let the bowl sit in their lap. Something loosens. Not all at once — just enough to start.</div>
         </div>
       </div>
 
@@ -739,7 +777,7 @@ footer {
           <div class="chakra-name" style="color: var(--solar);">Solar Plexus · Manipura</div>
           <span class="chakra-hz">528 Hz — Transformation and DNA repair</span>
           <div class="chakra-story">"The solar plexus is where personal power lives. 528 Hz — the 'love frequency' in Solfeggio tradition — shows up here not as softness but as the quiet confidence of someone who decided they were worth the effort."</div>
-          <div class="chakra-hook">Hook: "I spent three years building everyone else's confidence while mine quietly collapsed. This is the five-minute practice that started changing that." → 528 Hz, morning light, the bowl held at the solar plexus. This video is about sovereignty.</div>
+          <div class="chakra-scene">Someone who has been saying yes to everything — every request, every urgency, every timeline that isn't theirs. They carve out five minutes before the day starts. The bowl rests at the belly. 528 Hz runs. For five minutes, nothing is required of them. They remember what that feels like.</div>
         </div>
       </div>
 
@@ -749,7 +787,7 @@ footer {
           <div class="chakra-name" style="color: var(--heart);">Heart · Anahata</div>
           <span class="chakra-hz">639 Hz — Connecting and relationships</span>
           <div class="chakra-story">"639 Hz is associated in Solfeggio tradition with love, connection, and harmony. The heart video isn't about romantic love — it's about the relationship you have with yourself when no one is watching."</div>
-          <div class="chakra-hook">Hook: "I realized I'd been keeping score in every relationship — measuring how much I gave against how much I got back. I stopped doing that." → 639 Hz, hands on chest, eyes closed. The bowl vibrates against the sternum. Genuine exhale.</div>
+          <div class="chakra-scene">Someone who keeps score in every relationship — tracking what they give, waiting to see what comes back. They hold the bowl to their chest and sit with 639 Hz. The vibration moves through the sternum. At some point they forget about the score. The bowl doesn't keep one, and for a while, neither do they.</div>
         </div>
       </div>
 
@@ -759,7 +797,7 @@ footer {
           <div class="chakra-name" style="color: var(--throat);">Throat · Vishuddha</div>
           <span class="chakra-hz">741 Hz — Awakening intuition</span>
           <div class="chakra-story">"The throat center governs truth and expression. 741 Hz is associated in Solfeggio tradition with awakening — with the clarity that comes when you stop performing and start speaking from the place that actually knows."</div>
-          <div class="chakra-hook">Hook: "The day I stopped performing wellness and started actually doing it." → 741 Hz, the creator speaking directly into camera. No filter. No script. The bowl in front of them, humming. This is the most honest video in the series.</div>
+          <div class="chakra-scene">Someone who has been saying what people want to hear for so long they're not sure what their real opinion is anymore. They sit with the bowl and 741 Hz and nothing to perform. When they speak out loud into the room, it's the first honest thing they've said all week.</div>
         </div>
       </div>
 
@@ -769,7 +807,7 @@ footer {
           <div class="chakra-name" style="color: var(--thirdeye);">Third Eye · Ajna</div>
           <span class="chakra-hz">852 Hz — Returning to spiritual order</span>
           <div class="chakra-story">"The third eye is associated in chakra tradition with intuition and inner knowing — not mystical vision, but the deep clarity that most of us override because we're afraid to trust it."</div>
-          <div class="chakra-hook">Hook: "I made a decision in 90 seconds that I'd been agonizing over for three months. This is what I did first." → 852 Hz, low light, the bowl resting on a surface in front of a closed-eye creator. Still. Then the story.</div>
+          <div class="chakra-scene">Someone who has been circling the same decision for three weeks. They put on 852 Hz in a dark room, bowl resting in front of them, and just sit. After fifteen minutes, the answer isn't clearer exactly — they're just no longer afraid of it.</div>
         </div>
       </div>
 
@@ -779,7 +817,7 @@ footer {
           <div class="chakra-name" style="color: var(--crown);">Crown · Sahasrara</div>
           <span class="chakra-hz">963 Hz — Awakening the pineal gland</span>
           <div class="chakra-story">"Root to Crown. One frequency per chakra, one breath per center. In chakra tradition, the crown is not a destination — it's the moment you realize you were whole the whole time."</div>
-          <div class="chakra-hook">Hook: "Seven days. Seven frequencies. Seven people I've never met who all felt the same thing." → Run all seven frequencies in sequence. One breath each. Hold the bowl overhead at the crown. This video closes the loop on the entire series.</div>
+          <div class="chakra-scene">Someone who hasn't stopped moving toward the next thing in years. They run all seven frequencies in sequence. One breath each. By the time they reach 963 Hz, they're not trying to arrive anywhere. The bowl hums at the crown of the head. It's not an ending — it's the first time it feels like enough.</div>
         </div>
       </div>
     </div>
@@ -795,7 +833,7 @@ footer {
 
     <div class="brief-preview">
       <div class="brief-preview-top">
-        <span class="label">Creative Brief · Cult Content</span>
+        <span class="label">Creative Brief · NDLT × Cult Content</span>
         <h3>Sound, Frequency, and the Seven Energy Centers</h3>
         <p>7 videos. 7 Solfeggio frequencies. One bowl that makes the story audible.</p>
       </div>
@@ -819,7 +857,7 @@ footer {
       </div>
       <div class="brief-cta">
         <p>The brief covers the Solfeggio framework, story structure for each frequency, four filming rules, and each creator's flat-fee rate. Commission earnings are additive — the flat fee is guaranteed.</p>
-        <a href="https://portal.cultcontent.cc/spiritual-creative-brief-template" target="_blank" class="btn-brief">
+        <a href="https://portal.cultcontent.cc/briefs/ndlt" target="_blank" class="btn-brief">
           View the Brief ↗
         </a>
       </div>
@@ -839,7 +877,7 @@ footer {
     <p style="margin-bottom: 8px;">Every creator's rate is calculated from their own TikTok Shop performance — not follower count, not vibes. The formula: <strong style="color: var(--text);">7 × (15% × their average GMV per product video + $0.01 × average views)</strong>. What they'd earn posting organically, guaranteed. The roster below is a starting point — final selection confirmed with you before anything moves.</p>
 
     <div class="note" style="margin: 20px 0 28px;">
-      Rates shown are for the full 7-video series. Brand pays each creator's rate + 20% (Cult Content fee). Your existing 8% commission applies on any sales generated — we add 20% of that commission on top as our placement fee, run as a TAP campaign.
+      Rates shown are for the full 7-video series. NDLT pays each creator's rate + 20% (Cult Content fee). The existing 8% commission applies on any sales generated — we add 20% of that commission on top as our placement fee, run as a TAP campaign.
     </div>
 
     <!-- Anchor -->
@@ -867,7 +905,7 @@ footer {
       <div class="creator-col anchor"><span class="val gold">[TBD]</span></div>
     </div>
     <p style="font-size: .78rem; color: var(--muted); margin: 8px 0 24px;">
-      Our anchor creator has generated $38,630 in sales for this exact product, making them your #2 affiliate. Pending confirmation that they're available and willing to be named in this campaign before we include them in any outreach.
+      Our anchor creator has generated $38,630 in sales for this exact product, making them NDLT's #2 affiliate. Pending confirmation that they're available and willing to be named in this campaign before we include them in any outreach.
     </p>
 
     <!-- Supporting -->
@@ -895,7 +933,7 @@ footer {
     </div>
 
     <p style="font-size: .78rem; color: var(--muted); margin-top: 16px;">
-      We curate 4–11 supporting creators from our spiritual wellness network — matched to the Zenbowl's energy and to your audience. Each is vetted for content quality, authentic engagement, and alignment with the chakra framework. You approve the full roster before anyone is contacted.
+      We curate 4–11 supporting creators from our spiritual wellness network — matched to NDLT's audience and the bowl's energy. Each is vetted for content quality, authentic engagement, and alignment with the chakra framework. NDLT approves the full roster before anyone is contacted.
     </p>
   </div>
 </section>
@@ -919,11 +957,11 @@ footer {
       </div>
       <div class="inv-row">
         <span class="inv-label">Commission (TAP campaign)</span>
-        <span class="inv-val">Your existing 8% rate + 20% (our fee)</span>
+        <span class="inv-val">Existing 8% rate + 20% (our fee)</span>
       </div>
       <div class="inv-row">
         <span class="inv-label">Product samples</span>
-        <span class="inv-val">1 Zenbowl per creator (provided by NDLT)</span>
+        <span class="inv-val">1 unit per creator (provided by NDLT)</span>
       </div>
     </div>
 
@@ -1006,7 +1044,7 @@ footer {
   <div class="wrap">
     <div class="section-label">08 · What We Handle</div>
     <h2>Everything except the product.</h2>
-    <p style="margin-bottom: 20px;">Once you approve the roster and scope, Cult Content handles the entire campaign operation. You review and approve — we execute.</p>
+    <p style="margin-bottom: 20px;">Once NDLT approves the roster and scope, Cult Content handles the entire campaign operation. You review and approve — we execute.</p>
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
       <div class="card">
@@ -1047,7 +1085,7 @@ footer {
         <div class="tl-week">Week 2</div>
         <div class="tl-body">
           <h4>Brief + Sample Outreach</h4>
-          <p>Individual briefs sent to each approved creator. Zenbowl samples shipped. TAP campaign built in TikTok Shop. Creator confirmation collected.</p>
+          <p>Individual briefs sent to each approved creator. Product samples shipped. TAP campaign built in TikTok Shop. Creator confirmation collected.</p>
         </div>
       </div>
       <div class="tl-row">
@@ -1085,7 +1123,7 @@ footer {
       <div class="acc-col">
         <h4>Cult Content Delivers</h4>
         <ul class="acc-list">
-          <li>Curated creator roster matched to Zenbowl's audience</li>
+          <li>Curated creator roster matched to NDLT's audience</li>
           <li>Individual chakra briefs with tradition framing rules</li>
           <li>TAP campaign setup and management in TikTok Shop</li>
           <li>Creator onboarding, communication, and brief review</li>
@@ -1097,7 +1135,7 @@ footer {
         <h4>NDLT Provides</h4>
         <ul class="acc-list">
           <li>Campaign approval and scope selection within 48 hours</li>
-          <li>Product samples (1 Zenbowl per creator) shipped within 1 week of brief confirmation</li>
+          <li>Product samples (1 unit per creator) shipped within 1 week of brief confirmation</li>
           <li>TikTok Shop TAP campaign access or affiliate setup</li>
           <li>Roster review and approval before any creator is contacted</li>
           <li>Primary point of contact for TikTok Shop seller message responses</li>
@@ -1112,21 +1150,59 @@ footer {
   <div class="wrap">
     <div class="section-label">11 · Next Steps</div>
     <h2>The only thing left to do is begin.</h2>
-    <p style="margin-bottom: 8px;">Reach us through TikTok Shop seller messages — that's how we'll coordinate this campaign. If you're ready to move forward, say so below, and we'll send the full roster and rate breakdown within 48 hours.</p>
-
-    <div class="card card-gold" style="margin: 24px 0;">
-      <p><strong style="color: var(--text);">How to reach us:</strong> Send a TikTok Shop seller message to Cult Content, or contact Tommy Lynch directly. We'll confirm receipt and send your creator roster within 48 hours of agreement.</p>
-    </div>
+    <p style="margin-bottom: 8px;">Fill out the form below to accept this proposal. We'll send your creator roster and a payment link within 48 hours. Rather talk first? The calendar link is at the bottom of this form.</p>
 
     <div class="acceptance">
-      <div class="acceptance-heading">Indicate Your Interest</div>
-      <p style="font-size: .86rem; margin-bottom: 20px;">Type your name below and click "Accept Proposal" to let us know you're ready to move forward. This is a soft acceptance — no binding commitment is made until a formal agreement is signed. We'll follow up with the full roster and rate sheet.</p>
-      <div class="sig-wrap">
-        <input type="text" id="sig-input" placeholder="Your name or brand name…" autocomplete="off">
+      <div class="acceptance-heading">Accept This Proposal</div>
+
+      <!-- Setup fee summary -->
+      <div class="setup-fee-box">
+        <div style="font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">Setup Investment</div>
+        <div class="fee-row">
+          <span class="fee-label">Tommy Lynch — Production &amp; Campaign Setup</span>
+          <span class="fee-val">$500</span>
+        </div>
+        <div class="fee-row">
+          <span class="fee-label">Anchor Creator — 7-Video Series</span>
+          <span class="fee-val">Quoted on roster</span>
+        </div>
+        <div class="fee-row">
+          <span class="fee-label">Cult Content Placement (20% on creator fee)</span>
+          <span class="fee-val">Calculated on roster</span>
+        </div>
+        <p style="font-size:.74rem;color:var(--muted);margin-top:12px;margin-bottom:0;">Creator rates are confirmed from live TikTok Shop data before any payment is due. The $500 setup fee covers production and campaign setup and is paid at acceptance. Supporting creator rates are presented with the full roster within 48 hours.</p>
       </div>
+
+      <p style="font-size:.86rem;margin-bottom:20px;">Enter your details and digital signature below to move forward.</p>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="f-first">First Name</label>
+          <input type="text" id="f-first" placeholder="First name" autocomplete="given-name">
+        </div>
+        <div class="form-field">
+          <label for="f-last">Last Name</label>
+          <input type="text" id="f-last" placeholder="Last name" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="f-email">Email Address</label>
+          <input type="email" id="f-email" placeholder="you@brand.com" autocomplete="email">
+        </div>
+        <div class="form-field">
+          <label for="f-phone">Phone Number</label>
+          <input type="tel" id="f-phone" placeholder="+1 (555) 000-0000" autocomplete="tel">
+        </div>
+      </div>
+      <div class="form-field" style="margin-bottom:0;">
+        <label for="sig-input">Digital Signature — type your full legal name</label>
+        <input type="text" id="sig-input" placeholder="Sign your name…" autocomplete="off">
+      </div>
+
       <div class="sig-actions">
         <button class="btn-sign" onclick="handleAccept()">Accept Proposal ✦</button>
-        <button class="btn-contact" onclick="handleQuestion()">I Have a Question</button>
+        <a href="https://cultcontent.cc/book-with-tommy" target="_blank" class="btn-contact">Book a Call First ↗</a>
       </div>
       <div class="sig-status" id="sig-status"></div>
     </div>
@@ -1147,7 +1223,7 @@ footer {
   <div class="closing-overlay"></div>
   <div class="closing-content wrap">
     <h2>Sound doesn't need an algorithm.<br>It just needs the right room.</h2>
-    <p>The Zenbowl already has an audience. This campaign gives it a story — seven frequencies, seven creators, one coherent week of content that earns attention the way good sound does: by making people stop and listen.</p>
+    <p>NDLT already has an audience. This campaign gives it a story — seven frequencies, seven creators, one coherent week of content that earns attention the way good sound does: by making people stop and listen.</p>
     <div class="closing-badges">
       <span class="closing-badge">TikTok Shop Partners Certified</span>
       <span class="closing-badge">Sound Healing</span>
@@ -1166,20 +1242,33 @@ footer {
 
 <script>
 function handleAccept() {
-  const name = document.getElementById('sig-input').value.trim();
+  const first = document.getElementById('f-first').value.trim();
+  const last = document.getElementById('f-last').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const sig = document.getElementById('sig-input').value.trim();
   const status = document.getElementById('sig-status');
-  if (!name) {
+
+  if (!first || !last || !email || !sig) {
     status.style.display = 'block';
-    status.textContent = 'Please enter your name or brand name to continue.';
+    status.textContent = 'Please fill in your name, email, and signature to continue.';
     return;
   }
+
+  const subject = encodeURIComponent('NDLT — Chakra Series Proposal Acceptance');
+  const body = encodeURIComponent(
+    'Name: ' + first + ' ' + last + '\n' +
+    'Email: ' + email + '\n' +
+    'Phone: ' + phone + '\n' +
+    'Signature: ' + sig + '\n\n' +
+    'I accept the NDLT Chakra Series Proposal and am ready to move forward.'
+  );
+  window.location.href = 'mailto:Tommy@cultcontent.cc?subject=' + subject + '&body=' + body;
+
   status.style.display = 'block';
-  status.textContent = `Thank you, ${name}. We'll follow up with your creator roster and full rate breakdown within 48 hours.`;
+  status.textContent = 'Thank you, ' + first + '. Opening your email client — we\'ll follow up with your creator roster and payment details within 48 hours.';
   document.querySelector('.btn-sign').disabled = true;
   document.querySelector('.btn-sign').style.opacity = '0.5';
-}
-function handleQuestion() {
-  window.location.href = 'mailto:Tommy@cultcontent.cc?subject=NDLT%20Chakra%20Series%20Proposal%20Question';
 }
 </script>
 </body>
