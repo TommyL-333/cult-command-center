@@ -4754,7 +4754,13 @@ app.get('/api/admin/daily-ops', requireAuth, async (req, res) => {
   ];
 
   async function fetchSafe(rc, path) {
-    try { return (await rc.get(path)).data; } catch { return null; }
+    try {
+      const resp = await rc.get(path);
+      return resp.data;
+    } catch (e) {
+      console.error('[daily-ops] fetch failed', path, e.response?.status, e.message);
+      return null;
+    }
   }
 
   try {
@@ -4771,14 +4777,31 @@ app.get('/api/admin/daily-ops', requireAuth, async (req, res) => {
       fetchSafe(reacherClient(SHOPS[1].id), '/automations'),
     ]);
 
-    // Merge promotions and automations per shop
+    console.log('[daily-ops] raw samples:', JSON.stringify(sampleMetrics)?.slice(0, 300));
+    console.log('[daily-ops] raw alphaPromos:', JSON.stringify(alphaPromos)?.slice(0, 300));
+    console.log('[daily-ops] raw alphaAutos:', JSON.stringify(alphaAutos)?.slice(0, 300));
+
+    // Unwrap whatever envelope Reacher uses
+    function toArr(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw;
+      if (Array.isArray(raw.data)) return raw.data;
+      if (Array.isArray(raw.promotions)) return raw.promotions;
+      if (Array.isArray(raw.automations)) return raw.automations;
+      if (Array.isArray(raw.items)) return raw.items;
+      if (Array.isArray(raw.results)) return raw.results;
+      // Single object — wrap it
+      if (typeof raw === 'object') return [raw];
+      return [];
+    }
+
     const promos = [
-      ...((alphaPromos?.promotions || alphaPromos?.data || []).map(p => ({ ...p, _shop: 'AlphaFlow' }))),
-      ...((elascoPromos?.promotions || elascoPromos?.data || []).map(p => ({ ...p, _shop: 'Elasco' }))),
+      ...toArr(alphaPromos).map(p => ({ ...p, _shop: 'AlphaFlow' })),
+      ...toArr(elascoPromos).map(p => ({ ...p, _shop: 'Elasco' })),
     ];
     const autos = [
-      ...((alphaAutos?.automations || alphaAutos?.data || []).map(a => ({ ...a, _shop: 'AlphaFlow' }))),
-      ...((elascoAutos?.automations || elascoAutos?.data || []).map(a => ({ ...a, _shop: 'Elasco' }))),
+      ...toArr(alphaAutos).map(a => ({ ...a, _shop: 'AlphaFlow' })),
+      ...toArr(elascoAutos).map(a => ({ ...a, _shop: 'Elasco' })),
     ];
 
     res.json({
@@ -4787,6 +4810,7 @@ app.get('/api/admin/daily-ops', requireAuth, async (req, res) => {
       samples: sampleMetrics,
       promotions: promos,
       automations: autos,
+      _raw: req.query.debug === '1' ? { sampleMetrics, alphaPromos, elascoPromos, alphaAutos, elascoAutos } : undefined,
     });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
