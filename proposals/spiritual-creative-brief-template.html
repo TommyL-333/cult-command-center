@@ -425,7 +425,8 @@ const PRODUCT = {
 //   ?name=Theresa&gmv=249&views=6492   (gmv = average sales per product video, views = average plays)
 //   ?name=Theresa&rate=777             (set the rate by hand, e.g. low-data creators)
 const COMMISSION   = 0.15;   // earnings value: share of what one of their product videos sells
-const PER_VIEW     = 0.01;   // exposure value: $10 CPM = 1 cent per view
+const CPM_TIERS    = [[10000,10],[100000,5],[Infinity,1]]; // exposure value: $ per 1,000 views, tiered like tax brackets
+function exposureValue(v){ let t=0,prev=0; for(const [cap,cpm] of CPM_TIERS){ if(v<=prev) break; t+=(Math.min(v,cap)-prev)*cpm/1000; prev=cap; } return t; }
 const VIDEOS       = 7;
 // ─────────────────────────────────────────────────────────────────────
 if (REACHER_CAMPAIGN_URL) document.getElementById('reacherLink').href = REACHER_CAMPAIGN_URL;
@@ -455,17 +456,17 @@ function showBlank(){
   $('payAmount').textContent='Your rate'; $('metaPayout').textContent='Personal rate';
   $('payAmount').style.fontSize='clamp(3rem,9vw,5.5rem)';
   $('payCalc').innerHTML=`<div class="row"><span>Earnings value<small>${COMMISSION*100}% of what one of your product videos usually sells</small></span><b>per video</b></div>
-    <div class="row"><span>Exposure value<small>1¢ per view on your average views</small></span><b>per video</b></div>
+    <div class="row"><span>Exposure value<small>1¢ per view up to 10K views, ½¢ from 10K to 100K, 0.1¢ above</small></span><b>per video</b></div>
     <div class="row"><span>× ${VIDEOS} videos</span><b>= your payout</b></div>`;
 }
 function showRate({name, avatar, gmv, views, total, fixed}){
   $('payKicker').innerHTML = name ? `<span class="who">${avatar?`<img src="${esc(avatar)}" alt="" referrerpolicy="no-referrer">`:''}${esc(name)}'s payout</span>` : 'Your payout';
   $('payAmount').style.fontSize=''; $('payAmount').textContent=money(total); $('metaPayout').textContent=money(total);
   if (fixed){ $('payCalc').innerHTML=`<div class="row"><span>Your rate for this series</span><b>${money(total)}</b></div>`; return; }
-  const earn=COMMISSION*gmv, expo=PER_VIEW*views;
+  const earn=COMMISSION*gmv, expo=exposureValue(views);
   $('payCalc').innerHTML=`
     <div class="row"><span>Earnings value<small>${COMMISSION*100}% of your average sales per product video (${money(gmv)})</small></span><b>${'$'+earn.toFixed(2)} / video</b></div>
-    <div class="row"><span>Exposure value<small>1¢ per view on your average of ${Math.round(views).toLocaleString('en-US')} views</small></span><b>${'$'+expo.toFixed(2)} / video</b></div>
+    <div class="row"><span>Exposure value<small>On your average of ${Math.round(views).toLocaleString('en-US')} views: 1¢ per view up to 10K${views>10000?', ½¢ from 10K to 100K':''}${views>100000?', 0.1¢ above 100K':''}</small></span><b>${'$'+expo.toFixed(2)} / video</b></div>
     <div class="row"><span>× ${VIDEOS} videos</span><b>${money(total)}</b></div>`;
 }
 async function lookupRate(handle){
@@ -489,7 +490,7 @@ $('rateForm').addEventListener('submit',e=>{e.preventDefault(); const h=$('rateH
 const cname=esc(q.get('name')||'').slice(0,40);
 const gmv=parseFloat(q.get('gmv')), views=parseFloat(q.get('views')), fixed=parseFloat(q.get('rate'));
 if (isFinite(fixed) && fixed>0) showRate({name:cname, total:fixed, fixed:true});
-else if (isFinite(gmv) && isFinite(views)) showRate({name:cname, gmv, views, total:VIDEOS*(COMMISSION*gmv+PER_VIEW*views)});
+else if (isFinite(gmv) && isFinite(views)) showRate({name:cname, gmv, views, total:VIDEOS*(COMMISSION*gmv+exposureValue(views))});
 else showBlank();
 if (q.get('handle')){ $('rateHandle').value=q.get('handle').replace(/^@/,''); lookupRate(q.get('handle')); }
 

@@ -1,7 +1,9 @@
 // Creator rate lookup for the public creative brief pages.
 // A creator types their TikTok handle; we look them up on FastMoss and price a
 // 7-video series with the Cult Content formula:
-//   7 × (15% × GMV per product video + $0.01 × average views)
+//   7 × (15% × GMV per product video + exposure value)
+// Exposure value is tiered like tax brackets on average views:
+//   $10 CPM up to 10K views, $5 CPM from 10K to 100K, $1 CPM above 100K.
 //
 // Every lookup costs FastMoss credits (creator_search 1 + creator_profile_overview 2),
 // so results are cached on disk and new lookups are capped per day.
@@ -11,7 +13,20 @@ const path = require('path');
 
 const FASTMOSS_URL = 'https://mcp.fastmoss.com/mcp';
 const COMMISSION = 0.15;     // earnings value
-const PER_VIEW = 0.01;       // exposure value ($10 CPM)
+const CPM_TIERS = [          // exposure value: [views up to, $ per 1,000 views]
+  [10000, 10],
+  [100000, 5],
+  [Infinity, 1],
+];
+function exposureValue(views) {
+  let total = 0, prev = 0;
+  for (const [cap, cpm] of CPM_TIERS) {
+    if (views <= prev) break;
+    total += (Math.min(views, cap) - prev) * cpm / 1000;
+    prev = cap;
+  }
+  return total;
+}
 const VIDEOS = 7;
 const LOW_DATA_VIDEOS = 30;  // under this many product videos, rate gets a manual check
 const CACHE_DAYS = 14;       // found creators
@@ -82,13 +97,13 @@ function createCreatorRate({ dataDir, apiKey, alert }) {
 
   function price(d) {
     const gmvPerVideo = d.productVideos ? d.videoGmv / d.productVideos : 0;
-    const earn = COMMISSION * gmvPerVideo, expo = PER_VIEW * d.avgViews;
+    const earn = COMMISSION * gmvPerVideo, expo = exposureValue(d.avgViews || 0);
     return {
       ...d, gmvPerVideo: Math.round(gmvPerVideo * 100) / 100,
       earn: Math.round(earn * 100) / 100, expo: Math.round(expo * 100) / 100,
       total: Math.round(VIDEOS * (earn + expo)),
       lowData: d.productVideos < LOW_DATA_VIDEOS,
-      formula: { commission: COMMISSION, perView: PER_VIEW, videos: VIDEOS },
+      formula: { commission: COMMISSION, cpmTiers: CPM_TIERS.map(([upTo, cpm]) => ({ upTo: isFinite(upTo) ? upTo : null, cpm })), videos: VIDEOS },
     };
   }
 
