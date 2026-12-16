@@ -694,6 +694,7 @@ const MY_TASKS_HTML = `<!DOCTYPE html>
     <button class="tab" id="tm-tab-btn" onclick="switchTab(4)" style="display:none">Team Management</button>
     <button class="tab" id="cm-tab-btn" onclick="switchTab(5)" style="display:none">Creator Matchmaking</button>
     <button class="tab" onclick="switchTab(6)">More Tools</button>
+    <button class="tab" onclick="switchTab(7)">Daily Ops</button>
   </div>
 
   <div id="tab-tasks">
@@ -1246,6 +1247,29 @@ const MY_TASKS_HTML = `<!DOCTYPE html>
   <div id="cm-grid"></div>
 </div>
 
+<!-- Daily Ops tab -->
+<div id="tab-daily-ops" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div style="font-size:18px;font-weight:800;letter-spacing:-.02em">Daily Ops</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-size:11px;color:var(--muted)" id="do-ts"></span>
+      <button class="vq-ftab active" id="do-refresh-btn" onclick="doLoad()">Refresh</button>
+    </div>
+  </div>
+  <!-- Tiles: sample queue -->
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px">Sample Queue — AlphaFlow</div>
+  <div id="do-samples" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:20px"></div>
+  <!-- Promotions -->
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px">Active Promotions</div>
+  <div id="do-promos" style="margin-bottom:20px"></div>
+  <!-- Target Collab -->
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px">Target Collab Invites</div>
+  <div id="do-tc" style="margin-bottom:20px"></div>
+  <!-- Automations -->
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px">All Automations</div>
+  <div id="do-autos"></div>
+</div>
+
 <!-- Add Tool modal -->
 <div class="mt-modal-overlay" id="mt-modal" style="display:none" onclick="if(event.target===this)mtCloseModal()">
   <div class="mt-modal">
@@ -1408,12 +1432,14 @@ function switchTab(idx){
   document.getElementById('tab-team-mgmt').style.display=idx===4?'':'none';
   document.getElementById('tab-creator-matchmaking').style.display=idx===5?'':'none';
   document.getElementById('tab-more-tools').style.display=idx===6?'':'none';
+  document.getElementById('tab-daily-ops').style.display=idx===7?'':'none';
   if(idx===1)loadReportTab();
   if(idx===2)loadSprint();
   if(idx===3){applyVqRole();loadVideoQueue();}
   if(idx===4)loadTeamMgmt();
   if(idx===5)loadCreatorMatchmaking();
   if(idx===6)loadMoreTools();
+  if(idx===7)doLoad();
 }
 
 /* ── Sprint planner ──────────────────────────────────── */
@@ -4044,6 +4070,99 @@ function tmTenure(startDate){
 
 /* ── More Tools ───────────────────────────────────────── */
 var MT_DATA=null,MT_EDIT_ID=null;
+/* ── Daily Ops ───────────────────────────────────────── */
+var DO_LOADED=false;
+function doStatusColor(s){
+  if(!s)return'gray';
+  var v=s.toLowerCase();
+  if(['active','running','live','enabled','published'].some(function(k){return v.indexOf(k)>-1;}))return'green';
+  if(['paused','pending','scheduled','draft'].some(function(k){return v.indexOf(k)>-1;}))return'yellow';
+  if(['stopped','ended','expired','disabled','inactive','cancelled'].some(function(k){return v.indexOf(k)>-1;}))return'red';
+  return'gray';
+}
+function doTile(val,label,colorFn){
+  var v=val==null?'—':val;
+  var c=val==null?'gray':colorFn(val);
+  var bg=c==='red'?'rgba(248,113,113,.1)':c==='yellow'?'rgba(251,191,36,.1)':c==='green'?'rgba(74,222,128,.06)':'rgba(255,255,255,.04)';
+  var bc=c==='red'?'rgba(248,113,113,.4)':c==='yellow'?'rgba(251,191,36,.4)':c==='green'?'rgba(74,222,128,.2)':'rgba(255,255,255,.08)';
+  var nc=c==='red'?'#f87171':c==='yellow'?'#fbbf24':c==='green'?'#4ade80':'#e2e8f0';
+  return'<div style="background:'+bg+';border:1px solid '+bc+';border-radius:10px;padding:14px;text-align:center">'
+    +'<div style="font-size:2rem;font-weight:800;line-height:1;color:'+nc+'">'+esc(String(v))+'</div>'
+    +'<div style="font-size:11px;color:var(--muted);margin-top:5px">'+label+'</div>'
+    +'</div>';
+}
+function doRow(dot,name,shop,status,extra){
+  var c=doStatusColor(status);
+  var dc=c==='green'?'#4ade80':c==='yellow'?'#fbbf24':c==='red'?'#f87171':'#475569';
+  return'<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px">'
+    +'<div style="width:8px;height:8px;border-radius:50%;background:'+dc+';flex-shrink:0"></div>'
+    +'<div style="flex:1;font-weight:500">'+esc(name)+(extra||'')+'</div>'
+    +(shop?'<span style="font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.07);color:#94a3b8">'+esc(shop)+'</span>':'')
+    +'<span style="font-size:11px;color:'+dc+'">'+esc(status||'—')+'</span>'
+    +'</div>';
+}
+function doLoad(){
+  if(DO_LOADED)return;
+  DO_LOADED=true;
+  document.getElementById('do-samples').innerHTML='<div style="color:var(--muted);font-size:12px"><span class="spin"></span> Loading…</div>';
+  document.getElementById('do-promos').innerHTML='<div style="color:var(--muted);font-size:12px">Loading…</div>';
+  document.getElementById('do-tc').innerHTML='<div style="color:var(--muted);font-size:12px">Loading…</div>';
+  document.getElementById('do-autos').innerHTML='<div style="color:var(--muted);font-size:12px">Loading…</div>';
+  fetch('/api/admin/daily-ops',{credentials:'include'})
+  .then(function(r){return r.json();})
+  .then(function(j){
+    if(!j.ok)throw new Error(j.error||'Error');
+    var el=document.getElementById('do-ts');
+    if(el)el.textContent='Updated '+new Date(j.generatedAt).toLocaleTimeString();
+
+    // Samples
+    var s=j.samples||{};
+    var pending=s.pending_count!=null?s.pending_count:s.pending!=null?s.pending:null;
+    var expiring=s.expiring_soon!=null?s.expiring_soon:s.expiring!=null?s.expiring:null;
+    var approved=s.approved_today!=null?s.approved_today:s.today_approved!=null?s.today_approved:null;
+    var monthly=s.monthly_total!=null?s.monthly_total:s.total_this_month!=null?s.total_this_month:null;
+    var inv=s.inventory_remaining!=null?s.inventory_remaining:s.inventory!=null?s.inventory:null;
+    document.getElementById('do-samples').innerHTML=
+      doTile(pending,'Pending',function(v){return v>50?'red':v>20?'yellow':'green';})+
+      doTile(expiring,'Expiring soon',function(v){return v>10?'red':v>3?'yellow':'green';})+
+      doTile(approved,"Today's approvals",function(v){return v>0?'green':'gray';})+
+      doTile(monthly,'Month total',function(){return'green';})+
+      doTile(inv,'Inventory',function(v){return v<20?'red':v<50?'yellow':'green';});
+
+    // Promotions
+    var promos=j.promotions||[];
+    var active=promos.filter(function(p){var c=doStatusColor(p.status||p.state);return c==='green'||c==='yellow';});
+    var plist=active.length?active:promos;
+    var ph='<div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden">';
+    if(!plist.length){ph+='<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">No promotions found</div>';}
+    else{plist.forEach(function(p){ph+=doRow(1,p.name||p.title||p.id||'—',p._shop,p.status||p.state||'—');});}
+    ph+='</div>';
+    document.getElementById('do-promos').innerHTML=ph;
+
+    // Target Collab
+    var autos=j.automations||[];
+    var tc=autos.filter(function(a){var k=(a.name||'')+(a.type||'');return k.toLowerCase().indexOf('target')>-1||k.toLowerCase().indexOf('tc invite')>-1||k.toLowerCase().indexOf('target collab')>-1;});
+    var th='<div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden">';
+    if(!tc.length){th+='<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">No TC automations detected</div>';}
+    else{tc.forEach(function(a){var st=a.status||a.state||(a.is_running?'running':a.is_active?'active':'stopped');th+=doRow(1,a.name||a.id||'—',a._shop,st);});}
+    th+='</div>';
+    document.getElementById('do-tc').innerHTML=th;
+
+    // All Automations
+    var ah='<div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden">';
+    if(!autos.length){ah+='<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">No automations found</div>';}
+    else{autos.forEach(function(a){var st=a.status||a.state||(a.is_running?'running':a.is_active?'active':'stopped');var isTc=(a.name||'').toLowerCase().indexOf('target')>-1||(a.type||'').toLowerCase().indexOf('tc')>-1;ah+=doRow(1,a.name||a.id||'—',a._shop,st,isTc?' <span style="font-size:10px;color:#a855f7">[TC]</span>':'');});}
+    ah+='</div>';
+    document.getElementById('do-autos').innerHTML=ah;
+  })
+  .catch(function(e){
+    var msg='<div style="color:#f87171;font-size:13px;padding:12px">Failed: '+esc(e.message)+'</div>';
+    ['do-samples','do-promos','do-tc','do-autos'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML=msg;});
+  });
+  // Allow re-refresh
+  setTimeout(function(){DO_LOADED=false;},30000);
+}
+
 function loadMoreTools(){
   MT_DATA=null;
   fetch('/api/my-tasks/tools',{credentials:'include'})
